@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="acik" data-boyut="orta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>DoluGün</title>
+<script>
+  // Görünüm sayfa çizilmeden önce uygulansın (koyu kâğıtta beyaz parlama olmasın).
+  try {
+    var g = (localStorage.getItem('dolugun.gorunum') || '').split(',');
+    if (g[0] === 'koyu') document.documentElement.dataset.tema = 'koyu';
+    if (g[1]) document.documentElement.dataset.boyut = g[1];
+  } catch (e) { /* yok */ }
+</script>
+<link rel="stylesheet" href="yazi.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header id="ust"></header>
+<main id="alan" aria-live="polite"></main>
+<div id="katman"></div>
+<script src="cekirdek.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
