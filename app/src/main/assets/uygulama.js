@@ -7,11 +7,24 @@
   'use strict';
 
   const DG = window.DG;
-  const SURUM = '1.0.1';
+  const SURUM = '1.0.2';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
+    {
+      surum: '1.0.2',
+      tarih: '17 Aralık 2026',
+      maddeler: [
+        'Haftalık plan: üstte günü belirlenmemiş işler, altta günlük plan gibi tablo. Sol sütunda gün ya da gün aralığı (Pazartesi, Pzt–Per).',
+        'Aylık plan: üstte ayın takvimi, altında tarihsiz işler, onun altında gün aralıklı tablo (ör. 18–24).',
+        'Sol sütuna dokununca gün seçici açılır: bir güne dokun; aralık için son güne de dokun.',
+        '“Salı-Perşembe Proje” ya da “18-24 Proje” yazınca günler kendiliğinden sola geçer.',
+        'Aylık takvimde bir güne dokununca o güne denk gelen işler öne çıkar; oradan o günün günlük planına gidilir.',
+        'Haftalık ve aylık planda da onay kutuları, kırmızı [ ile istisna, not satırları ve sürükleyerek sıralama var.',
+        'Menüden: güne ya da tarihe göre sırala, geçen haftanın ya da ayın planını getir, boşalt.',
+      ],
+    },
     {
       surum: '1.0.1',
       tarih: '17 Aralık 2026',
@@ -39,6 +52,8 @@
     ['Not satırı', '“//” ile başlayan satır kutusuz not satırı olur; başlık ya da açıklama için.'],
     ['Günler', 'Sağa sola kaydırarak ya da ‹ › ile günler arasında gezersin. Takvimden istediğin güne gidersin.'],
     ['Rutin', '⋯ menüsünden “Bu planı rutin yap”: seçtiğin günlerde bu plan kendiliğinden gelir. Bir günde yaptığın değişiklik yalnız o günü etkiler. Rutini değiştirmek için “Rutini bu plana göre güncelle”yi seç ya da Rutinler’den düzenle.'],
+    ['Haftalık plan', 'Menüden Haftalık plan. Üste günü belirlenmemiş işleri yaz. Tabloda sol sütuna dokunup günü seç; aralık için ikinci güne de dokun (Pazartesi–Perşembe). “Salı-Perşembe Proje” ya da “Cuma: Temizlik” yazınca gün kendiliğinden sola geçer.'],
+    ['Aylık plan', 'Menüden Aylık plan. Üstte ayın takvimi, altında tarihsiz işler, onun altında gün aralıklı işler. Sol sütuna dokunup günleri seç ya da “18-24 Proje” yaz. Takvimde bir güne dokununca o güne denk gelen işler öne çıkar; “Günlük plana git” ile o güne geçersin, geri tuşu aylık plana döndürür.'],
     ['Yapıştırma', 'Not uygulamasından kopyaladığın planı bir satıra yapıştırırsan satırlara bölünür, saatler sola geçer.'],
     ['Yedek', 'Kayıtlar yalnız bu telefonda durur. Telefon değiştirmeden önce Ayarlar’dan yedek dosyası al.'],
   ];
@@ -87,8 +102,13 @@
     ekran: 'gun',
     tarih: bugun(),
     sonBugun: bugun(),
-    duzen: null, // { liste, id, alan: 'metin'|'saat'|'istisna', el }
+    duzen: null, // { liste, id, alan: 'metin'|'sol'|'istisna', el } — sol: soldaki sütun (saat, gün ya da gün aralığı)
     sanal: null,
+    hafta: DG.haftaBasi(bugun()), // görünen haftanın pazartesisi
+    ay: bugun().slice(0, 7), // görünen ay
+    aySecili: null, // aylık takvimde seçilen gün
+    sanalPlan: null,
+    donus: null, // aylık plandan bir güne gidildiyse geri tuşu oraya döner
     rutinSurumu: 0,
     rutinId: null,
     takvimAy: null,
@@ -170,15 +190,101 @@
     return ui.sanal.veri;
   }
 
-  /** Düzenlenen planın bağlamı: günlük plan ya da rutin şablonu. */
+  /**
+   * Soldaki sütun her plan türünde başka şey tutar: günlükte saat (yazılır), haftalıkta gün ya da gün aralığı,
+   * aylıkta ayın günü ya da gün aralığı (ikisi de seçiciyle seçilir). Ekran kodunun geri kalanı bu farkı bilmez.
+   */
+  const SOL = {
+    gun: {
+      ipucu: 'saat',
+      ustIpucu: 'saatsiz iş ekle',
+      ustAdi: 'Saatsiz işler',
+      yazi: s => s.saat || '',
+      deger: s => s.saat || null,
+      ata: (s, v) => { s.saat = v || null; },
+      girdi: { coz: h => DG.saatCoz(h), hata: h => `“${h}” saat olarak anlaşılmadı.` },
+      ayikla: m => {
+        const a = DG.satirAyikla(m);
+        return { sol: a.saat, metin: a.metin, not: a.not };
+      },
+      sirala: L => DG.saateGoreSirala(L),
+    },
+    hafta: {
+      ipucu: 'gün',
+      ustIpucu: 'günü belirlenmemiş iş ekle',
+      ustAdi: 'Günü belirlenmemiş işler',
+      yazi: s => DG.gunEtiketi(s.sol),
+      deger: s => s.sol || null,
+      ata: (s, v) => { s.sol = v ? v.slice() : null; },
+      secici: 'hafta',
+      ayikla: m => DG.haftaSatirAyikla(m),
+      sirala: L => DG.solaGoreSirala(L),
+    },
+    ay: {
+      ipucu: 'gün',
+      ustIpucu: 'tarihsiz iş ekle',
+      ustAdi: 'Tarihsiz işler',
+      yazi: s => DG.aralikEtiketi(s.sol),
+      deger: s => s.sol || null,
+      ata: (s, v) => { s.sol = v ? v.slice() : null; },
+      secici: 'ay',
+      ayikla: m => DG.aySatirAyikla(m, DG.ayinGunSayisi(ui.ay)),
+      sirala: L => DG.solaGoreSirala(L),
+    },
+  };
+  const solEsit = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+  /** Satır boş mu: ne yazısı ne sol sütunu var. */
+  const doluMu = (o, ctx) => !!((o.metin && o.metin.trim()) || ctx.sol.deger(o));
+
+  /** Görünen haftalık ya da aylık planın verisi. Kayıtlı değilse boş bir plan önbellekte tutulur, ilk değişiklikte kaydedilir. */
+  function donemPlani(tur) {
+    const depo = tur === 'hafta' ? durum.haftalar : durum.aylar;
+    const anahtar = tur === 'hafta' ? ui.hafta : ui.ay;
+    if (depo[anahtar]) return { depo, anahtar, plan: depo[anahtar] };
+    if (!ui.sanalPlan || ui.sanalPlan.anahtar !== tur + anahtar) ui.sanalPlan = { anahtar: tur + anahtar, plan: DG.bosPlan() };
+    return { depo, anahtar, plan: ui.sanalPlan.plan };
+  }
+
+  /** Düzenlenen planın bağlamı: günlük plan, haftalık plan, aylık plan ya da rutin şablonu. */
   function baglam() {
+    if (ui.ekran === 'hafta' || ui.ekran === 'ay') {
+      const tur = ui.ekran;
+      const v = donemPlani(tur);
+      const plan = v.plan;
+      return {
+        tur,
+        sablon: false,
+        plan,
+        rutin: null,
+        sol: SOL[tur],
+        degistir(fn) {
+          if (!v.depo[v.anahtar]) v.depo[v.anahtar] = plan;
+          fn();
+          kaydet();
+          // Aylık planda satır değişince üstteki takvimin işaretleri de değişsin (satırın kendisi yerinde güncellenir).
+          if (tur === 'ay') queueMicrotask(ayIsaretleriniYenile);
+        },
+        kopar() {},
+        sil(liste, id) {
+          const i = plan[liste].findIndex(o => o.id === id);
+          return i >= 0 ? plan[liste].splice(i, 1)[0] : null;
+        },
+        yeni(liste, o) {
+          o = o || {};
+          return liste === 'ust' ? DG.yeniIs({ metin: o.metin || '' })
+            : DG.yeniPlanSatiri({ sol: o.sol || null, metin: o.metin || '', not: !!o.not });
+        },
+      };
+    }
     if (ui.ekran === 'rutin') {
       const r = DG.rutinBul(durum, ui.rutinId);
       const plan = r ? r.plan : { ust: [], satirlar: [] };
       return {
+        tur: 'rutin',
         sablon: true,
         plan,
         rutin: r,
+        sol: SOL.gun,
         degistir(fn) {
           fn();
           rutinlerDegisti();
@@ -191,16 +297,18 @@
         yeni(liste, o) {
           o = o || {};
           return liste === 'ust' ? { id: DG.yeniId(), metin: o.metin || '' }
-            : { id: DG.yeniId(), saat: o.saat || null, metin: o.metin || '', not: !!o.not };
+            : { id: DG.yeniId(), saat: o.sol || null, metin: o.metin || '', not: !!o.not };
         },
       };
     }
     const v = gunVerisi();
     const t = ui.tarih;
     return {
+      tur: 'gun',
       sablon: false,
       plan: v.gun,
       rutin: v.rutin,
+      sol: SOL.gun,
       degistir(fn) {
         if (!durum.gunler[t]) durum.gunler[t] = v.gun;
         fn();
@@ -208,7 +316,11 @@
       },
       kopar(o) { DG.bagiKopar(v.gun, o); },
       sil(liste, id) { return DG.ogeSil(v.gun, liste, id); },
-      yeni(liste, o) { return liste === 'ust' ? DG.yeniIs(o) : DG.yeniSatir(o); },
+      yeni(liste, o) {
+        o = o || {};
+        return liste === 'ust' ? DG.yeniIs({ metin: o.metin || '' })
+          : DG.yeniSatir({ saat: o.sol || null, metin: o.metin || '', not: !!o.not });
+      },
     };
   }
 
@@ -232,7 +344,7 @@
 
   function ustCiz() {
     const el = document.getElementById('ust');
-    if (ui.ekran === 'gun') {
+    if (planEkrani()) {
       el.innerHTML = `<button class="ikon" data-eylem="cekmece" aria-label="Menü">${IKON.menu}${yeniSurumVar() ? '<i class="yeni-nokta"></i>' : ''}</button>`
         + '<h1>DoluGün</h1>'
         + `<button class="ikon" data-eylem="takvim" aria-label="Takvim">${IKON.takvim}</button>`;
@@ -242,10 +354,17 @@
     el.innerHTML = `<button class="ikon" data-eylem="geri" aria-label="Geri">${IKON.geri}</button><h1 class="kucuk">${kac(basliklar[ui.ekran] || '')}</h1><span></span>`;
   }
 
+  /** Günlük, haftalık ya da aylık plan ekranı mı (üst çubuk, kaydırma ve gezinme bunlarda aynı). */
+  const planEkrani = () => ui.ekran === 'gun' || ui.ekran === 'hafta' || ui.ekran === 'ay';
+
   function alanCiz(anim) {
     const a = alan();
-    const ekranlar = { gun: gunHTML, rutinler: rutinlerHTML, rutin: rutinHTML, ayarlar: ayarlarHTML, yenilikler: yeniliklerHTML, yardim: yardimHTML };
-    a.innerHTML = `<div class="kagit${anim ? ' ' + anim : ''}">${(ekranlar[ui.ekran] || gunHTML)()}</div>`;
+    const ekranlar = {
+      gun: gunHTML, hafta: haftaHTML, ay: ayHTML, rutinler: rutinlerHTML, rutin: rutinHTML,
+      ayarlar: ayarlarHTML, yenilikler: yeniliklerHTML, yardim: yardimHTML,
+    };
+    const tur = ui.ekran === 'hafta' || ui.ekran === 'ay' ? ' tur-' + ui.ekran : '';
+    a.innerHTML = `<div class="kagit${tur}${anim ? ' ' + anim : ''}">${(ekranlar[ui.ekran] || gunHTML)()}</div>`;
     tabloSiniflari();
   }
 
@@ -258,33 +377,106 @@
     a.scrollTop = y;
   }
 
+  /** Sayfanın ilk satırı: tarih (ya da hafta, ay), şimdikine dönüş, önceki/sonraki ve menü. */
+  function tarihSatiri(o) {
+    return `<div class="tarih-satiri">
+      <button class="tarih-dugme" data-eylem="takvim">${o.yakin ? `<b>${kac(o.yakin)}</b><span class="ara">·</span><span>${kac(o.ana)}</span>` : `<b>${kac(o.ana)}</b>`}${o.ek ? `<span class="gun">${kac(o.ek)}</span>` : ''}${o.rutin ? `<span class="rutin-isaret" aria-label="Rutin">${IKON.rutin}</span>` : ''}</button>
+      ${o.uzakta ? '<button class="bugun-dugme" data-eylem="bugune">Bugün</button>' : ''}
+      <button class="kucuk-ikon" data-eylem="onceki" aria-label="${o.onceki}">${IKON.sol}</button>
+      <button class="kucuk-ikon" data-eylem="sonraki" aria-label="${o.sonraki}">${IKON.sag}</button>
+      <button class="kucuk-ikon" data-eylem="gun-menu" aria-label="Menü">${IKON.daha}</button>
+    </div>`;
+  }
+
   function gunHTML() {
     const v = gunVerisi();
-    const t = ui.tarih;
     const b = bugun();
-    const y = DG.tarihYazisi(t, b);
-    return `<div class="tarih-satiri">
-      <button class="tarih-dugme" data-eylem="takvim">${y.yakin ? `<b>${y.yakin}</b><span class="ara">·</span><span>${kac(y.gunAy)}</span>` : `<b>${kac(y.gunAy)}</b>`}<span class="gun">${kac(y.haftaGunu)}</span>${v.rutin ? `<span class="rutin-isaret" aria-label="Rutin">${IKON.rutin}</span>` : ''}</button>
-      ${t !== b ? '<button class="bugun-dugme" data-eylem="bugune">Bugün</button>' : ''}
-      <button class="kucuk-ikon" data-eylem="onceki" aria-label="Önceki gün">${IKON.sol}</button>
-      <button class="kucuk-ikon" data-eylem="sonraki" aria-label="Sonraki gün">${IKON.sag}</button>
-      <button class="kucuk-ikon" data-eylem="gun-menu" aria-label="Gün menüsü">${IKON.daha}</button>
-    </div>${planHTML(baglam())}`;
+    const y = DG.tarihYazisi(ui.tarih, b);
+    return tarihSatiri({ yakin: y.yakin, ana: y.gunAy, ek: y.haftaGunu, rutin: !!v.rutin, uzakta: ui.tarih !== b, onceki: 'Önceki gün', sonraki: 'Sonraki gün' })
+      + planHTML(baglam());
   }
+
+  function haftaHTML() {
+    const b = bugun();
+    const y = DG.haftaYazisi(ui.hafta, b);
+    return tarihSatiri({ yakin: y.yakin, ana: y.aralik, uzakta: ui.hafta !== DG.haftaBasi(b), onceki: 'Önceki hafta', sonraki: 'Sonraki hafta' })
+      + planHTML(baglam());
+  }
+
+  function ayHTML() {
+    const b = bugun();
+    const y = DG.ayYazisi(ui.ay, b);
+    const ctx = baglam();
+    const n = DG.ayinGunSayisi(ui.ay);
+    if (ui.aySecili > n) ui.aySecili = null;
+    const oz = DG.ayGunOzetleri(ctx.plan, n);
+    let h = tarihSatiri({ yakin: y.yakin, ana: y.ad, uzakta: ui.ay !== b.slice(0, 7), onceki: 'Önceki ay', sonraki: 'Sonraki ay' });
+    // Takvim: her hafta bir satır, çizgilerin arasında
+    h += '<div class="ay-takvim"><div class="ay-satir hg">' + DG.GUN_KISA.map(g => `<span>${g}</span>`).join('') + '</div><div class="ay-satir">';
+    let hucre = 0;
+    for (let i = 1; i < DG.haftaGunu(ui.ay + '-01'); i++, hucre++) h += '<span></span>';
+    for (let d = 1; d <= n; d++, hucre++) {
+      if (hucre && hucre % 7 === 0) h += '</div><div class="ay-satir">';
+      const t = ui.ay + '-' + (d < 10 ? '0' : '') + d;
+      const c = ['ay-gun'];
+      if (t === b) c.push('bugun');
+      if (ui.aySecili === d) c.push('secili');
+      if (oz[d].toplam) c.push(oz[d].biten === oz[d].toplam ? 'tamam' : 'dolu');
+      h += `<button class="${c.join(' ')}" data-eylem="ay-gun" data-gun="${d}" aria-label="${d} ${kac(y.ad)}${oz[d].toplam ? ', ' + oz[d].toplam + ' iş' : ''}">${d}${oz[d].toplam ? '<i></i>' : ''}</button>`;
+    }
+    for (; hucre % 7; hucre++) h += '<span></span>';
+    h += '</div></div>';
+    if (ui.aySecili) {
+      const t = ui.ay + '-' + (ui.aySecili < 10 ? '0' : '') + ui.aySecili;
+      const ty = DG.tarihYazisi(t, b);
+      const say = oz[ui.aySecili].toplam;
+      h += `<div class="ay-secim"><span>${kac(ty.gunAy)} ${kac(ty.haftaGunu)} · ${say ? say + ' iş' : 'iş yok'}</span>`
+        + `<button class="metin-dugme" data-eylem="ay-gune-git">Günlük plana git ›</button></div>`;
+    } else {
+      h += '<div class="bosluk"></div>';
+    }
+    return h + planHTML(ctx);
+  }
+
+  /** Aylık takvimdeki işaretleri (iş var, hepsi bitti) ve seçili günün iş sayısını yeniden hesaplar. */
+  function ayIsaretleriniYenile() {
+    if (ui.ekran !== 'ay') return;
+    const oz = DG.ayGunOzetleri(baglam().plan, DG.ayinGunSayisi(ui.ay));
+    for (const b of $$('.ay-gun')) {
+      const d = +b.dataset.gun;
+      const o = oz[d];
+      if (!o) continue;
+      b.classList.toggle('dolu', o.toplam > 0 && o.biten < o.toplam);
+      b.classList.toggle('tamam', o.toplam > 0 && o.biten === o.toplam);
+      const i = b.querySelector('i');
+      if (o.toplam && !i) b.insertAdjacentHTML('beforeend', '<i></i>');
+      if (!o.toplam && i) i.remove();
+    }
+    const sec = $('.ay-secim span');
+    if (sec && ui.aySecili && oz[ui.aySecili]) {
+      const say = oz[ui.aySecili].toplam;
+      sec.textContent = sec.textContent.replace(/·.*$/, '· ' + (say ? say + ' iş' : 'iş yok'));
+    }
+  }
+
+  const IPUCLARI = {
+    gun: ['Saat yazmak zorunlu değil.', '“7.30 Nefes” yazınca saat sola geçer.', 'Kırmızı [ ile plan yerine çıkan işi yaz.', 'Satırı basılı tut, sürükle.'],
+    hafta: ['Sol sütuna dokun, günü ya da aralığı seç.', '“Salı-Perşembe Proje” yazınca günler sola geçer.', 'Kırmızı [ ile plan yerine çıkan işi yaz.'],
+    ay: ['Sol sütuna dokun, günü ya da aralığı seç.', '“18-24 Proje” yazınca aralık sola geçer.', 'Takvimde bir güne dokun: o günün işleri öne çıkar.'],
+  };
 
   function planHTML(ctx) {
     const p = ctx.plan;
     let h = '<div class="ust-liste" data-kap="ust">';
     for (const o of p.ust) h += isHTML(o, ctx);
-    h += '<div class="is ekle" data-eylem="ust-ekle" onclick="void 0"><span class="arti ipucu">+</span><div class="yazi ipucu">saatsiz iş ekle</div></div>';
-    h += '</div><div class="bosluk"></div><div class="tablo" data-kap="satirlar">';
+    h += `<div class="is ekle" data-eylem="ust-ekle" onclick="void 0"><span class="arti ipucu">+</span><div class="yazi ipucu">${kac(ctx.sol.ustIpucu)}</div></div>`;
+    h += `</div><div class="bosluk"></div><div class="tablo${ctx.tur === 'ay' && ui.aySecili ? ' gun-secili' : ''}" data-kap="satirlar">`;
     for (const s of p.satirlar) h += satirHTML(s, ctx);
-    h += '<div class="satir ekle son" data-eylem="satir-ekle" onclick="void 0"><div class="saat ipucu" data-alan="saat">saat</div><div class="hat"><i class="nokta bos"></i></div>'
+    h += `<div class="satir ekle son" data-eylem="satir-ekle" onclick="void 0"><div class="saat ipucu" data-alan="sol">${kac(ctx.sol.ipucu)}</div><div class="hat"><i class="nokta bos"></i></div>`
       + '<span class="arti ipucu">+</span><div class="yazi ipucu">yeni satır</div></div></div>';
     if (!ctx.sablon) {
       h += '<div class="ipuclari"' + (p.satirlar.length ? ' hidden' : '') + '>'
-        + ['Saat yazmak zorunlu değil.', '“7.30 Nefes” yazınca saat sola geçer.', 'Kırmızı [ ile plan yerine çıkan işi yaz.', 'Satırı basılı tut, sürükle.']
-          .map(m => `<div class="ipucu-satiri">${kac(m).replace('[', '<span class="k-yazi">[</span>')}</div>`).join('') + '</div>';
+        + (IPUCLARI[ctx.tur] || IPUCLARI.gun).map(m => `<div class="ipucu-satiri">${kac(m).replace('[', '<span class="k-yazi">[</span>')}</div>`).join('') + '</div>';
     }
     return h;
   }
@@ -303,24 +495,26 @@
   function satirSiniflari(s, ctx) {
     const c = ['satir'];
     if (s.not) c.push('not');
-    if (!s.saat) c.push('saatsiz');
+    if (!ctx.sol.deger(s)) c.push('saatsiz');
     if (s.bitti && !ctx.sablon && !s.not) c.push('bitti');
+    if (ctx.tur === 'ay' && ui.aySecili && s.sol && s.sol[0] <= ui.aySecili && ui.aySecili <= s.sol[1]) c.push('kapsar');
     return c.join(' ');
   }
 
   // Not: yazı, saat ve çizgi hücrelerindeki boş onclick bilerek konmuştur. Dokunmatik ekranda tarayıcı, dokunuşu yakındaki
   // tıklanabilir öğeye (onay kutusu) kaydırır; bu hücreler de tıklanabilir sayılınca yazının başına dokunmak işi işaretlemez.
   function satirHTML(s, ctx) {
-    return `<div class="${satirSiniflari(s, ctx)}" data-liste="satirlar" data-id="${kac(s.id)}"><div class="saat" data-eylem="saat" onclick="void 0">${saatIc(s)}</div>`
+    return `<div class="${satirSiniflari(s, ctx)}" data-liste="satirlar" data-id="${kac(s.id)}"><div class="saat" data-eylem="sol" onclick="void 0">${solIc(s, ctx)}</div>`
       + `<div class="hat" data-eylem="hat" onclick="void 0"><i class="nokta"></i></div>${s.not ? '' : kutuHTML(s, ctx)}<div class="yazi" data-eylem="yaz" onclick="void 0">${yaziIc(s, 'satirlar', ctx)}</div></div>`;
   }
 
-  function saatIc(s) {
+  /** Sol sütun hücresi: saat, gün ya da gün aralığı. Günlük planda saat burada yazılır. */
+  function solIc(s, ctx) {
     const d = duzenBu('satirlar', s.id);
-    if (d && d.alan === 'saat') {
-      return `<input class="yazac" inputmode="decimal" enterkeyhint="next" maxlength="5" autocomplete="off" placeholder="saat" value="${kac(s.saat || '')}">`;
+    if (d && d.alan === 'sol' && ctx.sol.girdi) {
+      return `<input class="yazac" inputmode="decimal" enterkeyhint="next" maxlength="5" autocomplete="off" placeholder="${kac(ctx.sol.ipucu)}" value="${kac(ctx.sol.yazi(s))}">`;
     }
-    return kac(s.saat || '');
+    return kac(ctx.sol.yazi(s));
   }
 
   function yaziIc(o, liste, ctx) {
@@ -351,7 +545,7 @@
     }
     if (liste === 'satirlar') {
       el.className = satirSiniflari(o, ctx);
-      el.querySelector('.saat').innerHTML = saatIc(o);
+      el.querySelector('.saat').innerHTML = solIc(o, ctx);
       const kutu = el.querySelector('.kutu');
       if (o.not && kutu) kutu.remove();
       if (!o.not && !kutu) el.querySelector('.hat').insertAdjacentHTML('afterend', kutuHTML(o, ctx));
@@ -406,11 +600,15 @@
     const o = bul(ctx, liste, id);
     if (!o) return;
     if (alan_ === 'istisna' && (ctx.sablon || o.not || o.bitti)) return;
-    if (alan_ === 'saat' && liste !== 'satirlar') return;
+    if (alan_ === 'sol' && liste !== 'satirlar') return;
+    if (alan_ === 'sol' && ctx.sol.secici) {
+      solSecici(id);
+      return;
+    }
     ui.duzen = { liste, id, alan: alan_, el: null };
     ogeYenile(liste, id);
     const el = ogeEl(liste, id);
-    const ed = !el ? null : alan_ === 'saat' ? el.querySelector('.saat .yazac') : alan_ === 'istisna' ? el.querySelector('.i-metin') : el.querySelector('.yazi .yazac');
+    const ed = !el ? null : alan_ === 'sol' ? el.querySelector('.saat .yazac') : alan_ === 'istisna' ? el.querySelector('.i-metin') : el.querySelector('.yazi .yazac');
     if (!ed) {
       ui.duzen = null;
       return;
@@ -428,7 +626,7 @@
       ed.addEventListener('input', e => metinGirdi(e, ed));
       ed.addEventListener('keydown', e => metinTus(e, ed));
       boyAyarla(ed);
-    } else if (tur === 'saat') {
+    } else if (tur === 'sol') {
       ed.addEventListener('input', () => {
         const v = ed.value.replace(/[^\d.:,]/g, '');
         if (v !== ed.value) ed.value = v;
@@ -482,7 +680,7 @@
       const n = ed.value.length;
       const k = konum === 'bas' ? 0 : typeof konum === 'number' ? Math.max(0, Math.min(konum, n)) : n;
       try { ed.setSelectionRange(k, k); } catch (e) { /* olmadı */ }
-    } else if (tur === 'saat') {
+    } else if (tur === 'sol') {
       ed.select();
     } else {
       const r = document.createRange();
@@ -530,19 +728,19 @@
     let silindi = false;
     if (d.alan === 'metin') {
       const deger = d.el.value.replace(/\s*[\r\n]+\s*/g, ' ');
-      const ayik = d.liste === 'satirlar' ? DG.satirAyikla(deger) : { saat: null, metin: deger.trim(), not: false };
+      const ayik = d.liste === 'satirlar' ? ctx.sol.ayikla(deger) : { sol: null, metin: deger.trim(), not: false };
       silindi = metniUygula(ctx, d.liste, o, ayik, ayar);
-    } else if (d.alan === 'saat') {
+    } else if (d.alan === 'sol') {
       const ham = d.el.value.trim();
-      const saat = ham ? DG.saatCoz(ham) : null;
-      if (ham && !saat) bildir(`“${ham}” saat olarak anlaşılmadı.`);
-      else if (saat !== o.saat) {
+      const v = ham ? ctx.sol.girdi.coz(ham) : null;
+      if (ham && !v) bildir(ctx.sol.girdi.hata(ham));
+      else if (!solEsit(v, ctx.sol.deger(o))) {
         ctx.degistir(() => {
           ctx.kopar(o);
-          o.saat = saat;
+          ctx.sol.ata(o, v);
         });
       }
-      if (!DG.satirDolu(o) && !(ayar && ayar.bosKalsin)) {
+      if (!doluMu(o, ctx) && !(ayar && ayar.bosKalsin)) {
         ctx.degistir(() => ctx.sil(d.liste, d.id));
         silindi = true;
       }
@@ -557,21 +755,22 @@
 
   /** Yazılan metni öğeye işler; değişmediyse hiçbir şey yapmaz. Silindiyse true. */
   function metniUygula(ctx, liste, o, a, ayar) {
-    const bos = liste === 'satirlar' ? !a.metin && !a.saat && !o.saat : !a.metin;
+    const mevcut = liste === 'satirlar' ? ctx.sol.deger(o) : null;
+    const bos = liste === 'satirlar' ? !a.metin && !a.sol && !mevcut : !a.metin;
     if (bos && !(ayar && ayar.bosKalsin)) {
       if (ctx.plan[liste].includes(o)) ctx.degistir(() => ctx.sil(liste, o.id));
       return true;
     }
     if (liste === 'satirlar') {
-      const saat = a.saat || o.saat;
+      const sol = a.sol || mevcut;
       let not = !!o.not;
       if (a.not) not = true;
       else if (o.not && String(o.metin).trim().startsWith('//')) not = false;
-      if (a.metin !== o.metin || saat !== o.saat || not !== !!o.not) {
+      if (a.metin !== o.metin || !solEsit(sol, mevcut) || not !== !!o.not) {
         ctx.degistir(() => {
           ctx.kopar(o);
           o.metin = a.metin;
-          o.saat = saat;
+          ctx.sol.ata(o, sol);
           o.not = not;
         });
       }
@@ -601,11 +800,11 @@
     const o = bul(ctx, d.liste, d.id);
     if (!o) return;
     const saatsiz = d.liste === 'ust';
-    const ayir = m => (saatsiz ? { saat: null, metin: m.replace(/\s+/g, ' ').trim(), not: false } : DG.satirAyikla(m));
+    const ayir = m => (saatsiz ? { sol: null, metin: m.replace(/\s+/g, ' ').trim(), not: false } : ctx.sol.ayikla(m));
     let ilk;
     let yeniler;
     if (yapistirma) {
-      const hepsi = DG.metniBol(deger, { saatsiz });
+      const hepsi = DG.metniBol(deger, { saatsiz, ayikla: ctx.sol.ayikla });
       if (!hepsi.length) {
         d.el.value = '';
         d.el.blur();
@@ -617,7 +816,7 @@
       const i = deger.search(/\r?\n/);
       const once = deger.slice(0, i);
       const sonra = deger.slice(i).replace(/^\r?\n/, '').replace(/[\r\n]+/g, ' ');
-      if (!once.trim() && !sonra.trim() && !(d.liste === 'satirlar' && o.saat)) {
+      if (!once.trim() && !sonra.trim() && !(d.liste === 'satirlar' && ctx.sol.deger(o))) {
         // Boş satırda Enter: yazmayı bitir.
         d.el.value = '';
         d.el.blur();
@@ -643,8 +842,8 @@
     const eskiYer = L.indexOf(o);
     const silindi = metniUygula(ctx, d.liste, o, ilk);
     const yer = silindi ? Math.max(0, eskiYer) : L.indexOf(o) + 1;
-    const eklenen = (yeniler.length ? yeniler : [{ saat: null, metin: '', not: false }])
-      .map(y => ctx.yeni(d.liste, saatsiz ? { metin: y.metin } : { saat: y.saat, metin: y.metin, not: y.not }));
+    const eklenen = (yeniler.length ? yeniler : [{ sol: null, metin: '', not: false }])
+      .map(y => ctx.yeni(d.liste, saatsiz ? { metin: y.metin } : { sol: y.sol, metin: y.metin, not: y.not }));
     ctx.degistir(() => L.splice(yer, 0, ...eklenen));
     eklenen.forEach(y => elemanEkle(d.liste, y));
     // Önce yeni satırda yazmaya geç, sonra eskisini kapat: odak hiç boşa düşmez, klavye kapanıp açılmaz.
@@ -659,7 +858,7 @@
     if (!d || d.el !== ed) return;
     const ctx = baglam();
     const o = bul(ctx, d.liste, d.id);
-    if (!o || (d.liste === 'satirlar' && o.saat)) return;
+    if (!o || (d.liste === 'satirlar' && ctx.sol.deger(o))) return;
     e.preventDefault();
     const L = ctx.plan[d.liste];
     const onceki = L[L.indexOf(o) - 1];
@@ -683,6 +882,93 @@
         o.metin = v;
       });
     }
+  }
+
+  /**
+   * Haftalık ve aylık planda sol sütun seçiciyle seçilir: bir güne dokununca o gün, ikinci bir güne dokununca aralık.
+   * Yeni (boş) satırda seçim yapılmazsa satır kalkar; seçim yapılınca yazısına geçilir.
+   */
+  function solSecici(id) {
+    bitir();
+    const ctx = baglam();
+    const o = bul(ctx, 'satirlar', id);
+    if (!o) return;
+    const hafta = ctx.sol.secici === 'hafta';
+    const n = hafta ? 7 : DG.ayinGunSayisi(ui.ay);
+    let sec = o.sol ? o.sol.slice() : null;
+    let bitti = false;
+    const sinif = d => {
+      const c = [];
+      if (sec && d >= sec[0] && d <= sec[1]) c.push(sec[0] === sec[1] ? 'secili' : d === sec[0] || d === sec[1] ? 'secili uc' : 'aralikta');
+      return c.join(' ');
+    };
+    const ozet = () => {
+      if (!sec) return 'Gün seçilmedi.';
+      if (hafta) {
+        return sec[0] === sec[1] ? DG.GUNLER[sec[0] - 1]
+          : `${DG.GUNLER[sec[0] - 1]} – ${DG.GUNLER[sec[1] - 1]} (${sec[1] - sec[0] + 1} gün)`;
+      }
+      const ad = DG.AYLAR[+ui.ay.slice(5, 7) - 1];
+      return sec[0] === sec[1] ? `${sec[0]} ${ad}` : `${sec[0]}–${sec[1]} ${ad} (${sec[1] - sec[0] + 1} gün)`;
+    };
+    const ciz_ = el => {
+      let h = `<h2>${hafta ? 'Hangi gün?' : 'Hangi günler?'}</h2><p class="aciklama">Bir güne dokun; aralık için son güne de dokun.</p>`;
+      if (hafta) {
+        h += '<div class="secici-izgara hafta">';
+        for (let g = 1; g <= 7; g++) {
+          h += `<button class="secici-gun ${sinif(g)}" data-g="${g}"><b>${DG.GUN_KISA[g - 1]}</b><span>${DG.tarihten(DG.gunEkle(ui.hafta, g - 1)).getDate()}</span></button>`;
+        }
+      } else {
+        h += '<div class="takvim-izgara secici-ay">' + DG.GUN_KISA.map(g => `<div class="hg">${g}</div>`).join('');
+        for (let i = 1; i < DG.haftaGunu(ui.ay + '-01'); i++) h += '<span></span>';
+        for (let g = 1; g <= n; g++) h += `<button class="takvim-gun ${sinif(g)}" data-g="${g}">${g}</button>`;
+      }
+      h += `</div><p class="ozet">${kac(ozet())}</p>`
+        + '<div class="dugmeler"><button class="dugme sol-dugme" data-eylem="sec-kaldir"' + (o.sol ? '' : ' hidden') + '>Günü kaldır</button>'
+        + `<button class="dugme" data-eylem="sec-vazgec">Vazgeç</button><button class="dugme ana" data-eylem="sec-tamam"${sec ? '' : ' disabled'}>Tamam</button></div>`;
+      el.querySelector('.secici').innerHTML = h;
+    };
+    const uygula = v => {
+      const c = baglam();
+      const x = bul(c, 'satirlar', id);
+      if (!x) return;
+      if (!solEsit(v, c.sol.deger(x))) c.degistir(() => c.sol.ata(x, v));
+      if (!doluMu(x, c)) {
+        c.degistir(() => c.sil('satirlar', id));
+        elemaniKaldir('satirlar', id);
+        return;
+      }
+      if (c.tur === 'ay') yerindeCiz(); // takvimdeki işaretler de değişsin
+      else ogeYenile('satirlar', id);
+      if (!x.metin.trim()) duzenle('satirlar', id, 'metin', 'son');
+    };
+    const k = katmanAc('yaprak', '<div class="secici"></div>', (e, el, kayit) => {
+      const g = e.target.closest('[data-g]');
+      const b = e.target.closest('[data-eylem]');
+      if (g) {
+        const d = +g.dataset.g;
+        if (!sec) sec = [d, d];
+        else if (sec[0] === sec[1]) sec = d === sec[0] ? null : [Math.min(sec[0], d), Math.max(sec[0], d)];
+        else sec = [d, d];
+        ciz_(el);
+      } else if (b && (b.dataset.eylem === 'sec-tamam' || b.dataset.eylem === 'sec-kaldir')) {
+        bitti = true;
+        katmanKapat(kayit);
+        uygula(b.dataset.eylem === 'sec-tamam' ? sec : null);
+      } else if (b && b.dataset.eylem === 'sec-vazgec') {
+        katmanKapat(kayit);
+      }
+    }, 'secici-yaprak');
+    k.kapaninca = () => {
+      if (bitti) return;
+      const c = baglam();
+      const x = bul(c, 'satirlar', id);
+      if (x && !doluMu(x, c)) {
+        c.degistir(() => c.sil('satirlar', id));
+        elemaniKaldir('satirlar', id);
+      }
+    };
+    ciz_(k.el);
   }
 
   function yeniOge(liste, alan_) {
@@ -818,15 +1104,16 @@
     const o = bul(ctx, liste, id);
     if (!o) return;
     const satirMi = liste === 'satirlar';
-    const baslik = ((satirMi && o.saat ? o.saat + ' · ' : '') + (o.metin || '')).trim() || (satirMi ? 'Boş satır' : 'Boş iş');
+    const etiket = satirMi ? ctx.sol.yazi(o) : '';
+    const baslik = ((etiket ? etiket + ' · ' : '') + (o.metin || '')).trim() || (satirMi ? 'Boş satır' : 'Boş iş');
     const sec = [];
     if (satirMi) {
       sec.push(['ustune', IKON.yukari, 'Üstüne satır ekle'], ['altina', IKON.asagi, 'Altına satır ekle']);
       sec.push(o.not ? ['kutulu', IKON.kutu, 'Onay kutulu satır yap'] : ['not', IKON.not, 'Not satırı yap', 'Kutusuz; başlık ya da açıklama için']);
       if (!ctx.sablon && !o.not && o.metin.trim()) sec.push(o.istisna ? ['istisna-sil', IKON.kose, 'İstisnayı sil'] : ['istisna', IKON.kose, 'İstisna yaz']);
-      sec.push(['usttasi', IKON.tasi, 'Saatsiz işlere taşı']);
+      sec.push(['usttasi', IKON.tasi, ctx.sol.ustAdi.replace(/ler$/, 'lere').replace(/lar$/, 'lara') + ' taşı']);
     } else {
-      sec.push(['tabloya', IKON.tasi, 'Tabloya taşı', 'Saatli plana, en alta']);
+      sec.push(['tabloya', IKON.tasi, 'Tabloya taşı', 'Plana, en alta']);
     }
     sec.push(['sil', IKON.cop, satirMi ? 'Satırı sil' : 'İşi sil', '', 'kirmizi']);
     menuAc(baslik.length > 60 ? baslik.slice(0, 58) + '…' : baslik, sec, s => ogeMenusuSecim(liste, id, s));
@@ -862,7 +1149,7 @@
         ctx.plan[hedef].push(yeni);
       });
       yerindeCiz();
-      bildir(hedef === 'ust' ? 'Saatsiz işlere taşındı.' : 'Tablonun sonuna taşındı.');
+      bildir(hedef === 'ust' ? ctx.sol.ustAdi.replace(/ler$/, 'lere').replace(/lar$/, 'lara') + ' taşındı.' : 'Tablonun sonuna taşındı.');
     } else if (s === 'sil') {
       const yer = L.indexOf(o);
       let silinen = null;
@@ -886,6 +1173,10 @@
 
   function gunMenusu() {
     bitir();
+    if (ui.ekran === 'hafta' || ui.ekran === 'ay') {
+      donemMenusu();
+      return;
+    }
     const v = gunVerisi();
     const sec = [];
     if (v.rutin) {
@@ -976,17 +1267,7 @@
     const dolu = v.gun.ust.some(DG.isDolu) || v.gun.satirlar.some(DG.satirDolu);
     let yerine = true;
     if (dolu) {
-      const secim = await new Promise(coz => {
-        let c = null;
-        const kayit = katmanAc('pencere', '<h2>Plan nereye gelsin?</h2><p>Bu günde zaten plan var.</p><div class="dugmeler"><button class="dugme" data-c="sonuna">Sonuna ekle</button><button class="dugme ana" data-c="yerine">Yerine koy</button></div>',
-          (e, el, ky) => {
-            const b = e.target.closest('[data-c]');
-            if (!b) return;
-            c = b.dataset.c;
-            katmanKapat(ky);
-          });
-        kayit.kapaninca = () => coz(c);
-      });
+      const secim = await yerSor('Bu günde zaten plan var.');
       if (!secim) return;
       yerine = secim === 'yerine';
     }
@@ -1011,6 +1292,85 @@
     bildir(`${y.gunAy} gününün planı getirildi.`);
   }
 
+  /** Getirilen plan nereye gelsin: 'sonuna' | 'yerine' | null (vazgeçildi). */
+  function yerSor(metin) {
+    return new Promise(coz => {
+      let c = null;
+      const kayit = katmanAc('pencere', `<h2>Plan nereye gelsin?</h2><p>${kac(metin)}</p><div class="dugmeler"><button class="dugme" data-c="sonuna">Sonuna ekle</button><button class="dugme ana" data-c="yerine">Yerine koy</button></div>`,
+        (e, el, ky) => {
+          const b = e.target.closest('[data-c]');
+          if (!b) return;
+          c = b.dataset.c;
+          katmanKapat(ky);
+        });
+      kayit.kapaninca = () => coz(c);
+    });
+  }
+
+  // ───────────── Haftalık ve aylık plan menüsü ─────────────
+
+  function donemMenusu() {
+    const hafta = ui.ekran === 'hafta';
+    const sec = [
+      ['sirala', IKON.sirala, hafta ? 'Güne göre sırala' : 'Tarihe göre sırala'],
+      ['onceki-getir', IKON.kopya, hafta ? 'Geçen haftanın planını getir' : 'Geçen ayın planını getir', 'İşaretsiz olarak'],
+      ['bosalt', IKON.silgi, hafta ? 'Bu haftayı boşalt' : 'Bu ayı boşalt', '', 'kirmizi'],
+    ];
+    const b = bugun();
+    menuAc(hafta ? DG.haftaYazisi(ui.hafta, b).aralik : DG.ayYazisi(ui.ay, b).ad, sec, donemMenusuSecim);
+  }
+
+  async function donemMenusuSecim(s) {
+    const hafta = ui.ekran === 'hafta';
+    const v = donemPlani(ui.ekran);
+    const ctx = baglam();
+    if (s === 'sirala') {
+      ctx.degistir(() => { ctx.plan.satirlar = ctx.sol.sirala(ctx.plan.satirlar); });
+      yerindeCiz();
+    } else if (s === 'onceki-getir') {
+      const kaynak = v.depo[hafta ? DG.gunEkle(ui.hafta, -7) : DG.ayEkle(ui.ay, -1)];
+      if (!kaynak || (!kaynak.ust.some(DG.isDolu) && !kaynak.satirlar.some(DG.planSatiriDolu))) {
+        bildir(hafta ? 'Geçen hafta plan yok.' : 'Geçen ay plan yok.');
+        return;
+      }
+      let yerine = true;
+      if (ctx.plan.ust.some(DG.isDolu) || ctx.plan.satirlar.some(DG.planSatiriDolu)) {
+        const secim = await yerSor(hafta ? 'Bu haftada zaten plan var.' : 'Bu ayda zaten plan var.');
+        if (!secim) return;
+        yerine = secim === 'yerine';
+      }
+      const k = DG.planKopyasi(kaynak, hafta ? 7 : DG.ayinGunSayisi(ui.ay));
+      const c = baglam();
+      c.degistir(() => {
+        if (yerine) {
+          c.plan.ust = k.ust;
+          c.plan.satirlar = k.satirlar;
+        } else {
+          c.plan.ust.push(...k.ust);
+          c.plan.satirlar.push(...k.satirlar);
+        }
+      });
+      yerindeCiz();
+      bildir(hafta ? 'Geçen haftanın planı getirildi.' : 'Geçen ayın planı getirildi.');
+    } else if (s === 'bosalt') {
+      if (!await sor(hafta ? 'Bu hafta boşaltılsın mı?' : 'Bu ay boşaltılsın mı?', 'Bütün işler silinir.', 'Boşalt', true)) return;
+      const eski = v.depo[v.anahtar] ? JSON.parse(JSON.stringify(v.depo[v.anahtar])) : null;
+      v.depo[v.anahtar] = DG.bosPlan();
+      kaydet();
+      yerindeCiz();
+      bildir(hafta ? 'Hafta boşaltıldı.' : 'Ay boşaltıldı.', {
+        ad: 'Geri al',
+        fn: () => {
+          if (eski) v.depo[v.anahtar] = eski;
+          else delete v.depo[v.anahtar];
+          ui.sanalPlan = null;
+          kaydet();
+          yerindeCiz();
+        },
+      });
+    }
+  }
+
   // ───────────── Gün değiştirme ve takvim ─────────────
 
   function gunGit(t, yon) {
@@ -1026,17 +1386,53 @@
     alan().scrollTop = 0;
   }
 
+  /** Haftalık ya da aylık planda başka döneme geçer. */
+  function donemGit(anahtar, yon) {
+    bitir();
+    hepsiniKapat();
+    if (ui.ekran === 'hafta') ui.hafta = anahtar;
+    else {
+      ui.ay = anahtar;
+      ui.aySecili = null;
+    }
+    ui.sanalPlan = null;
+    alanCiz(yon > 0 ? 'giris-ileri' : yon < 0 ? 'giris-geri' : 'giris');
+    alan().scrollTop = 0;
+  }
+
+  /** ‹ › düğmeleri ve sağa sola kaydırma: önceki ya da sonraki gün, hafta, ay. */
+  function ilerle(yon) {
+    if (ui.ekran === 'hafta') donemGit(DG.gunEkle(ui.hafta, 7 * yon), yon);
+    else if (ui.ekran === 'ay') donemGit(DG.ayEkle(ui.ay, yon), yon);
+    else gunGit(DG.gunEkle(ui.tarih, yon), yon);
+  }
+
+  /** "Bugün" düğmesi: bugüne, bu haftaya ya da bu aya. */
+  function simdiyeDon() {
+    const b = bugun();
+    if (ui.ekran === 'hafta') donemGit(DG.haftaBasi(b), Math.sign(DG.gunFarki(ui.hafta, DG.haftaBasi(b))));
+    else if (ui.ekran === 'ay') donemGit(b.slice(0, 7), Math.sign(DG.ayFarki(ui.ay, b.slice(0, 7))));
+    else gunGit(b, Math.sign(DG.gunFarki(ui.tarih, b)));
+  }
+
+  /** Takvimden seçilen tarihe git: günlükte o gün, haftalıkta o hafta, aylıkta o ay. */
+  function tariheGit(t) {
+    if (ui.takvimAmac === 'kopyala') planiGetir(t);
+    else if (ui.takvimAmac === 'hafta') donemGit(DG.haftaBasi(t), Math.sign(DG.gunFarki(ui.hafta, DG.haftaBasi(t))));
+    else if (ui.takvimAmac === 'ay') donemGit(t.slice(0, 7), Math.sign(DG.ayFarki(ui.ay, t.slice(0, 7))));
+    else gunGit(t, Math.sign(DG.gunFarki(ui.tarih, t)));
+  }
+
   function takvimAc(amac) {
     bitir();
-    ui.takvimAy = ui.tarih.slice(0, 7);
-    ui.takvimAmac = amac || 'git';
+    ui.takvimAmac = amac || (ui.ekran === 'hafta' ? 'hafta' : ui.ekran === 'ay' ? 'ay' : 'git');
+    ui.takvimAy = ui.takvimAmac === 'hafta' ? ui.hafta.slice(0, 7) : ui.takvimAmac === 'ay' ? ui.ay : ui.tarih.slice(0, 7);
     const k = katmanAc('yaprak', '<div class="takvim-ic"></div>', (e, el, kayit) => {
       const gun = e.target.closest('[data-tarih]');
       const b = e.target.closest('[data-eylem]');
       if (gun) {
         katmanKapat(kayit);
-        if (ui.takvimAmac === 'kopyala') planiGetir(gun.dataset.tarih);
-        else gunGit(gun.dataset.tarih, Math.sign(DG.gunFarki(ui.tarih, gun.dataset.tarih)));
+        tariheGit(gun.dataset.tarih);
       } else if (b && (b.dataset.eylem === 'ay-geri' || b.dataset.eylem === 'ay-ileri')) {
         const [yy, mm] = ui.takvimAy.split('-').map(Number);
         const d = new Date(yy, mm - 1 + (b.dataset.eylem === 'ay-ileri' ? 1 : -1), 1, 12);
@@ -1044,8 +1440,7 @@
         takvimCiz(el);
       } else if (b && b.dataset.eylem === 'takvim-bugun') {
         katmanKapat(kayit);
-        if (ui.takvimAmac === 'kopyala') planiGetir(bugun());
-        else gunGit(bugun(), Math.sign(DG.gunFarki(ui.tarih, bugun())));
+        tariheGit(bugun());
       }
     }, 'takvim');
     takvimCiz(k.el);
@@ -1065,7 +1460,9 @@
       const oz = DG.gunOzeti(durum, t);
       const c = ['takvim-gun'];
       if (t === b) c.push('bugun');
-      if (t === ui.tarih && ui.takvimAmac !== 'kopyala') c.push('secili');
+      if (ui.takvimAmac === 'git' && t === ui.tarih) c.push('secili');
+      if (ui.takvimAmac === 'hafta' && DG.haftaBasi(t) === ui.hafta) c.push('hafta-ici');
+      if (ui.takvimAmac === 'ay' && t.slice(0, 7) === ui.ay) c.push('hafta-ici');
       if (oz.toplam) c.push(oz.biten === oz.toplam ? 'tamam' : 'dolu');
       h += `<button class="${c.join(' ')}" data-tarih="${t}">${g}${oz.toplam ? '<i></i>' : ''}</button>`;
     }
@@ -1083,8 +1480,8 @@
     const yakinda = '<span class="etiket">yakında</span>';
     const h = '<div class="cekmece-baslik">DoluGün</div><div class="cekmece-bolum">PLANLAR</div>'
       + oge('git-gun', IKON.gun, 'Günlük plan', '', ui.ekran === 'gun' ? 'secili' : '')
-      + oge('yakinda', IKON.hafta, 'Haftalık plan', yakinda, 'pasif')
-      + oge('yakinda', IKON.ay, 'Aylık plan', yakinda, 'pasif')
+      + oge('git-hafta', IKON.hafta, 'Haftalık plan', '', ui.ekran === 'hafta' ? 'secili' : '')
+      + oge('git-ay', IKON.ay, 'Aylık plan', '', ui.ekran === 'ay' ? 'secili' : '')
       + oge('yakinda', IKON.yil, 'Yıllık plan', yakinda, 'pasif')
       + '<div class="cekmece-bolum"></div>'
       + oge('git-rutinler', IKON.rutin, 'Rutinler', '', ui.ekran === 'rutinler' || ui.ekran === 'rutin' ? 'secili' : '')
@@ -1097,12 +1494,20 @@
       if (!b) return;
       const ey = b.dataset.eylem;
       if (ey === 'yakinda') {
-        bildir('Haftalık, aylık ve yıllık planlar yakında geliyor.');
+        bildir('Yıllık plan yakında geliyor.');
         return;
       }
       katmanKapat(kayit);
-      if (ey === 'git-gun') ekranAc('gun');
-      else ekranAc(ey.slice(4));
+      ui.donus = null;
+      if (ey === 'git-hafta' && ui.ekran !== 'hafta') {
+        ui.hafta = DG.haftaBasi(ui.tarih);
+        ui.sanalPlan = null;
+      } else if (ey === 'git-ay' && ui.ekran !== 'ay') {
+        ui.ay = ui.tarih.slice(0, 7);
+        ui.aySecili = null;
+        ui.sanalPlan = null;
+      }
+      ekranAc(ey.slice(4));
     });
   }
 
@@ -1355,10 +1760,14 @@
       return;
     }
     const gun = Object.keys(yeni.gunler).length;
-    if (!await sor('Yedek yüklensin mi?', `Yedekte ${gun} gün ve ${yeni.rutinler.length} rutin var. Şimdiki kayıtların yerine geçer; şimdiki kayıtlar silinir.`, 'Yükle', true)) return;
+    const hafta = Object.keys(yeni.haftalar).length;
+    const ay = Object.keys(yeni.aylar).length;
+    const parca = [`${gun} gün`].concat(hafta ? [`${hafta} hafta`] : [], ay ? [`${ay} ay`] : []).join(', ');
+    if (!await sor('Yedek yüklensin mi?', `Yedekte ${parca} planı ve ${yeni.rutinler.length} rutin var. Şimdiki kayıtların yerine geçer; şimdiki kayıtlar silinir.`, 'Yükle', true)) return;
     yeni.gorulenSurum = durum.gorulenSurum;
     durum = yeni;
     ui.sanal = null;
+    ui.sanalPlan = null;
     ui.rutinSurumu++;
     kaydet();
     gorunumUygula();
@@ -1398,16 +1807,29 @@
     switch (ey) {
       case 'isaretle': bitir(); isaretle(liste, id); break;
       case 'yaz': if (!e.target.closest('.yazac')) duzenle(liste, id, 'metin', dokunmaKonumu(e, b)); break;
-      case 'saat': if (!e.target.closest('.yazac')) duzenle(liste, id, 'saat'); break;
+      case 'sol': if (!e.target.closest('.yazac')) duzenle(liste, id, 'sol'); break;
       case 'istisna': if (!e.target.closest('[contenteditable]')) duzenle(liste, id, 'istisna'); break;
       case 'hat': ogeMenusu(liste, id); break;
       case 'ust-ekle': yeniOge('ust'); break;
-      case 'satir-ekle': yeniOge('satirlar', e.target.closest('[data-alan="saat"]') ? 'saat' : 'metin'); break;
+      case 'satir-ekle': yeniOge('satirlar', e.target.closest('[data-alan="sol"]') ? 'sol' : 'metin'); break;
       case 'takvim': takvimAc(); break;
-      case 'onceki': gunGit(DG.gunEkle(ui.tarih, -1), -1); break;
-      case 'sonraki': gunGit(DG.gunEkle(ui.tarih, 1), 1); break;
-      case 'bugune': gunGit(bugun(), Math.sign(DG.gunFarki(ui.tarih, bugun()))); break;
+      case 'onceki': ilerle(-1); break;
+      case 'sonraki': ilerle(1); break;
+      case 'bugune': simdiyeDon(); break;
       case 'gun-menu': gunMenusu(); break;
+      case 'ay-gun': {
+        const g = +b.dataset.gun;
+        bitir();
+        ui.aySecili = ui.aySecili === g ? null : g;
+        yerindeCiz();
+        break;
+      }
+      case 'ay-gune-git': {
+        const t = ui.ay + '-' + (ui.aySecili < 10 ? '0' : '') + ui.aySecili;
+        ui.donus = { ay: ui.ay, aySecili: ui.aySecili };
+        gunGit(t, 0);
+        break;
+      }
       case 'rutin-ac': rutinAc(b.dataset.rutin); break;
       case 'rutin-yeni': bitir(); rutinYaprak({ kaynak: null }); break;
       case 'rutin-gun': rutinGunu(+b.dataset.gun); break;
@@ -1471,7 +1893,7 @@
     if (ui.duzen && !editorde) e.preventDefault();
     const og = e.target.closest('.satir[data-id], .is[data-id]');
     dokunus = { x: e.clientX, y: e.clientY, pid: e.pointerId, hal: 'bekle', dx: 0, dy: 0, oge: null, zaman: null };
-    if (og && !editorde && !e.target.closest('.kutu, .kose, .istisna') && (ui.ekran === 'gun' || ui.ekran === 'rutin')) {
+    if (og && !editorde && !e.target.closest('.kutu, .kose, .istisna') && (planEkrani() || ui.ekran === 'rutin')) {
       dokunus.oge = og;
       dokunus.zaman = setTimeout(uzunBasma, 430);
     }
@@ -1489,7 +1911,7 @@
     }
     if (d.hal === 'bekle' && (Math.abs(d.dx) > 9 || Math.abs(d.dy) > 9)) {
       clearTimeout(d.zaman);
-      if (ui.ekran === 'gun' && !yigin.length && Math.abs(d.dx) > Math.abs(d.dy) * 1.6) {
+      if (planEkrani() && !yigin.length && Math.abs(d.dx) > Math.abs(d.dy) * 1.6) {
         d.hal = 'kaydir';
         if (ui.duzen) {
           const el = ui.duzen.el;
@@ -1523,7 +1945,7 @@
         k.style.opacity = '';
       }
       tiklamayiYut();
-      if (!iptal && Math.abs(d.dx) > 70) gunGit(DG.gunEkle(ui.tarih, d.dx < 0 ? 1 : -1), d.dx < 0 ? 1 : -1);
+      if (!iptal && Math.abs(d.dx) > 70) ilerle(d.dx < 0 ? 1 : -1);
     }
   }
 
@@ -1629,6 +2051,15 @@
     }
     if (ui.ekran !== 'gun') {
       ekranAc('gun');
+      return true;
+    }
+    if (ui.donus) {
+      // Aylık plandan "Günlük plana git" ile gelindiyse aylık plana dön.
+      ui.ay = ui.donus.ay;
+      ui.aySecili = ui.donus.aySecili;
+      ui.donus = null;
+      ui.sanalPlan = null;
+      ekranAc('ay');
       return true;
     }
     if (ui.tarih !== bugun()) {

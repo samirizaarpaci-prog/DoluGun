@@ -36,9 +36,36 @@ tek tek), başlangıç ve bitiş (sürekli, bir tarihe kadar ya da kaç kez). Se
 - **Bu günü boşalt**: o günün satırları silinir ve rutin o güne gelmez.
 - Aynı güne iki rutin denk gelirse en son başlayan geçerli olur.
 
-## Haftalık, aylık, yıllık planlar
+## Haftalık plan
 
-Menüde "yakında" olarak duruyor; sonraki sürümlerde gelecek.
+Menüden **Haftalık plan**. Hafta pazartesiden başlar.
+
+- **Üst kısım**: günü belirlenmemiş işler (onay kutulu, sırasız).
+- **Tablo**: günlük plan gibi; ama sol sütunda saat yerine gün yazılır. Sol sütuna dokununca gün seçici açılır:
+  bir güne dokun; aralık için son güne de dokun (Pazartesi–Perşembe). Tek gün tam adıyla (Pazartesi), aralık kısaltmalarla (Pzt–Per) görünür.
+- Satıra `Salı-Perşembe Proje` ya da `Cuma: Temizlik` yazınca gün kendiliğinden sola geçer. Tek gün yalnız iki noktayla
+  ayrılır; böylece `Cuma namazı` gibi yazılar olduğu gibi kalır.
+- Onay kutusu, kırmızı **[** ile istisna, not satırı, sürükleyerek sıralama günlük plandaki gibidir.
+- ⋯ menüsü: güne göre sırala, geçen haftanın planını getir (işaretsiz), bu haftayı boşalt.
+- ‹ › ya da sağa sola kaydırma: önceki ve sonraki hafta. Takvimden bir güne dokununca o günün haftası açılır.
+
+## Aylık plan
+
+Menüden **Aylık plan**.
+
+- **Takvim**: ayın günleri, her hafta bir çizgi aralığında. Bugün halkalıdır; işi olan günlerin altında nokta,
+  o günün bütün işleri bittiyse tik vardır.
+- **Tarihsiz işler**: takvimin altında, onay kutulu ve sırasız.
+- **Tablo**: günlük plan gibi; sol sütunda ayın günü ya da gün aralığı yazılır (18–24). Sol sütuna dokununca ayın takvimi
+  açılır: bir güne dokun; aralık için son güne de dokun. Satıra `18-24 Proje` ya da `5: Fatura` yazınca da sola geçer
+  (`3 bardak su` gibi yazılar olduğu gibi kalır).
+- Takvimde bir güne dokununca o güne denk gelen işler öne çıkar, ötekiler silikleşir; **Günlük plana git** ile o günün
+  günlük planına geçilir, geri tuşu aylık plana döndürür.
+- ⋯ menüsü: tarihe göre sırala, geçen ayın planını getir (işaretsiz; yeni ayda olmayan günler ayın son gününe çekilir), bu ayı boşalt.
+
+## Yıllık plan
+
+Menüde "yakında" olarak duruyor; sonraki sürümde gelecek.
 
 ## Telefona kurmak
 
@@ -54,7 +81,7 @@ Yeni sürüm eskisinin üstüne kurulur; kayıtların silinmez. Kayıtlar yalnı
 | Dosya | İçinde ne var |
 |---|---|
 | `app/src/main/assets/index.html` | Uygulamanın sayfası |
-| `app/src/main/assets/cekirdek.js` | Kurallar: saat ayıklama, yapıştırma, rutinler, günlerin rutine bağlanması, yedek |
+| `app/src/main/assets/cekirdek.js` | Kurallar: saat ve gün ayıklama, yapıştırma, rutinler, günlerin rutine bağlanması, haftalık ve aylık plan, yedek |
 | `app/src/main/assets/uygulama.js` | Ekranlar ve dokunuşlar; **Yenilikler** listesi bu dosyanın başındadır |
 | `app/src/main/assets/stil.css` | Görünüm: çizgili kâğıt, siyah çizgi, onay kutuları, kırmızı istisna |
 | `app/src/main/assets/yazi.css` | Gömülü yazı tipleri (DM Sans, Gelasio) |
@@ -77,6 +104,9 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 ## Sürümler
 
+- **1.0.2** (17 Aralık 2026): Haftalık plan (üstte günü belirlenmemiş işler, altta gün sütunlu tablo; gün ya da Pazartesi–Perşembe
+  gibi aralık) ve aylık plan (üstte takvim, altında tarihsiz işler, altında 18–24 gibi gün aralıklı tablo). Gün seçici, yazıdan gün
+  ayıklama, takvimde güne dokununca o günün işleri, günlük plana geçiş, geçen haftanın/ayın planını getirme.
 - **1.0.1** (17 Aralık 2026): İlk sürüm. Çizgili defter görünümünde günlük plan; saat sütunu ve siyah çizgi, onay kutuları,
   kırmızı [ ile istisna, saatsiz işler, rutinler, takvim, kaydırarak gün değiştirme, sürükleyerek sıralama, not satırları,
   koyu kâğıt, yazı boyutu, yedek dosyası.

@@ -204,6 +204,66 @@ esit('yedek: yanlış dosya', mesaj, 'Bu dosya bir DoluGün yedeği değil.');
 try { DG.yedekOku('{bozuk'); } catch (e) { mesaj = e.message; }
 esit('yedek: okunamayan dosya', mesaj, 'Dosya okunamadı.');
 
+// ── Haftalık ve aylık plan ──
+esit('haftaBasi', [DG.haftaBasi('2026-12-17'), DG.haftaBasi('2026-12-14'), DG.haftaBasi('2026-12-20'), DG.haftaBasi('2027-01-01')],
+  ['2026-12-14', '2026-12-14', '2026-12-14', '2026-12-28']);
+esit('haftaYazisi bu hafta', DG.haftaYazisi('2026-12-14', '2026-12-17'), { yakin: 'Bu hafta', aralik: '14–20 Aralık' });
+esit('haftaYazisi gelecek/geçen', [DG.haftaYazisi('2026-12-21', '2026-12-17').yakin, DG.haftaYazisi('2026-12-07', '2026-12-17').yakin], ['Gelecek hafta', 'Geçen hafta']);
+esit('haftaYazisi iki ay', DG.haftaYazisi('2026-11-30', '2026-12-17').aralik, '30 Kasım – 6 Aralık');
+esit('haftaYazisi yıl dönümü', DG.haftaYazisi('2026-12-28', '2026-12-17'), { yakin: '', aralik: '28 Aralık 2026 – 3 Ocak 2027' });
+esit('ayEkle', [DG.ayEkle('2026-12', 1), DG.ayEkle('2026-01', -1), DG.ayEkle('2026-05', 0)], ['2027-01', '2025-12', '2026-05']);
+esit('ayinGunSayisi', [DG.ayinGunSayisi('2026-02'), DG.ayinGunSayisi('2028-02'), DG.ayinGunSayisi('2026-12')], [28, 29, 31]);
+esit('ayYazisi', [DG.ayYazisi('2026-12', '2026-12-17'), DG.ayYazisi('2027-01', '2026-12-17').yakin, DG.ayYazisi('2026-10', '2026-12-17').yakin],
+  [{ yakin: 'Bu ay', ad: 'Aralık 2026' }, 'Gelecek ay', '']);
+
+esit('gunAdiCoz', ['Pazartesi', 'pzt', 'SALI', 'Sali', 'çarşamba', 'Çar', 'perşembe', 'Cuma', 'cumartesi', 'Cmt', 'Pazar', 'paz.', 'pazara', 'Not']
+  .map(DG.gunAdiCoz), [1, 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 7, null, null]);
+esit('gunAraligiCoz', ['Pazartesi-Perşembe', 'pzt – per', 'Salı', 'Cuma-Salı', 'Salı-Salı', 'x-y', 'Pzt-Sal-Çar'].map(DG.gunAraligiCoz),
+  [[1, 4], [1, 4], [2, 2], null, [2, 2], null, null]);
+esit('aralikCoz', ['18-24', '18–24', '18.24', '18,24', '18 24', '5', '0', '24-18', '30-32', '12345', ''].map(x => DG.aralikCoz(x, 31)),
+  [[18, 24], [18, 24], [18, 24], [18, 24], [18, 24], [5, 5], null, null, null, null, null]);
+esit('aralikCoz şubat', DG.aralikCoz('27-30', 28), null);
+esit('gunEtiketi', [[1, 1], [6, 6], [1, 4], [6, 7], null].map(DG.gunEtiketi), ['Pazartesi', 'Cumartesi', 'Pzt–Per', 'Cmt–Paz', '']);
+esit('aralikEtiketi', [[18, 24], [5, 5], null].map(DG.aralikEtiketi), ['18–24', '5', '']);
+
+esit('hafta ayıkla: aralık', DG.haftaSatirAyikla('Salı-Perşembe Proje teslimi'), { sol: [2, 4], metin: 'Proje teslimi', not: false });
+esit('hafta ayıkla: kısa aralık iki nokta', DG.haftaSatirAyikla('Pzt–Per: Proje'), { sol: [1, 4], metin: 'Proje', not: false });
+esit('hafta ayıkla: tek gün iki nokta', DG.haftaSatirAyikla('Cuma: Ev temizliği'), { sol: [5, 5], metin: 'Ev temizliği', not: false });
+esit('hafta ayıkla: "Cuma namazı" metin kalır', DG.haftaSatirAyikla('Cuma namazı'), { sol: null, metin: 'Cuma namazı', not: false });
+esit('hafta ayıkla: pazara git', DG.haftaSatirAyikla('Pazara git'), { sol: null, metin: 'Pazara git', not: false });
+esit('hafta ayıkla: geriye aralık metin', DG.haftaSatirAyikla('Cuma-Salı tatil').sol, null);
+esit('hafta ayıkla: yalnız gün', DG.haftaSatirAyikla('Cumartesi:'), { sol: [6, 6], metin: '', not: false });
+esit('hafta ayıkla: not', DG.haftaSatirAyikla('// hafta sonu dinlenme').not, true);
+esit('ay ayıkla: aralık', DG.aySatirAyikla('18-24 Proje', 31), { sol: [18, 24], metin: 'Proje', not: false });
+esit('ay ayıkla: aralık iki nokta', DG.aySatirAyikla('1 – 3: Tatil', 31), { sol: [1, 3], metin: 'Tatil', not: false });
+esit('ay ayıkla: tek gün iki nokta', DG.aySatirAyikla('5: Fatura öde', 31), { sol: [5, 5], metin: 'Fatura öde', not: false });
+esit('ay ayıkla: sayı metin kalır', DG.aySatirAyikla('3 bardak su', 31).sol, null);
+esit('ay ayıkla: saat metin kalır', DG.aySatirAyikla('10:00 Toplantı', 31), { sol: null, metin: '10:00 Toplantı', not: false });
+esit('ay ayıkla: ayı aşan metin kalır', DG.aySatirAyikla('27-30 Kamp', 28).sol, null);
+esit('yapıştırma: haftalık', DG.metniBol('Pazartesi: KPSS deneme\n• Salı-Perşembe Proje\nCuma namazı', { ayikla: DG.haftaSatirAyikla })
+  .map(x => [x.sol, x.metin]), [[[1, 1], 'KPSS deneme'], [[2, 4], 'Proje'], [null, 'Cuma namazı']]);
+
+const P = (sol, metin) => DG.yeniPlanSatiri({ sol, metin });
+esit('solaGoreSirala', DG.solaGoreSirala([P(null, 'Not'), P([3, 5], 'C'), P(null, 'C devam'), P([1, 4], 'A'), P([1, 1], 'A0'), P([2, 2], 'B')]).map(x => x.metin),
+  ['Not', 'A0', 'A', 'B', 'C', 'C devam']);
+const ayPlan = { ust: [], satirlar: [P([18, 24], 'Proje'), P([20, 20], 'Doğum günü'), DG.yeniPlanSatiri({ sol: [1, 3], metin: '// not', not: true }), P([30, 31], 'Kapanış')] };
+ayPlan.satirlar[1].bitti = true;
+const oz = DG.ayGunOzetleri(ayPlan, 30);
+esit('ay özeti', [oz[17], oz[18], oz[20], oz[1], oz[30], oz.length], [{ toplam: 0, biten: 0 }, { toplam: 1, biten: 0 }, { toplam: 2, biten: 1 },
+  { toplam: 0, biten: 0 }, { toplam: 1, biten: 0 }, 31]);
+const kopya = DG.planKopyasi({ ust: [DG.yeniIs({ metin: 'A', bitti: true }), DG.yeniIs({ metin: ' ' })], satirlar: ayPlan.satirlar }, 30);
+esit('plan kopyası: işaretsiz, kırpılmış', [kopya.ust.map(o => [o.metin, o.bitti]), kopya.satirlar.map(x => [x.sol, x.bitti]), kopya.satirlar[0].id !== ayPlan.satirlar[0].id],
+  [[['A', false]], [[[18, 24], false], [[20, 20], false], [[1, 3], false], [[30, 30], false]], true]);
+
+const hd = DG.durumuDuzelt({
+  haftalar: { '2026-12-14': { ust: [{ metin: 'X' }], satirlar: [{ sol: [2, 4], metin: 'P' }, { sol: [5, 9], metin: 'Q' }, { sol: 'x', metin: 'R' }] }, '2026-12-15': {} },
+  aylar: { '2026-02': { satirlar: [{ sol: [27, 28], metin: 'A' }, { sol: [27, 30], metin: 'B' }] }, '2026-13': {} },
+});
+esit('denetim: haftalar (yalnız pazartesi)', Object.keys(hd.haftalar), ['2026-12-14']);
+esit('denetim: hafta satırları', hd.haftalar['2026-12-14'].satirlar.map(x => x.sol), [[2, 4], null, null]);
+esit('denetim: aylar', [Object.keys(hd.aylar), hd.aylar['2026-02'].satirlar.map(x => x.sol)], [['2026-02'], [[27, 28], null]]);
+esit('yeni durumda boş haftalar/aylar', [DG.yeniDurum().haftalar, DG.yeniDurum().aylar], [{}, {}]);
+
 if (hatalar.length) {
   console.log(hatalar.map(h => 'HATA  ' + h).join('\n'));
   console.log(`${gecen} geçti, ${hatalar.length} hata`);

@@ -3,7 +3,8 @@
  * Ekrandan bağımsızdır; tarayıcıda window.DG, Node'da require('./cekirdek.js') ile kullanılır.
  *
  * Kayıt düzeni (telefonda localStorage "dolugun"):
- *   durum = { surum, gunler: { 'YYYY-MM-DD': gun }, rutinler: [rutin], ayarlar, gorulenSurum }
+ *   durum = { surum, gunler: { 'YYYY-MM-DD': gun }, haftalar: { pazartesi: plan }, aylar: { 'YYYY-MM': plan },
+ *             rutinler: [rutin], ayarlar, gorulenSurum }
  *   gun   = { ust: [is], satirlar: [satir], rutin: rutinId|null, gizli: [rutinOgeId], rutinsiz }
  *   is    = { id, metin, bitti, k }                      — tablonun üstündeki saatsiz, sırasız işler
  *   satir = { id, saat, metin, bitti, istisna, not, k }  — tablo satırı; saat 'SS:DD' ya da null
@@ -13,6 +14,9 @@
  * bağ kopar: k silinir, rutindeki karşılığı o günün "gizli" listesine girer. Rutin sonradan değişirse bugünden
  * sonraki bağlı günler yeniden kurulur; kullanıcının o güne özel eklediği ve değiştirdiği satırlar yerinde kalır.
  * Geçmiş günlere hiç dokunulmaz. rutinsiz: kullanıcı günü boşalttı, rutin o güne gelmez.
+ *
+ * Haftalık ve aylık plan: plan = { ust: [is], satirlar: [psatir] }, psatir = { id, sol: [bas, bit]|null, metin, bitti, istisna, not }.
+ * Haftada sol, haftanın günleridir (1 = Pazartesi … 7 = Pazar; [1, 4] = Pazartesi–Perşembe); ayda ayın günleridir ([18, 24]).
  */
 (function (kok) {
   'use strict';
@@ -132,14 +136,15 @@
 
   /**
    * Yapıştırılan çok satırlı yazıyı satırlara böler; madde işaretlerini ve onay kutusu işaretlerini atar.
-   * saatsiz: true ise saat ayrılmaz (tablonun üstündeki saatsiz işler için).
+   * saatsiz: true ise saat ayrılmaz (tablonun üstündeki işler için). ayikla: satırı ayıran işlev (haftalık, aylık plan için).
    */
   function metniBol(ham, ayar) {
     const saatsiz = !!(ayar && ayar.saatsiz);
+    const ayikla = (ayar && ayar.ayikla) || satirAyikla;
     return String(ham == null ? '' : ham).split(/\r?\n/)
       .map(l => l.replace(/^[\s•·*☐☑☒✓✔□■▢◻◼▪●○◦–-]+(?=\S)/, '').replace(/^\[[ xX✓✔]?\]\s*/, '').trim())
       .filter(Boolean)
-      .map(l => (saatsiz ? { saat: null, metin: l.replace(/\s+/g, ' '), not: false } : satirAyikla(l)));
+      .map(l => (saatsiz ? { saat: null, sol: null, metin: l.replace(/\s+/g, ' '), not: false } : ayikla(l)));
   }
 
   // ───────────── Gün ─────────────
@@ -206,14 +211,18 @@
     return sonuc;
   }
 
-  /** Satırları saate göre dizer. Saatsiz satırlar üstlerindeki saatli satırla birlikte taşınır; baştakiler başta kalır. */
-  function saateGoreSirala(satirlar) {
+  /**
+   * Satırları anahtara göre dizer. Anahtarı olmayan (saatsiz, günsüz) satırlar üstlerindeki satırla birlikte taşınır;
+   * baştakiler başta kalır. Anahtarı eşit olanlar yazıldıkları sırayı korur.
+   */
+  function siraliDiz(satirlar, anahtar) {
     const bas = [];
     const obekler = [];
     let o = null;
     for (const s of satirlar) {
-      if (s.saat) {
-        o = { dk: dakika(s.saat), sira: obekler.length, satirlar: [s] };
+      const k = anahtar(s);
+      if (k != null) {
+        o = { k, sira: obekler.length, satirlar: [s] };
         obekler.push(o);
       } else if (o) {
         o.satirlar.push(s);
@@ -221,8 +230,18 @@
         bas.push(s);
       }
     }
-    obekler.sort((a, b) => a.dk - b.dk || a.sira - b.sira);
+    obekler.sort((a, b) => a.k - b.k || a.sira - b.sira);
     return bas.concat(...obekler.map(x => x.satirlar));
+  }
+
+  /** Günlük plan: saate göre. */
+  function saateGoreSirala(satirlar) {
+    return siraliDiz(satirlar, s => (s.saat ? dakika(s.saat) : null));
+  }
+
+  /** Haftalık ve aylık plan: başlangıç gününe, sonra bitiş gününe göre (tek gün, aynı gün başlayan aralıktan önce). */
+  function solaGoreSirala(satirlar) {
+    return siraliDiz(satirlar, s => (s.sol ? s.sol[0] * 100 + s.sol[1] : null));
   }
 
   // ───────────── Rutin ─────────────
@@ -526,10 +545,191 @@
     return { toplam, biten };
   }
 
+  // ───────────── Haftalık ve aylık plan ─────────────
+
+  const GUN_ADLARI = [
+    ['pazartesi', 'pzt', 'pts', 'ptesi'],
+    ['salı', 'sali', 'sal'],
+    ['çarşamba', 'carsamba', 'çar', 'car', 'çarş', 'çrş', 'crs'],
+    ['perşembe', 'persembe', 'per', 'perş', 'prş', 'prs'],
+    ['cuma', 'cum'],
+    ['cumartesi', 'cmt', 'cts', 'ctesi'],
+    ['pazar', 'paz', 'pzr'],
+  ];
+
+  function bosPlan() {
+    return { ust: [], satirlar: [] };
+  }
+
+  function yeniPlanSatiri(o) {
+    return Object.assign({ id: yeniId(), sol: null, metin: '', bitti: false, istisna: null, not: false }, o || {});
+  }
+
+  const planSatiriDolu = s => !!((s.metin && s.metin.trim()) || s.sol);
+
+  /** Haftanın pazartesisi (haftalık planın anahtarı). */
+  function haftaBasi(t) {
+    return gunEkle(t, 1 - haftaGunu(t));
+  }
+
+  function ayEkle(ay, n) {
+    const p = ay.split('-').map(Number);
+    const d = new Date(p[0], p[1] - 1 + n, 1, 12);
+    return d.getFullYear() + '-' + iki(d.getMonth() + 1);
+  }
+
+  function ayinGunSayisi(ay) {
+    const p = ay.split('-').map(Number);
+    return aydakiGunSayisi(p[0], p[1] - 1);
+  }
+
+  function ayFarki(a, b) {
+    const x = a.split('-').map(Number);
+    const y = b.split('-').map(Number);
+    return (y[0] - x[0]) * 12 + (y[1] - x[1]);
+  }
+
+  /** Haftalık planın başlığı: { yakin: 'Bu hafta'|'Gelecek hafta'|'Geçen hafta'|'', aralik: '14–20 Aralık' } */
+  function haftaYazisi(hb, bugun) {
+    const fark = Math.round(gunFarki(haftaBasi(bugun), hb) / 7);
+    const bit = gunEkle(hb, 6);
+    const d1 = tarihten(hb);
+    const d2 = tarihten(bit);
+    const yil = hb.slice(0, 4) !== bugun.slice(0, 4) || bit.slice(0, 4) !== bugun.slice(0, 4);
+    let aralik;
+    if (d1.getMonth() === d2.getMonth()) {
+      aralik = d1.getDate() + '–' + d2.getDate() + ' ' + AYLAR[d1.getMonth()] + (yil ? ' ' + d1.getFullYear() : '');
+    } else {
+      aralik = d1.getDate() + ' ' + AYLAR[d1.getMonth()] + (yil && d1.getFullYear() !== d2.getFullYear() ? ' ' + d1.getFullYear() : '')
+        + ' – ' + d2.getDate() + ' ' + AYLAR[d2.getMonth()] + (yil ? ' ' + d2.getFullYear() : '');
+    }
+    return { yakin: fark === 0 ? 'Bu hafta' : fark === 1 ? 'Gelecek hafta' : fark === -1 ? 'Geçen hafta' : '', aralik };
+  }
+
+  /** Aylık planın başlığı: { yakin: 'Bu ay'|'Gelecek ay'|'Geçen ay'|'', ad: 'Aralık 2026' } */
+  function ayYazisi(ay, bugun) {
+    const fark = ayFarki(bugun.slice(0, 7), ay);
+    const p = ay.split('-').map(Number);
+    return { yakin: fark === 0 ? 'Bu ay' : fark === 1 ? 'Gelecek ay' : fark === -1 ? 'Geçen ay' : '', ad: AYLAR[p[1] - 1] + ' ' + p[0] };
+  }
+
+  /** "Pazartesi", "pzt", "SALI", "çarşamba" → 1 … 7 */
+  function gunAdiCoz(ham) {
+    const s = String(ham == null ? '' : ham).toLocaleLowerCase('tr').replace(/[.\s]/g, '');
+    for (let i = 0; i < 7; i++) if (GUN_ADLARI[i].includes(s)) return i + 1;
+    return null;
+  }
+
+  /** "Salı" → [2, 2]; "Pazartesi-Perşembe", "pzt – per" → [1, 4]. Geriye giden aralık (Cuma–Salı) anlaşılmaz. */
+  function gunAraligiCoz(ham) {
+    const p = String(ham == null ? '' : ham).trim().split(/\s*[-–—]\s*/);
+    if (p.length === 1) {
+      const g = gunAdiCoz(p[0]);
+      return g ? [g, g] : null;
+    }
+    if (p.length !== 2) return null;
+    const a = gunAdiCoz(p[0]);
+    const b = gunAdiCoz(p[1]);
+    return a && b && a <= b ? [a, b] : null;
+  }
+
+  /** "18" → [18, 18]; "18-24", "18–24", "18.24", "18,24", "18 24" → [18, 24]. Ayın gün sayısını aşan anlaşılmaz. */
+  function aralikCoz(ham, gunSayisi) {
+    const s = String(ham == null ? '' : ham).trim();
+    let r = s.match(/^(\d{1,2})$/);
+    if (r) return +r[1] >= 1 && +r[1] <= gunSayisi ? [+r[1], +r[1]] : null;
+    r = s.match(/^(\d{1,2})\s*[-–—.,/ ]\s*(\d{1,2})$/);
+    if (!r) return null;
+    const a = +r[1];
+    const b = +r[2];
+    return a >= 1 && b <= gunSayisi && a <= b ? [a, b] : null;
+  }
+
+  /** Haftalık planın sol sütunu: tek gün tam adıyla, aralık kısaltmalarla (Pzt–Per). */
+  function gunEtiketi(sol) {
+    if (!sol) return '';
+    return sol[0] === sol[1] ? GUNLER[sol[0] - 1] : GUN_KISA[sol[0] - 1] + '–' + GUN_KISA[sol[1] - 1];
+  }
+
+  /** Aylık planın sol sütunu: 18 ya da 18–24. */
+  function aralikEtiketi(sol) {
+    if (!sol) return '';
+    return sol[0] === sol[1] ? String(sol[0]) : sol[0] + '–' + sol[1];
+  }
+
+  /**
+   * Haftalık planda yazılan satırı ayırır. Gün aralığı başta yazılırsa sola geçer: "Salı-Perşembe Proje", "Pzt–Per: Proje".
+   * Tek gün yalnız iki noktayla ayrılır ("Cuma: Temizlik"); böylece "Cuma namazı" gibi yazılar olduğu gibi kalır.
+   */
+  function haftaSatirAyikla(ham) {
+    let metin = String(ham == null ? '' : ham).replace(/\s+/g, ' ').trim();
+    let sol = null;
+    let r = metin.match(/^([^\s:–—-]+)\s*[-–—]\s*([^\s:]+?)(?:\s*:\s*|\s+|$)/);
+    if (r) {
+      const a = gunAdiCoz(r[1]);
+      const b = gunAdiCoz(r[2]);
+      if (a && b && a <= b) {
+        sol = [a, b];
+        metin = metin.slice(r[0].length).trim();
+      }
+    }
+    if (!sol && (r = metin.match(/^([^\s:]+)\s*:(?!\d)\s*/))) {
+      const a = gunAdiCoz(r[1]);
+      if (a) {
+        sol = [a, a];
+        metin = metin.slice(r[0].length).trim();
+      }
+    }
+    return { sol, metin, not: metin.startsWith('//') };
+  }
+
+  /**
+   * Aylık planda yazılan satırı ayırır: "18-24 Proje" ya da "18-24: Proje" → [18, 24]; tek gün iki noktayla: "5: Fatura".
+   * "3 bardak su" ya da "10:00 Toplantı" gibi yazılar olduğu gibi kalır.
+   */
+  function aySatirAyikla(ham, gunSayisi) {
+    let metin = String(ham == null ? '' : ham).replace(/\s+/g, ' ').trim();
+    let sol = null;
+    const r = metin.match(/^(\d{1,2})\s*[-–—]\s*(\d{1,2})(?:\s*:\s*|\s+|$)/) || metin.match(/^(\d{1,2})()\s*:(?!\d)\s*/);
+    if (r) {
+      const a = +r[1];
+      const b = r[2] ? +r[2] : a;
+      if (a >= 1 && b <= (gunSayisi || 31) && a <= b) {
+        sol = [a, b];
+        metin = metin.slice(r[0].length).trim();
+      }
+    }
+    return { sol, metin, not: metin.startsWith('//') };
+  }
+
+  /** Aylık takvim için her günün kaç işi var, kaçı bitti (dizinin 1'den gün sayısına kadarı). */
+  function ayGunOzetleri(plan, gunSayisi) {
+    const g = [];
+    for (let d = 0; d <= gunSayisi; d++) g.push({ toplam: 0, biten: 0 });
+    if (!plan) return g;
+    for (const s of plan.satirlar) {
+      if (!s.sol || s.not || !(s.metin && s.metin.trim())) continue;
+      for (let d = s.sol[0]; d <= Math.min(s.sol[1], gunSayisi); d++) {
+        g[d].toplam++;
+        if (s.bitti) g[d].biten++;
+      }
+    }
+    return g;
+  }
+
+  /** Planın işaretsiz kopyası (geçen haftadan, geçen aydan getirmek için). Ay aralıkları yeni ayın gün sayısına kırpılır. */
+  function planKopyasi(kaynak, gunSayisi) {
+    const kirp = v => (v && gunSayisi ? [Math.min(v[0], gunSayisi), Math.min(v[1], gunSayisi)] : v ? v.slice() : null);
+    return {
+      ust: kaynak.ust.filter(isDolu).map(o => yeniIs({ metin: o.metin })),
+      satirlar: kaynak.satirlar.filter(planSatiriDolu).map(s => yeniPlanSatiri({ sol: kirp(s.sol), metin: s.metin, not: !!s.not })),
+    };
+  }
+
   // ───────────── Kayıt ─────────────
 
   function yeniDurum() {
-    return { surum: 1, gunler: {}, rutinler: [], ayarlar: { tema: 'acik', boyut: 'orta' }, gorulenSurum: null };
+    return { surum: 1, gunler: {}, haftalar: {}, aylar: {}, rutinler: [], ayarlar: { tema: 'acik', boyut: 'orta' }, gorulenSurum: null };
   }
 
   const yazi = (v, uzun) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, uzun || 2000);
@@ -552,6 +752,31 @@
     };
   }
 
+  function solDuzelt(v, enCok) {
+    if (!Array.isArray(v) || v.length !== 2) return null;
+    const a = Math.round(+v[0]);
+    const b = Math.round(+v[1]);
+    return a >= 1 && b <= enCok && a <= b ? [a, b] : null;
+  }
+
+  function planDuzelt(p, enCok) {
+    p = p && typeof p === 'object' ? p : {};
+    return {
+      ust: Array.isArray(p.ust) ? p.ust.map(isDuzelt) : [],
+      satirlar: Array.isArray(p.satirlar) ? p.satirlar.map(s => {
+        s = s || {};
+        return {
+          id: yazi(s.id, 80) || yeniId(),
+          sol: solDuzelt(s.sol, enCok),
+          metin: yazi(s.metin),
+          bitti: !!s.bitti,
+          istisna: s.istisna ? yazi(s.istisna) : null,
+          not: !!s.not,
+        };
+      }) : [],
+    };
+  }
+
   /** Okunan kaydı denetler; eksik ya da bozuk alanları düzeltir. */
   function durumuDuzelt(o) {
     const d = yeniDurum();
@@ -567,6 +792,16 @@
           gizli: Array.isArray(g.gizli) ? g.gizli.map(x => yazi(x, 80)) : [],
           rutinsiz: !!g.rutinsiz,
         };
+      }
+    }
+    if (o.haftalar && typeof o.haftalar === 'object') {
+      for (const t of Object.keys(o.haftalar)) {
+        if (TARIH_BICIMI.test(t) && haftaGunu(t) === 1) d.haftalar[t] = planDuzelt(o.haftalar[t], 7);
+      }
+    }
+    if (o.aylar && typeof o.aylar === 'object') {
+      for (const a of Object.keys(o.aylar)) {
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(a)) d.aylar[a] = planDuzelt(o.aylar[a], ayinGunSayisi(a));
       }
     }
     if (Array.isArray(o.rutinler)) {
@@ -619,6 +854,9 @@
     rutinBul, rutinGecerli, gununRutini, kezdenBitis, kezSay, gunlerYazisi, rutinAdi, rutinDonemi,
     sablondanGun, plandanSablon, gunuKur, rutindenAyir, rutinleriUygula, rutinKur, rutiniGundenGuncelle, rutinSil,
     gunGetir, gunOzeti,
+    siraliDiz, solaGoreSirala, bosPlan, yeniPlanSatiri, planSatiriDolu, haftaBasi, ayEkle, ayinGunSayisi, ayFarki,
+    haftaYazisi, ayYazisi, gunAdiCoz, gunAraligiCoz, aralikCoz, gunEtiketi, aralikEtiketi, haftaSatirAyikla, aySatirAyikla,
+    ayGunOzetleri, planKopyasi,
     yeniDurum, durumuDuzelt, yedekYaz, yedekOku,
   };
 

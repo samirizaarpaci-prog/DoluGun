@@ -394,6 +394,77 @@ svg { display: block; }
 .tasiniyor > .hat::before { display: none; }
 .basili { background: var(--vurgu); border-radius: 6px; transition: background 0.3s; }
 
+/* ───────────── Haftalık ve aylık plan ───────────── */
+
+/* Haftalıkta sol sütunda gün adları yazılır (Cumartesi, Pzt–Per): sütun biraz daha geniş. */
+.kagit.tur-hafta { --saat-g: 84px; }
+:root[data-boyut='kucuk'] .kagit.tur-hafta { --saat-g: 74px; }
+:root[data-boyut='buyuk'] .kagit.tur-hafta { --saat-g: 94px; }
+:root[data-boyut='cokbuyuk'] .kagit.tur-hafta { --saat-g: 106px; }
+
+/* Aylık takvim: her hafta bir çizgi aralığına oturur; kutu çizilmez. */
+.ay-takvim { margin: 0 -4px; }
+.ay-satir { display: grid; grid-template-columns: repeat(7, 1fr); height: var(--satir); }
+.ay-satir.hg span { text-align: center; font-size: 0.74em; font-weight: 600; letter-spacing: 0.2px; color: var(--murekkep-2); line-height: var(--satir); }
+
+.ay-gun {
+  position: relative;
+  z-index: 0;
+  height: var(--satir);
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ay-gun::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--satir) - 7px);
+  height: calc(var(--satir) - 7px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.ay-gun.bugun { font-weight: 600; }
+.ay-gun.bugun::before { box-shadow: inset 0 0 0 1.6px var(--murekkep); }
+.ay-gun.secili { color: var(--kagit); }
+.ay-gun.secili::before { background: var(--murekkep); }
+.ay-gun i { position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+.ay-gun.tamam i { width: 9px; height: 5px; margin-left: -4.5px; bottom: 7px; border-radius: 0; background: none; border-left: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); opacity: 0.85; }
+
+.ay-secim { height: var(--satir); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.9em; color: var(--murekkep-2); white-space: nowrap; overflow: hidden; }
+.ay-secim .metin-dugme { font-size: 1em; color: var(--murekkep); }
+
+/* Takvimde bir gün seçilince o güne denk gelmeyen satırlar silikleşir. */
+.tablo > .satir[data-id] { transition: opacity 0.2s; }
+.tablo.gun-secili > .satir[data-id]:not(.kapsar) { opacity: 0.3; }
+
+/* Gün seçici (haftalık ve aylık planda sol sütun) */
+.secici-izgara.hafta { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 2px; }
+
+.secici-gun {
+  height: 58px;
+  border-radius: 12px;
+  border: 1.4px solid var(--cizgi-koyu);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.secici-gun b { font-weight: 600; font-size: 0.86em; }
+.secici-gun span { font-size: 0.8em; color: var(--murekkep-2); font-variant-numeric: tabular-nums; }
+.secici-gun.secili { background: var(--murekkep); border-color: var(--murekkep); color: var(--kagit); }
+.secici-gun.secili span { color: var(--kagit); opacity: 0.8; }
+.secici-gun.aralikta { background: var(--vurgu); border-color: var(--cizgi-koyu); }
+
+.secici-ay .takvim-gun.aralikta, .takvim-gun.hafta-ici { background: var(--vurgu); border-radius: 0; width: 100%; }
+.secici-ay .takvim-gun.secili { background: var(--murekkep); color: var(--kagit); }
+.dugmeler .sol-dugme { margin-right: auto; }
+
 /* ───────────── Alt ekranlar (rutinler, ayarlar, yenilikler, yardım) ───────────── */
 
 .baslik-satiri {
