@@ -126,8 +126,11 @@ def main():
                   '// Mesleğe başladıktan sonra bu kısım daha erkene alınacak //', '10.00 HEMBA / Türkçe', '11.00 Uygulama geliştirme',
                   '12.00 Kahvaltı', '21.00']:
             yaz(s)
-        yaz('')  # boş satırda Enter: bitir
-        kontrol('boş Enter yazmayı bitirdi', not sayfa.evaluate('!!document.querySelector(".yazac")'))
+        tikla('.tarih-satiri .gun')  # boş bir yere dokun: yazma biter, açık kalan boş satır kalkar
+        sayfa.keyboard.press('Escape')
+        sayfa.evaluate('window.doluGunGeri()')  # (dokunulan yer takvimi açtıysa kapat)
+        sayfa.wait_for_timeout(250)
+        kontrol('dışarı dokununca yazma bitti', not sayfa.evaluate('!!document.querySelector(".yazac")'))
         beklenen = ['07:30 Nefes egzersizleri', "08:00 Kur'an-ı Kerim'i Güzel Okuma (Taklit Çalışması)", '09:00 Nesnelere odaklanma çalışması',
                     'O nesne hakkında yazı yazma', '09:30 Hareket (nefese ve akışa odaklanarak)',
                     '// Mesleğe başladıktan sonra bu kısım daha erkene alınacak //', '10:00 HEMBA / Türkçe', '11:00 Uygulama geliştirme',
@@ -224,8 +227,8 @@ def main():
         sayfa.evaluate("""() => { const t = document.activeElement; t.value = '13.00 Büyük İslam İlmihali\\n14.00 Tahkik-i İman Dersleri\\n• 15.00 Türkçe / Matematik\\n☐ 16.00 Kitap Okuma (bilgi)';
             t.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true })); }""")
         sayfa.wait_for_timeout(120)
-        sayfa.keyboard.press('Enter')
-        sayfa.keyboard.press('Enter')
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
         kontrol('yapıştırılan plan satırlara bölündü', metinler()[-5:] == ['13:00 Büyük İslam İlmihali', '14:00 Tahkik-i İman Dersleri',
                 '15:00 Türkçe / Matematik', '16:00 Kitap Okuma (bilgi)', '21:00'] or metinler()[-4:] == ['13:00 Büyük İslam İlmihali',
                 '14:00 Tahkik-i İman Dersleri', '15:00 Türkçe / Matematik', '16:00 Kitap Okuma (bilgi)'], metinler())
@@ -495,8 +498,10 @@ def main():
         yaz('Kitabı bitir')
         yaz('')
         tikla('[data-eylem="satir-ekle"] .yazi')
-        for m in ['Pazartesi: KPSS deneme sınavı', 'Salı-Perşembe Proje teslimi', 'Cuma namazı', '']:
+        for m in ['Pazartesi: KPSS deneme sınavı', 'Salı-Perşembe Proje teslimi', 'Cuma namazı']:
             yaz(m)
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
         kontrol('yazılan günler sola geçti', hafta() == [((1, 1), 'KPSS deneme sınavı'), ((2, 4), 'Proje teslimi'), (None, 'Cuma namazı')], hafta())
         kontrol('sol sütunda gün adları', soldakiler() == ['Pazartesi', 'Sal–Per', ''], soldakiler())
         kontrol('günü belirlenmemiş iş kaydedildi', sayfa.evaluate("window.__dolugun.durum().haftalar['2026-12-14'].ust[0].metin") == 'Kitabı bitir')
@@ -585,8 +590,10 @@ def main():
         yaz('Yıl sonu değerlendirmesi')
         yaz('')
         tikla('[data-eylem="satir-ekle"] .yazi')
-        for m in ['18-24 Proje haftası', '5: Fatura öde', '3 bardak su', '10:00 Toplantı', '30-31 Yılbaşı hazırlığı', '']:
+        for m in ['18-24 Proje haftası', '5: Fatura öde', '3 bardak su', '10:00 Toplantı', '30-31 Yılbaşı hazırlığı']:
             yaz(m)
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
         kontrol('aralıklar sola geçti', ay() == [((18, 24), 'Proje haftası'), ((5, 5), 'Fatura öde'), (None, '3 bardak su'), (None, '10:00 Toplantı'),
                 ((30, 31), 'Yılbaşı hazırlığı')], ay())
         kontrol('sol sütunda aralıklar', soldakiler() == ['18–24', '5', '', '', '30–31'], soldakiler())
@@ -636,6 +643,133 @@ def main():
         kontrol('bugün → bu ay', 'Bu ay' in sayfa.inner_text('.tarih-satiri'))
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
+
+        print('Satır boşluğu')
+        def satirlar_g(t):
+            g = sayfa.evaluate('window.__dolugun.durum()')['gunler'].get(t)
+            return ['—' if x.get('bosluk') else (((x['saat'] + ' ') if x['saat'] else '') + x['metin']).strip() for x in g['satirlar']] if g else []
+        sayfa.evaluate("window.__dolugun.ui.tarih = '2026-12-23'")
+        tikla('#ust [data-eylem="cekmece"]')
+        tikla('.cekmece [data-eylem="git-gun"]')
+        kontrol('boş günde', '23 Aralık' in sayfa.inner_text('.tarih-satiri'), sayfa.inner_text('.tarih-satiri'))
+        tikla('[data-eylem="satir-ekle"] .yazi')
+        yaz('12.00 Kahvaltı')
+        yaz('')  # boş satırda Enter: boşluk kalır, alttaki satırda devam
+        kontrol('boş satırda Enter boşluk bıraktı, yazma sürüyor', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '—', '']
+                and sayfa.evaluate('document.activeElement.classList.contains("yazac")'), satirlar_g('2026-12-23'))
+        yaz('13.00 Büyük İslam İlmihali', enter=False)
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(100)
+        kontrol('araya boşluk bırakıp sonraki plan yazıldı', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '—', '13:00 Büyük İslam İlmihali'], satirlar_g('2026-12-23'))
+        bosluk = '.tablo .satir.bosluk-satir'
+        kontrol('boşlukta kutu ve nokta yok', sayfa.locator(bosluk).count() == 1 and sayfa.locator(bosluk + ' .kutu').count() == 0
+                and not sayfa.locator(bosluk + ' .nokta').is_visible())
+        foto('23-bosluk')
+        tikla('.tablo .satir[data-id]:has-text("Büyük") .metin')
+        sayfa.keyboard.press('End')
+        sayfa.keyboard.press('Enter')
+        yaz('')
+        yaz('')
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(100)
+        kontrol('sonda art arda Enter: sondaki boşluklar kalmaz', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '—', '13:00 Büyük İslam İlmihali'], satirlar_g('2026-12-23'))
+        tikla(bosluk + ' .yazi')
+        kontrol('boşluğa dokununca yazılıyor', sayfa.evaluate('document.activeElement.placeholder') == 'boş satır')
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(100)
+        kontrol('yazmadan çıkınca boşluk yerinde', satirlar_g('2026-12-23')[1] == '—')
+        tikla(bosluk + ' .yazi')
+        yaz('Mola', enter=False)
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(100)
+        kontrol('içine yazınca boşluk doldu', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', 'Mola', '13:00 Büyük İslam İlmihali']
+                and sayfa.locator('.tablo .satir[data-id]:has-text("Mola") .kutu').count() == 1, satirlar_g('2026-12-23'))
+        tikla('.tablo .satir[data-id]:has-text("Mola") .hat')
+        menude('Satırı sil')
+        tikla('.tablo .satir[data-id]:has-text("Kahvaltı") .hat')
+        menude('Altına boşluk bırak')
+        kontrol('menüden boşluk eklendi', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '—', '13:00 Büyük İslam İlmihali'], satirlar_g('2026-12-23'))
+        tikla(bosluk + ' .hat')
+        kontrol('boşluğun menüsü', 'Satır boşluğu' in sayfa.inner_text('.yaprak') and 'Boşluğu sil' in sayfa.inner_text('.yaprak'))
+        menude('Boşluğu sil')
+        kontrol('menüden boşluk silindi', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '13:00 Büyük İslam İlmihali'])
+        sayfa.locator('.bildirim button', has_text='Geri al').click()
+        sayfa.wait_for_timeout(150)
+        kontrol('boşluk silme geri alındı', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '—', '13:00 Büyük İslam İlmihali'])
+        tikla('.tablo .satir[data-id]:has-text("Büyük") .metin')
+        sayfa.keyboard.press('Home')
+        sayfa.keyboard.press('Backspace')
+        sayfa.wait_for_timeout(80)
+        kontrol('alttaki satırın başında silme tuşu boşluğu kaldırdı', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '13:00 Büyük İslam İlmihali']
+                and sayfa.evaluate('document.activeElement.value') == 'Büyük İslam İlmihali', satirlar_g('2026-12-23'))
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
+        tikla('.tablo .satir[data-id]:has-text("Kahvaltı") .hat')
+        menude('Altına boşluk bırak')
+        tikla(bosluk + ' .yazi')
+        sayfa.keyboard.press('Backspace')
+        sayfa.wait_for_timeout(80)
+        kontrol('boşlukta silme tuşu boşluğu kaldırdı', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '13:00 Büyük İslam İlmihali'], satirlar_g('2026-12-23'))
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
+        tikla('.tablo .satir[data-id]:has-text("Kahvaltı") .hat')
+        menude('Altına boşluk bırak')
+        tikla('[data-eylem="satir-ekle"] .yazi')
+        yaz('14.00 Ders', enter=False)
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
+        k = sayfa.locator('.tablo .satir[data-id]:has-text("Ders")').bounding_box()
+        b = sayfa.locator(bosluk).bounding_box()
+        x, y = k['x'] + 200, k['y'] + 20
+        sayfa.mouse.move(x, y)
+        sayfa.mouse.down()
+        sayfa.wait_for_timeout(520)
+        hedef_y = b['y'] + b['height'] / 2
+        for i in range(1, 13):
+            sayfa.mouse.move(x, y + (hedef_y - y) * i / 12)
+            sayfa.wait_for_timeout(25)
+        kontrol('boşluğun üstüne gelince boşluk belirdi', sayfa.locator('.doldurulacak').count() == 1)
+        foto('24-bosluga-surukle')
+        sayfa.mouse.up()
+        sayfa.wait_for_timeout(250)
+        kontrol('sürüklenen satır boşluğu doldurdu', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '14:00 Ders', '13:00 Büyük İslam İlmihali'], satirlar_g('2026-12-23'))
+        tikla('.tablo .satir[data-id]:has-text("Ders") .hat')
+        menude('Altına boşluk bırak')
+        uzun_bas(bosluk, dy=45)
+        sayfa.mouse.up()
+        sayfa.wait_for_timeout(250)
+        kontrol('boşluk sürüklenerek taşındı', satirlar_g('2026-12-23') == ['12:00 Kahvaltı', '14:00 Ders', '13:00 Büyük İslam İlmihali', '—'], satirlar_g('2026-12-23'))
+        tikla('[data-eylem="satir-ekle"] .yazi')
+        tikla('.tablo .satir[data-id]', 4)
+        tikla('.tablo .satir[data-id] .saat', 4)
+        kontrol('yeni satırda saate dokununca satır kaybolmaz', sayfa.evaluate('document.activeElement.getAttribute("inputmode")') == 'decimal'
+                and len(satirlar_g('2026-12-23')) == 5, satirlar_g('2026-12-23'))
+        yaz('15.00')
+        yaz('Okuma', enter=False)
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
+        kontrol('saat sonra yazı yazıldı', satirlar_g('2026-12-23')[-1] == '15:00 Okuma', satirlar_g('2026-12-23'))
+        tikla('[data-eylem="satir-ekle"] .yazi')
+        sayfa.evaluate("""() => { const t = document.activeElement; t.value = '18.00 A\\n\\n\\n19.00 B\\n\\u200B\\n20.00 C';
+            t.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true })); }""")
+        sayfa.wait_for_timeout(120)
+        sayfa.evaluate('document.activeElement.blur()')
+        sayfa.wait_for_timeout(80)
+        kontrol('yapıştırılan boş satırlar boşluk oldu', satirlar_g('2026-12-23')[-5:] == ['18:00 A', '—', '19:00 B', '—', '20:00 C'], satirlar_g('2026-12-23'))
+        # Yeni satır açıkken uygulama kapanıp açılınca araya boş satır kalmaz; eskiden kalmış görünmez yazılı satır da temizlenir
+        tikla('[data-eylem="satir-ekle"] .yazi')
+        yaz('21.00 Uyku')
+        sayfa.evaluate("""() => { const d = JSON.parse(localStorage.getItem('dolugun'));
+            d.gunler['2026-12-23'].satirlar.push({ id: 'eski', saat: null, metin: '\\u200B', bitti: false, istisna: null, not: false, k: null }); 
+            localStorage.setItem('dolugun', JSON.stringify(d)); }""")
+        sayfa.reload()
+        sayfa.wait_for_timeout(300)
+        sayfa.evaluate("window.__dolugun.ui.tarih = '2026-12-23'")
+        tikla('[data-eylem="sonraki"]')
+        tikla('[data-eylem="onceki"]')
+        kontrol('yarım kalmış ve görünmez satırlar temizlendi', satirlar_g('2026-12-23')[-1] == '21:00 Uyku'
+                and sayfa.locator('.tablo .satir[data-id]').count() == len(satirlar_g('2026-12-23')), satirlar_g('2026-12-23'))
+        tikla('[data-eylem="bugune"]')
 
         print('Kalıcılık ve gün dönümü')
         sayfa.reload()
@@ -691,10 +825,12 @@ def dokunmatik(p, hatalar):
 
     dokun(*orta('[data-eylem="satir-ekle"] .yazi'))
     kontrol('dokununca yeni satırda yazılıyor', sayfa.evaluate('document.activeElement.classList.contains("yazac")'))
-    for m in ['7.30 Nefes', '8.00 Okuma', '9.00 Yazı', '10.00 Spor', '']:
+    for m in ['7.30 Nefes', '8.00 Okuma', '9.00 Yazı', '10.00 Spor']:
         sayfa.keyboard.type(m)
         sayfa.keyboard.press('Enter')
         sayfa.wait_for_timeout(50)
+    dokun(206, 880)  # boş yere dokun: yazma biter
+    sayfa.wait_for_timeout(100)
     kontrol('dört satır', metinler() == ['Nefes', 'Okuma', 'Yazı', 'Spor'], metinler())
     dokun(*orta('.tablo .satir[data-id] .metin', 1, 0.08))
     kontrol('yazının başına dokununca kutu değil yazı açılır', sayfa.evaluate('document.activeElement.value') == 'Okuma'
@@ -729,6 +865,57 @@ def dokunmatik(p, hatalar):
     kaydir(200, 700, 200, 300)
     kontrol('dikey kaydırma gün değiştirmez', 'Bugün' in sayfa.inner_text('.tarih-satiri'))
     sayfa.screenshot(path=os.path.join(CIKTI, '18-dokunmatik.png'))
+
+    print('Dokunmatik: satır boşluğu')
+    def model(t='2026-12-17'):
+        g = sayfa.evaluate('window.__dolugun.durum()')['gunler'].get(t)
+        return ['—' if x.get('bosluk') else x['metin'] for x in g['satirlar']] if g else []
+    dokun(*orta('[data-eylem="satir-ekle"] .yazi'))
+    for m in ['11.00 Mola', '', '13.00 Yemek']:
+        sayfa.keyboard.type(m)
+        sayfa.keyboard.press('Enter')
+        sayfa.wait_for_timeout(60)
+    dokun(206, 880)
+    sayfa.wait_for_timeout(100)
+    kontrol('dokunmatik: Enter ile araya boşluk', model() == ['Okuma', 'Yazı', 'Nefes', 'Spor', 'Mola', '—', 'Yemek'], model())
+    x, y = orta('.tablo .satir.bosluk-satir .yazi', 0, 0.5)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+    sayfa.wait_for_timeout(560)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    sayfa.wait_for_timeout(350)
+    kontrol('dokunmatik: boşluğu basılı tutunca menüsü', 'Boşluğu sil' in sayfa.inner_text('.yaprak'))
+    sayfa.evaluate('window.doluGunGeri()')
+    sayfa.wait_for_timeout(250)
+    x, y = orta('.tablo .satir[data-id]:has-text("Yemek") .metin', 0, 0.3)
+    bx, by = orta('.tablo .satir.bosluk-satir .yazi', 0, 0.5)
+    kaydir(x, y, x, by, bas_bekle=520)
+    kontrol('dokunmatik: satırı boşluğa sürükleyince boşluk doldu', model() == ['Okuma', 'Yazı', 'Nefes', 'Spor', 'Mola', 'Yemek'], model())
+    # Rutin boşluğu taşır
+    dokun(*orta('.tablo .satir[data-id]:has-text("Mola") .hat'))
+    dokun(*orta('.yaprak .secenek:has-text("Altına boşluk bırak")'))
+    dokun(*orta('[data-eylem="gun-menu"]'))
+    dokun(*orta('.yaprak .secenek:has-text("Bu planı rutin yap")'))
+    dokun(*orta('.yaprak [data-eylem="kaydet"]'))
+    sayfa.wait_for_timeout(250)
+    r = sayfa.evaluate('window.__dolugun.durum()')['rutinler']
+    kontrol('rutinde boşluk var', len(r) == 1 and [bool(x.get('bosluk')) for x in r[0]['plan']['satirlar']].count(True) == 1, r)
+    kaydir(300, 600, 80, 606)
+    kontrol('yarına rutinle boşluk geldi', 'Yarın' in sayfa.inner_text('.tarih-satiri') and sayfa.locator('.tablo .satir.bosluk-satir').count() == 1
+            and sayfa.locator('.tablo .satir.bosluk-satir .kutu').count() == 0)
+    kaydir(80, 600, 320, 604)
+    # Haftalık planda boşluk
+    dokun(*orta('#ust [data-eylem="cekmece"]'))
+    dokun(*orta('.cekmece [data-eylem="git-hafta"]'))
+    dokun(*orta('[data-eylem="satir-ekle"] .yazi'))
+    for m in ['Pazartesi: A', '', 'Salı: B']:
+        sayfa.keyboard.type(m)
+        sayfa.keyboard.press('Enter')
+        sayfa.wait_for_timeout(60)
+    dokun(206, 880)
+    sayfa.wait_for_timeout(100)
+    h = sayfa.evaluate("window.__dolugun.durum().haftalar['2026-12-14']")
+    kontrol('haftalık planda boşluk', h and [('—' if x.get('bosluk') else x['metin']) for x in h['satirlar']] == ['A', '—', 'B'], h)
+    sayfa.screenshot(path=os.path.join(CIKTI, '25-haftalik-bosluk.png'))
     baglam.browser.close()
 
 

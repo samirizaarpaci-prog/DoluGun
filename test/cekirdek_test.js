@@ -193,7 +193,7 @@ const bozuk = DG.durumuDuzelt({
   ayarlar: { tema: 'koyu', boyut: 'dev' },
 });
 esit('denetim: günler', Object.keys(bozuk.gunler), ['2026-12-13']);
-esit('denetim: satır', bozuk.gunler['2026-12-13'].satirlar[0], { id: 'x', saat: null, metin: '5', bitti: true, istisna: null, not: false, k: null });
+esit('denetim: satır', bozuk.gunler['2026-12-13'].satirlar[0], { id: 'x', saat: null, metin: '5', bitti: true, istisna: null, not: false, k: null, bosluk: false });
 esit('denetim: rutin', [bozuk.rutinler.length, bozuk.rutinler[0].gunler, bozuk.rutinler[0].bit, bozuk.rutinler[0].plan.satirlar[0].saat], [1, [1, 3], null, '08:00']);
 esit('denetim: ayarlar', bozuk.ayarlar, { tema: 'koyu', boyut: 'orta' });
 const yedek = DG.yedekYaz(d, new Date(Date.UTC(2026, 11, 13, 7)));
@@ -263,6 +263,58 @@ esit('denetim: haftalar (yalnız pazartesi)', Object.keys(hd.haftalar), ['2026-1
 esit('denetim: hafta satırları', hd.haftalar['2026-12-14'].satirlar.map(x => x.sol), [[2, 4], null, null]);
 esit('denetim: aylar', [Object.keys(hd.aylar), hd.aylar['2026-02'].satirlar.map(x => x.sol)], [['2026-02'], [[27, 28], null]]);
 esit('yeni durumda boş haftalar/aylar', [DG.yeniDurum().haftalar, DG.yeniDurum().aylar], [{}, {}]);
+
+// ── Satır boşluğu ve görünmez yazılar ──
+esit('gorunurMu', ['', '   ', '\u200B', '\uFEFF\u200B ', '\uFFFC', 'a', '👍', '\u200Ba', null].map(DG.gorunurMu),
+  [false, false, false, false, false, true, true, true, false]);
+esit('görünmez yazı boş sayılır', [DG.satirAyikla('\u200B').metin, DG.satirAyikla('12.00 \u200B'), DG.haftaSatirAyikla('\uFFFC').metin, DG.aySatirAyikla('\u200B', 31).metin],
+  ['', { saat: '12:00', metin: '', not: false }, '', '']);
+esit('satirDolu/yapilacak görünmezi saymaz', [DG.satirDolu(S(null, '\u200B')), DG.yapilacak(S(null, '\u200B')), DG.isDolu({ metin: '\uFEFF' })], [false, false, false]);
+const bolunmus = DG.metniBol('\n\n12.00 Kahvaltı\n\n\n13.00 İlmihal\n\u200B\n☐\n14.00 Ders\n\n', { bosluklu: true });
+esit('yapıştırma: boş satırlar boşluk olur (art arda tek, baş/son atılır)', bolunmus.map(x => (x.bosluk ? '—' : (x.saat || '') + ' ' + x.metin)),
+  ['12:00 Kahvaltı', '—', '13:00 İlmihal', '—', '14:00 Ders']);
+esit('yapıştırma: boşluksuz istenince boş satırlar atılır', DG.metniBol('A\n\nB', {}).length, 2);
+esit('yapıştırma: üst listede boşluk yok', DG.metniBol('A\n\nB', { saatsiz: true }).map(x => x.metin), ['A', 'B']);
+
+const yarim = DG.durumuDuzelt({
+  gunler: { '2026-12-18': {
+    ust: [{ id: 'u', metin: '' }, { id: 'v', metin: 'İş' }, { id: 'w', metin: '\u200B' }],
+    satirlar: [
+      { id: 'a', saat: '12:00', metin: 'Kahvaltı' },
+      { id: 'b', saat: null, metin: '' },
+      { id: 'c', saat: null, metin: '\u200B\u200B' },
+      { id: 'd', saat: null, metin: '', bosluk: true, bitti: true },
+      { id: 'e', saat: null, metin: 'Yazılı', bosluk: true },
+      { id: 'f', saat: '13:00', metin: '' },
+      { id: 'g', saat: null, metin: '', not: true },
+      { id: 'h', saat: '14:00', metin: '', bosluk: true },
+    ] } },
+  rutinler: [{ id: 'r', gunler: [5], bas: '2026-12-18', plan: { satirlar: [{ id: 'x', metin: 'A' }, { id: 'y', metin: '' }, { id: 'z', metin: '', bosluk: true }] } }],
+  haftalar: { '2026-12-14': { satirlar: [{ id: 'p', sol: null, metin: '' }, { id: 'q', sol: null, metin: '', bosluk: true }, { id: 's', sol: [2, 2], metin: '' }] } },
+});
+const ys = yarim.gunler['2026-12-18'].satirlar;
+esit('açılışta yarım kalmış boş satırlar atılır, boşluk kalır', ys.map(x => [x.id, x.bosluk]), [['a', false], ['d', true], ['e', false], ['f', false], ['h', false]]);
+esit('boşluğun işareti temizlenir', ys[1].bitti, false);
+esit('açılışta boş üst işler atılır', yarim.gunler['2026-12-18'].ust.map(o => o.id), ['v']);
+esit('rutinde de', yarim.rutinler[0].plan.satirlar.map(x => [x.id, x.bosluk]), [['x', false], ['z', true]]);
+esit('haftada da', yarim.haftalar['2026-12-14'].satirlar.map(x => [x.id, x.bosluk]), [['q', true], ['s', false]]);
+
+// Rutin boşlukları taşır
+const db = DG.yeniDurum();
+const gb = DG.bosGun();
+gb.satirlar.push(S('12:00', 'Kahvaltı'), DG.yeniSatir({ bosluk: true }), S('13:00', 'İlmihal'), DG.yeniSatir({ metin: '' }));
+db.gunler['2026-12-18'] = gb;
+const rb = DG.rutinKur(db, { gunler: [1, 2, 3, 4, 5, 6, 7], bas: '2026-12-18', bit: null }, '2026-12-18', '2026-12-18');
+esit('rutin planında boşluk var, yarım satır yok', rb.plan.satirlar.map(x => (x.bosluk ? '—' : x.saat + ' ' + x.metin)), ['12:00 Kahvaltı', '—', '13:00 İlmihal']);
+const ertesi = DG.gunGetir(db, '2026-12-19').gun;
+esit('rutinden gelen günde boşluk', ertesi.satirlar.map(x => !!x.bosluk), [false, true, false]);
+esit('boşluk yapılacak sayılmaz', DG.gunOzeti(db, '2026-12-19'), { toplam: 2, biten: 0 });
+rb.plan.satirlar.splice(1, 1); // rutinden boşluk kalktı
+DG.rutinleriUygula(db, '2026-12-18');
+esit('rutinden kalkan boşluk bağlı günden de kalkar', db.gunler['2026-12-18'].satirlar.map(x => !!x.bosluk), [false, false]);
+esit('saate göre sıralamada boşluk üstündeki satırla gider', DG.saateGoreSirala([S('13:00', 'B'), DG.yeniSatir({ bosluk: true }), S('12:00', 'A')]).map(x => x.bosluk ? '—' : x.metin), ['A', 'B', '—']);
+esit('plan kopyası boşluğu taşır', DG.planKopyasi({ ust: [], satirlar: [DG.yeniPlanSatiri({ sol: [1, 1], metin: 'A' }), DG.yeniPlanSatiri({ bosluk: true }), DG.yeniPlanSatiri({ metin: '' })] }, 7)
+  .satirlar.map(x => !!x.bosluk), [false, true]);
 
 if (hatalar.length) {
   console.log(hatalar.map(h => 'HATA  ' + h).join('\n'));

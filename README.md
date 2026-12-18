@@ -7,7 +7,13 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
 
 ## Nasıl kullanılır
 
-- **Yazmak**: satıra dokun ve yaz. Enter bir alt satır açar; boş satırda Enter yazmayı bitirir. Boş satırda silme tuşu satırı kaldırır.
+- **Yazmak**: satıra dokun ve yaz. Enter bir alt satır açar. Yazmayı bitirmek için boş bir yere dokun ya da geri tuşuna bas.
+  Boş satırda silme tuşu satırı kaldırır.
+- **Satır boşluğu**: boş satırda Enter'a basınca o satır boşluk olarak kalır (kutusu ve noktası olmaz, çizgi içinden geçer),
+  alttaki satırda yazmaya devam edersin. Satır menüsünde "Altına boşluk bırak" da var. Boşluğu kaldırmak için: içine yaz
+  (normal satır olur), basılı tutup menüden "Boşluğu sil" (geri alınabilir), alttaki satırın en başında silme tuşu ya da bir
+  satırı sürükleyip boşluğun üstüne bırak (satır boşluğun yerine geçer). Boşluk da basılı tutulup sürüklenerek taşınır.
+  Tablonun sonunda kalan boşluklar yazma bitince kendiliğinden silinir.
 - **Saat**: soldaki sütuna dokunup saati yaz (`7.30`, `730` ya da `7:30`; hepsi `07:30` olur). Satıra `7.30 Nefes egzersizleri`
   yazarsan saat kendiliğinden soldaki sütuna geçer. Saat yazmak zorunlu değildir; saatsiz satırlar da sıradadır (noktaları küçüktür).
 - **Yapıldı**: kutuya dokununca tik atılır, işin üstü çizilir ve silikleşir. Bir daha dokununca geri alınır.
@@ -20,7 +26,8 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
 - **Günler**: sağa sola kaydırarak, ‹ › düğmeleriyle ya da takvimden (üstteki takvim simgesi) günler arasında gezilir.
   Takvimde nokta o günde plan olduğunu, tik hepsinin bittiğini gösterir.
 - **Gün menüsü** (⋯): bu planı rutin yap, saate göre sırala, başka bir günün planını getir, bu günü boşalt.
-- **Yapıştırma**: not uygulamasından kopyalanan plan bir satıra yapıştırılınca satırlara bölünür, saatler sola geçer.
+- **Yapıştırma**: not uygulamasından kopyalanan plan bir satıra yapıştırılınca satırlara bölünür, saatler sola geçer;
+  aradaki boş satırlar satır boşluğu olur.
 - **Ayarlar**: açık ya da koyu kâğıt, yazı boyutu (ilk açılışta telefonun yazı boyutuna göre seçilir), yedek dosyası.
 
 ## Rutin
@@ -104,6 +111,10 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 ## Sürümler
 
+- **1.0.3** (18 Aralık 2026): Satır boşluğu (boş satırda Enter, menüden "Altına boşluk bırak"); boşluk içine yazarak, menüden
+  silerek, alttaki satırın başında silme tuşuyla ya da üstüne satır sürükleyerek kaldırılır; boşluk sürüklenebilir; rutinler,
+  haftalık ve aylık planlar boşluğu taşır. Yeni satır açıkken uygulamadan çıkınca kalan boş satır artık kalmaz (eskiden kalmış
+  olanlar açılışta temizlenir; görünmez işaretli satırlar da). Yeni satırda önce saate dokununca satırın kaybolması düzeltildi.
 - **1.0.2** (17 Aralık 2026): Haftalık plan (üstte günü belirlenmemiş işler, altta gün sütunlu tablo; gün ya da Pazartesi–Perşembe
   gibi aralık) ve aylık plan (üstte takvim, altında tarihsiz işler, altında 18–24 gibi gün aralıklı tablo). Gün seçici, yazıdan gün
   ayıklama, takvimde güne dokununca o günün işleri, günlük plana geçiş, geçen haftanın/ayın planını getirme.

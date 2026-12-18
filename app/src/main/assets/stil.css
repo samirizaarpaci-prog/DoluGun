@@ -298,6 +298,9 @@ svg { display: block; }
 
 .satir.saatsiz .nokta { width: 6px; height: 6px; }
 .satir.not.saatsiz .nokta { display: none; }
+/* Satır boşluğu: yalnız çizgi geçer; nokta ve onay kutusu yok. */
+.satir.bosluk-satir .nokta { display: none; }
+.satir.onde-bosluk > .hat::before { display: none; }
 .nokta.bos { width: 10px; height: 10px; background: var(--kagit); border: 2px solid var(--kalem); }
 
 /* onay kutusu: elle çizilmiş gibi bir tik, kutunun dışına taşar */
@@ -393,6 +396,8 @@ svg { display: block; }
 .suruklemede > .tasiniyor { transition: none; z-index: 5; background: var(--kagit); box-shadow: 0 8px 22px var(--golge); border-radius: 6px; }
 .tasiniyor > .hat::before { display: none; }
 .basili { background: var(--vurgu); border-radius: 6px; transition: background 0.3s; }
+/* Sürüklenen satır bu boşluğun üstüne bırakılınca boşluğu doldurur. */
+.suruklemede > .doldurulacak { background: var(--vurgu); border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--cizgi-koyu); }
 
 /* ───────────── Haftalık ve aylık plan ───────────── */
 

@@ -7,11 +7,23 @@
   'use strict';
 
   const DG = window.DG;
-  const SURUM = '1.0.2';
+  const SURUM = '1.0.3';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
+    {
+      surum: '1.0.3',
+      tarih: '18 Aralık 2026',
+      maddeler: [
+        'Satır boşluğu: boş satırda Enter’a basınca araya boşluk kalır, alttaki satırda yazmaya devam edersin. Menüde “Altına boşluk bırak” da var.',
+        'Boşluk kaldırılabilir: içine yazınca dolar; basılı tutup menüden “Boşluğu sil”; alttaki satırın başında silme tuşu; bir satırı sürükleyip boşluğun üstüne bırakınca satır boşluğun yerine geçer.',
+        'Boşluk da basılı tutulup sürüklenerek taşınır.',
+        'Yeni satır açıkken uygulamadan çıkılınca araya kalan boş satır artık kalmaz; daha önce kalmış olanlar da kendiliğinden temizlendi.',
+        'Yeni satırda önce saate dokununca satırın kaybolması düzeltildi.',
+        'Not uygulamasından yapıştırılan plandaki boş satırlar boşluk olur; görünmez işaretlerden boş satır oluşmaz.',
+      ],
+    },
     {
       surum: '1.0.2',
       tarih: '17 Aralık 2026',
@@ -43,7 +55,8 @@
   ];
 
   const YARDIM = [
-    ['Yazmak', 'Satıra dokun ve yaz. Enter bir alt satır açar; boş satırda Enter yazmayı bitirir.'],
+    ['Yazmak', 'Satıra dokun ve yaz. Enter bir alt satır açar. Yazmayı bitirmek için boş bir yere dokun ya da geri tuşuna bas.'],
+    ['Satır boşluğu', 'Boş satırda Enter’a basınca o satır boşluk olarak kalır, alttaki satırda yazmaya devam edersin. Boşluğu kaldırmak için: içine yaz (dolar), basılı tutup menüden “Boşluğu sil”, alttaki satırın başında silme tuşu ya da bir satırı sürükleyip boşluğun üstüne bırak. Boşluk da basılı tutulup sürüklenebilir.'],
     ['Saat', 'Soldaki sütuna dokunup saati yaz: 7.30, 730 ya da 7:30. Satıra “7.30 Nefes” yazarsan saat kendiliğinden sola geçer. Saat yazmak zorunlu değil; işleri sırayla da yazabilirsin.'],
     ['Yapıldı', 'Kutuya dokun: tik atılır, işin üstü çizilir ve silikleşir. Bir daha dokunursan geri alınır.'],
     ['İstisna', 'İşin sağındaki kırmızı [ işaretine dokun, planın yerine çıkan acil işi yaz. [İstisna: …] olarak görünür. Silmek için yazısını temizle.'],
@@ -162,6 +175,7 @@
     tasi: cizgi('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', 2),
     indir: cizgi('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'),
     yukle: cizgi('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>'),
+    bosluk: cizgi('<path d="M4 5.5h16M4 18.5h16M12 8.5v7M9.5 10.5 12 8l2.5 2.5M9.5 13.5 12 16l2.5-2.5"/>'),
     guncelle: cizgi('<path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/>'),
   };
   const TIK = '<svg class="tik" viewBox="0 0 30 30" aria-hidden="true"><path pathLength="1" d="M5.6 19.4c2.1 1.5 3.7 3.3 5 5.6C14.4 17.6 19.6 10.6 27.6 4.6"/></svg>';
@@ -272,7 +286,7 @@
         yeni(liste, o) {
           o = o || {};
           return liste === 'ust' ? DG.yeniIs({ metin: o.metin || '' })
-            : DG.yeniPlanSatiri({ sol: o.sol || null, metin: o.metin || '', not: !!o.not });
+            : DG.yeniPlanSatiri({ sol: o.sol || null, metin: o.metin || '', not: !!o.not, bosluk: !!o.bosluk });
         },
       };
     }
@@ -297,7 +311,7 @@
         yeni(liste, o) {
           o = o || {};
           return liste === 'ust' ? { id: DG.yeniId(), metin: o.metin || '' }
-            : { id: DG.yeniId(), saat: o.sol || null, metin: o.metin || '', not: !!o.not };
+            : { id: DG.yeniId(), saat: o.sol || null, metin: o.metin || '', not: !!o.not, bosluk: !!o.bosluk };
         },
       };
     }
@@ -319,7 +333,7 @@
       yeni(liste, o) {
         o = o || {};
         return liste === 'ust' ? DG.yeniIs({ metin: o.metin || '' })
-          : DG.yeniSatir({ saat: o.sol || null, metin: o.metin || '', not: !!o.not });
+          : DG.yeniSatir({ saat: o.sol || null, metin: o.metin || '', not: !!o.not, bosluk: !!o.bosluk });
       },
     };
   }
@@ -460,7 +474,7 @@
   }
 
   const IPUCLARI = {
-    gun: ['Saat yazmak zorunlu değil.', '“7.30 Nefes” yazınca saat sola geçer.', 'Kırmızı [ ile plan yerine çıkan işi yaz.', 'Satırı basılı tut, sürükle.'],
+    gun: ['Saat yazmak zorunlu değil.', '“7.30 Nefes” yazınca saat sola geçer.', 'Kırmızı [ ile plan yerine çıkan işi yaz.', 'Boş satırda Enter araya boşluk bırakır.'],
     hafta: ['Sol sütuna dokun, günü ya da aralığı seç.', '“Salı-Perşembe Proje” yazınca günler sola geçer.', 'Kırmızı [ ile plan yerine çıkan işi yaz.'],
     ay: ['Sol sütuna dokun, günü ya da aralığı seç.', '“18-24 Proje” yazınca aralık sola geçer.', 'Takvimde bir güne dokun: o günün işleri öne çıkar.'],
   };
@@ -495,6 +509,7 @@
   function satirSiniflari(s, ctx) {
     const c = ['satir'];
     if (s.not) c.push('not');
+    if (s.bosluk) c.push('bosluk-satir');
     if (!ctx.sol.deger(s)) c.push('saatsiz');
     if (s.bitti && !ctx.sablon && !s.not) c.push('bitti');
     if (ctx.tur === 'ay' && ui.aySecili && s.sol && s.sol[0] <= ui.aySecili && ui.aySecili <= s.sol[1]) c.push('kapsar');
@@ -505,7 +520,7 @@
   // tıklanabilir öğeye (onay kutusu) kaydırır; bu hücreler de tıklanabilir sayılınca yazının başına dokunmak işi işaretlemez.
   function satirHTML(s, ctx) {
     return `<div class="${satirSiniflari(s, ctx)}" data-liste="satirlar" data-id="${kac(s.id)}"><div class="saat" data-eylem="sol" onclick="void 0">${solIc(s, ctx)}</div>`
-      + `<div class="hat" data-eylem="hat" onclick="void 0"><i class="nokta"></i></div>${s.not ? '' : kutuHTML(s, ctx)}<div class="yazi" data-eylem="yaz" onclick="void 0">${yaziIc(s, 'satirlar', ctx)}</div></div>`;
+      + `<div class="hat" data-eylem="hat" onclick="void 0"><i class="nokta"></i></div>${s.not || s.bosluk ? '' : kutuHTML(s, ctx)}<div class="yazi" data-eylem="yaz" onclick="void 0">${yaziIc(s, 'satirlar', ctx)}</div></div>`;
   }
 
   /** Sol sütun hücresi: saat, gün ya da gün aralığı. Günlük planda saat burada yazılır. */
@@ -519,7 +534,7 @@
 
   function yaziIc(o, liste, ctx) {
     const d = duzenBu(liste, o.id);
-    if (d && d.alan === 'metin') return yazacHTML(o.metin, liste === 'ust' ? 'Saatsiz iş' : 'Ne yapacaksın?');
+    if (d && d.alan === 'metin') return yazacHTML(o.metin, liste === 'ust' ? 'Saatsiz iş' : o.bosluk ? 'boş satır' : 'Ne yapacaksın?');
     let h = `<span class="metin">${kac(o.metin)}</span>`;
     if (liste !== 'satirlar' || ctx.sablon || o.not) return h;
     if (d && d.alan === 'istisna') {
@@ -547,8 +562,9 @@
       el.className = satirSiniflari(o, ctx);
       el.querySelector('.saat').innerHTML = solIc(o, ctx);
       const kutu = el.querySelector('.kutu');
-      if (o.not && kutu) kutu.remove();
-      if (!o.not && !kutu) el.querySelector('.hat').insertAdjacentHTML('afterend', kutuHTML(o, ctx));
+      const kutusuz = o.not || o.bosluk;
+      if (kutusuz && kutu) kutu.remove();
+      if (!kutusuz && !kutu) el.querySelector('.hat').insertAdjacentHTML('afterend', kutuHTML(o, ctx));
     } else {
       el.classList.toggle('bitti', !!o.bitti && !ctx.sablon);
     }
@@ -586,7 +602,12 @@
     const kap = $('[data-kap="satirlar"]');
     if (!kap) return;
     const satirlar = $$(':scope > .satir', kap);
-    satirlar.forEach((s, i) => s.classList.toggle('ilk', i === 0));
+    // Baştaki satır boşluklarında çizgi yoktur; çizgi ilk dolu satırın noktasından başlar.
+    const ilk = satirlar.findIndex(s => !s.classList.contains('bosluk-satir'));
+    satirlar.forEach((s, i) => {
+      s.classList.toggle('ilk', i === ilk);
+      s.classList.toggle('onde-bosluk', i < ilk);
+    });
     const ip = $('.ipuclari');
     if (ip) ip.hidden = satirlar.length > 1;
   }
@@ -595,7 +616,8 @@
 
   function duzenle(liste, id, alan_, konum) {
     if (duzenBu(liste, id) && ui.duzen.alan === alan_) return;
-    bitir();
+    // Aynı satırın başka yerine geçiliyorsa (yazıdan saate) satır boş diye silinmez.
+    bitir(duzenBu(liste, id) ? { bosKalsin: true } : undefined);
     const ctx = baglam();
     const o = bul(ctx, liste, id);
     if (!o) return;
@@ -726,6 +748,8 @@
       return false;
     }
     let silindi = false;
+    const L0 = ctx.plan[d.liste];
+    const sonMu = d.liste === 'satirlar' && L0[L0.length - 1] === o;
     if (d.alan === 'metin') {
       const deger = d.el.value.replace(/\s*[\r\n]+\s*/g, ' ');
       const ayik = d.liste === 'satirlar' ? ctx.sol.ayikla(deger) : { sol: null, metin: deger.trim(), not: false };
@@ -738,9 +762,10 @@
         ctx.degistir(() => {
           ctx.kopar(o);
           ctx.sol.ata(o, v);
+          if (v) o.bosluk = false;
         });
       }
-      if (!doluMu(o, ctx) && !(ayar && ayar.bosKalsin)) {
+      if (!doluMu(o, ctx) && !o.bosluk && !(ayar && ayar.bosKalsin)) {
         ctx.degistir(() => ctx.sil(d.liste, d.id));
         silindi = true;
       }
@@ -750,13 +775,28 @@
     }
     if (silindi) elemaniKaldir(d.liste, d.id);
     else ogeYenile(d.liste, d.id);
+    if (silindi && sonMu) sondakiBosluklariSil(ctx);
     return !silindi;
+  }
+
+  /**
+   * Tablonun sonunda kalan satır boşlukları silinir: son satırda art arda Enter'a basıp yazmayı bırakınca boşluk kalmasın.
+   * Rutinden gelen boşluklara dokunulmaz.
+   */
+  function sondakiBosluklariSil(ctx) {
+    const L = ctx.plan.satirlar;
+    const silinecek = [];
+    for (let i = L.length - 1; i >= 0 && L[i].bosluk && !L[i].k; i--) silinecek.push(L[i].id);
+    if (!silinecek.length) return;
+    ctx.degistir(() => silinecek.forEach(id => ctx.sil('satirlar', id)));
+    silinecek.forEach(id => elemaniKaldir('satirlar', id));
   }
 
   /** Yazılan metni öğeye işler; değişmediyse hiçbir şey yapmaz. Silindiyse true. */
   function metniUygula(ctx, liste, o, a, ayar) {
     const mevcut = liste === 'satirlar' ? ctx.sol.deger(o) : null;
     const bos = liste === 'satirlar' ? !a.metin && !a.sol && !mevcut : !a.metin;
+    if (bos && liste === 'satirlar' && o.bosluk) return false; // satır boşluğu boş kalabilir
     if (bos && !(ayar && ayar.bosKalsin)) {
       if (ctx.plan[liste].includes(o)) ctx.degistir(() => ctx.sil(liste, o.id));
       return true;
@@ -772,6 +812,7 @@
           o.metin = a.metin;
           ctx.sol.ata(o, sol);
           o.not = not;
+          o.bosluk = false;
         });
       }
     } else if (a.metin !== o.metin) {
@@ -804,7 +845,7 @@
     let ilk;
     let yeniler;
     if (yapistirma) {
-      const hepsi = DG.metniBol(deger, { saatsiz, ayikla: ctx.sol.ayikla });
+      const hepsi = DG.metniBol(deger, { saatsiz, ayikla: ctx.sol.ayikla, bosluklu: !saatsiz });
       if (!hepsi.length) {
         d.el.value = '';
         d.el.blur();
@@ -817,7 +858,26 @@
       const once = deger.slice(0, i);
       const sonra = deger.slice(i).replace(/^\r?\n/, '').replace(/[\r\n]+/g, ' ');
       if (!once.trim() && !sonra.trim() && !(d.liste === 'satirlar' && ctx.sol.deger(o))) {
-        // Boş satırda Enter: yazmayı bitir.
+        if (d.liste === 'satirlar') {
+          // Boş satırda Enter: bu satır boşluk olarak kalır, altında yeni satır açılır (araya boşluk bırakıp devam etmek için).
+          ui.duzen = null;
+          if (!o.bosluk || o.not || o.metin) {
+            ctx.degistir(() => {
+              ctx.kopar(o);
+              o.bosluk = true;
+              o.not = false;
+              o.metin = '';
+            });
+          }
+          const L = ctx.plan.satirlar;
+          const yeni = ctx.yeni('satirlar', {});
+          ctx.degistir(() => L.splice(L.indexOf(o) + 1, 0, yeni));
+          elemanEkle('satirlar', yeni);
+          duzenle('satirlar', yeni.id, 'metin', 0);
+          ogeYenile('satirlar', o.id);
+          return;
+        }
+        // Saatsiz işlerde boş satırda Enter: yazmayı bitir.
         d.el.value = '';
         d.el.blur();
         return;
@@ -843,7 +903,7 @@
     const silindi = metniUygula(ctx, d.liste, o, ilk);
     const yer = silindi ? Math.max(0, eskiYer) : L.indexOf(o) + 1;
     const eklenen = (yeniler.length ? yeniler : [{ sol: null, metin: '', not: false }])
-      .map(y => ctx.yeni(d.liste, saatsiz ? { metin: y.metin } : { sol: y.sol, metin: y.metin, not: y.not }));
+      .map(y => ctx.yeni(d.liste, saatsiz ? { metin: y.metin } : { sol: y.sol, metin: y.metin, not: y.not, bosluk: !!y.bosluk }));
     ctx.degistir(() => L.splice(yer, 0, ...eklenen));
     eklenen.forEach(y => elemanEkle(d.liste, y));
     // Önce yeni satırda yazmaya geç, sonra eskisini kapat: odak hiç boşa düşmez, klavye kapanıp açılmaz.
@@ -853,14 +913,26 @@
   }
 
   function metinTus(e, ed) {
-    if (!(e.key === 'Backspace' || e.keyCode === 8) || ed.value !== '') return;
+    if (!(e.key === 'Backspace' || e.keyCode === 8)) return;
     const d = ui.duzen;
     if (!d || d.el !== ed) return;
     const ctx = baglam();
     const o = bul(ctx, d.liste, d.id);
-    if (!o || (d.liste === 'satirlar' && ctx.sol.deger(o))) return;
-    e.preventDefault();
+    if (!o) return;
     const L = ctx.plan[d.liste];
+    if (ed.value !== '') {
+      // Satırın en başında silme tuşu: üstteki satır boşluğuysa boşluk kalkar (yazı editöründe boş satırı silmek gibi).
+      const ust = L[L.indexOf(o) - 1];
+      if (d.liste === 'satirlar' && ed.selectionStart === 0 && ed.selectionEnd === 0 && ust && ust.bosluk) {
+        e.preventDefault();
+        ctx.degistir(() => ctx.sil('satirlar', ust.id));
+        elemaniKaldir('satirlar', ust.id);
+      }
+      return;
+    }
+    if (d.liste === 'satirlar' && ctx.sol.deger(o)) return;
+    // Boş satırda (ya da boşlukta) silme tuşu: satır kalkar, üstteki satırda yazmaya devam edilir.
+    e.preventDefault();
     const onceki = L[L.indexOf(o) - 1];
     ui.duzen = null;
     ctx.degistir(() => ctx.sil(d.liste, d.id));
@@ -880,6 +952,7 @@
       ctx.degistir(() => {
         ctx.kopar(o);
         o.metin = v;
+        o.bosluk = false;
       });
     }
   }
@@ -932,8 +1005,13 @@
       const c = baglam();
       const x = bul(c, 'satirlar', id);
       if (!x) return;
-      if (!solEsit(v, c.sol.deger(x))) c.degistir(() => c.sol.ata(x, v));
-      if (!doluMu(x, c)) {
+      if (!solEsit(v, c.sol.deger(x))) {
+        c.degistir(() => {
+          c.sol.ata(x, v);
+          if (v) x.bosluk = false;
+        });
+      }
+      if (!doluMu(x, c) && !x.bosluk) {
         c.degistir(() => c.sil('satirlar', id));
         elemaniKaldir('satirlar', id);
         return;
@@ -963,7 +1041,7 @@
       if (bitti) return;
       const c = baglam();
       const x = bul(c, 'satirlar', id);
-      if (x && !doluMu(x, c)) {
+      if (x && !doluMu(x, c) && !x.bosluk) {
         c.degistir(() => c.sil('satirlar', id));
         elemaniKaldir('satirlar', id);
       }
@@ -1107,8 +1185,15 @@
     const etiket = satirMi ? ctx.sol.yazi(o) : '';
     const baslik = ((etiket ? etiket + ' · ' : '') + (o.metin || '')).trim() || (satirMi ? 'Boş satır' : 'Boş iş');
     const sec = [];
+    if (satirMi && o.bosluk) {
+      sec.push(['ustune', IKON.yukari, 'Üstüne satır ekle'], ['altina', IKON.asagi, 'Altına satır ekle']);
+      sec.push(['sil', IKON.cop, 'Boşluğu sil', 'Alttaki satırlar yukarı kayar', 'kirmizi']);
+      menuAc('Satır boşluğu', sec, s => ogeMenusuSecim(liste, id, s));
+      return;
+    }
     if (satirMi) {
       sec.push(['ustune', IKON.yukari, 'Üstüne satır ekle'], ['altina', IKON.asagi, 'Altına satır ekle']);
+      sec.push(['bosluk-ekle', IKON.bosluk, 'Altına boşluk bırak', 'Araya boş bir satır']);
       sec.push(o.not ? ['kutulu', IKON.kutu, 'Onay kutulu satır yap'] : ['not', IKON.not, 'Not satırı yap', 'Kutusuz; başlık ya da açıklama için']);
       if (!ctx.sablon && !o.not && o.metin.trim()) sec.push(o.istisna ? ['istisna-sil', IKON.kose, 'İstisnayı sil'] : ['istisna', IKON.kose, 'İstisna yaz']);
       sec.push(['usttasi', IKON.tasi, ctx.sol.ustAdi.replace(/ler$/, 'lere').replace(/lar$/, 'lara') + ' taşı']);
@@ -1129,6 +1214,10 @@
       ctx.degistir(() => L.splice(L.indexOf(o) + (s === 'altina' ? 1 : 0), 0, yeni));
       yerindeCiz();
       duzenle('satirlar', yeni.id, 'metin', 0);
+    } else if (s === 'bosluk-ekle') {
+      const yeni = ctx.yeni('satirlar', { bosluk: true });
+      ctx.degistir(() => L.splice(L.indexOf(o) + 1, 0, yeni));
+      yerindeCiz();
     } else if (s === 'not' || s === 'kutulu') {
       ctx.degistir(() => {
         ctx.kopar(o);
@@ -1155,7 +1244,7 @@
       let silinen = null;
       ctx.degistir(() => { silinen = ctx.sil(liste, id); });
       yerindeCiz();
-      bildir(liste === 'satirlar' ? 'Satır silindi.' : 'İş silindi.', {
+      bildir(liste !== 'satirlar' ? 'İş silindi.' : silinen && silinen.bosluk ? 'Boşluk silindi.' : 'Satır silindi.', {
         ad: 'Geri al',
         fn: () => {
           const c = baglam();
@@ -1272,7 +1361,7 @@
       yerine = secim === 'yerine';
     }
     const ust = k.ust.filter(DG.isDolu).map(o => DG.yeniIs({ metin: o.metin }));
-    const satirlar = k.satirlar.filter(DG.satirDolu).map(s => DG.yeniSatir({ saat: s.saat, metin: s.metin, not: s.not }));
+    const satirlar = k.satirlar.filter(DG.satirKalir).map(s => DG.yeniSatir({ saat: s.saat, metin: s.metin, not: s.not, bosluk: !!s.bosluk }));
     if (yerine) {
       const g = DG.bosGun();
       g.rutinsiz = !!v.rutin;
@@ -1971,6 +2060,8 @@
       return r.top + r.height / 2 + a.scrollTop;
     });
     d.boy = el.getBoundingClientRect().height;
+    d.yarilar = d.kardesler.map(k => k.getBoundingClientRect().height / 2);
+    d.doldur = -1;
     d.sonY = d.y;
     kap.classList.add('suruklemede');
     el.classList.add('tasiniyor');
@@ -1996,16 +2087,29 @@
     const dy = d.sonY - d.y + (a.scrollTop - d.kaydirma0);
     d.oge.style.transform = `translateY(${dy}px)`;
     const merkez = d.ortalar[d.bas] + dy;
+    // Bir satır boşluğunun tam üstüne gelindiyse satırlar kaymaz, boşluk belirir; bırakınca satır boşluğun yerine geçer.
+    d.doldur = -1;
+    if (d.oge.dataset.liste === 'satirlar') {
+      for (let i = 0; i < d.kardesler.length; i++) {
+        if (i !== d.bas && d.kardesler[i].classList.contains('bosluk-satir') && Math.abs(merkez - d.ortalar[i]) < d.yarilar[i]) {
+          d.doldur = i;
+          break;
+        }
+      }
+    }
     let h = d.bas;
-    for (let i = d.bas + 1; i < d.kardesler.length; i++) if (merkez > d.ortalar[i]) h = i;
-    for (let i = d.bas - 1; i >= 0; i--) if (merkez < d.ortalar[i]) h = i;
+    if (d.doldur < 0) {
+      for (let i = d.bas + 1; i < d.kardesler.length; i++) if (merkez > d.ortalar[i]) h = i;
+      for (let i = d.bas - 1; i >= 0; i--) if (merkez < d.ortalar[i]) h = i;
+    }
     d.hedef = h;
     d.kardesler.forEach((k, i) => {
       if (i === d.bas) return;
       let kay = 0;
-      if (d.bas < h && i > d.bas && i <= h) kay = -d.boy;
-      else if (d.bas > h && i >= h && i < d.bas) kay = d.boy;
+      if (d.doldur < 0 && d.bas < h && i > d.bas && i <= h) kay = -d.boy;
+      else if (d.doldur < 0 && d.bas > h && i >= h && i < d.bas) kay = d.boy;
       k.style.transform = kay ? `translateY(${kay}px)` : '';
+      k.classList.toggle('doldurulacak', i === d.doldur);
     });
   }
 
@@ -2014,12 +2118,30 @@
     const kap = el.parentElement;
     if (kap) kap.classList.remove('suruklemede');
     el.classList.remove('tasiniyor');
-    d.kardesler.forEach(k => { k.style.transform = ''; });
+    d.kardesler.forEach(k => {
+      k.style.transform = '';
+      k.classList.remove('doldurulacak');
+    });
     tiklamayiYut();
     if (iptal) return;
     const liste = el.dataset.liste;
     const id = el.dataset.id;
-    if (d.hedef !== d.bas) {
+    if (d.doldur >= 0) {
+      // Satır boşluğun üstüne bırakıldı: boşluk kalkar, satır onun yerine geçer.
+      const ctx = baglam();
+      const L = ctx.plan[liste];
+      const o = bul(ctx, liste, id);
+      const bosluk = bul(ctx, liste, d.kardesler[d.doldur].dataset.id);
+      if (!o || !bosluk) return;
+      ctx.degistir(() => {
+        ctx.kopar(o);
+        L.splice(L.indexOf(o), 1);
+        const j = L.indexOf(bosluk);
+        ctx.sil(liste, bosluk.id);
+        L.splice(j, 0, o);
+      });
+      yerindeCiz();
+    } else if (d.hedef !== d.bas) {
       const ctx = baglam();
       const L = ctx.plan[liste];
       const o = bul(ctx, liste, id);

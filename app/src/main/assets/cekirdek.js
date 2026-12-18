@@ -16,6 +16,9 @@
  * Geçmiş günlere hiç dokunulmaz. rutinsiz: kullanıcı günü boşalttı, rutin o güne gelmez.
  *
  * Haftalık ve aylık plan: plan = { ust: [is], satirlar: [psatir] }, psatir = { id, sol: [bas, bit]|null, metin, bitti, istisna, not }.
+ *
+ * Satır boşluğu: bosluk: true olan satır; yazısı ve saati (günü) yoktur, onay kutusu ve noktası görünmez. Kullanıcı bilerek bırakır
+ * (boş satırda Enter); içine yazılınca normal satır olur. bosluk işareti olmadan boş kalmış satır yarım kalmıştır, açılışta atılır.
  * Haftada sol, haftanın günleridir (1 = Pazartesi … 7 = Pazar; [1, 4] = Pazartesi–Perşembe); ayda ayın günleridir ([18, 24]).
  */
 (function (kok) {
@@ -32,6 +35,13 @@
   const SAAT_BICIMI = /^\d{2}:\d{2}$/;
 
   const iki = n => (n < 10 ? '0' : '') + n;
+
+  // Boşluk ve görünmez işaretler: sıfır genişlikli boşluk, yön işaretleri, nesne yer tutucusu (not uygulamalarından kopyalanınca gelebilir)…
+  const GORUNMEZ = /[\s\u200B-\u200F\u202A-\u202E\u2060-\u2064\u206A-\u206F\uFEFF\uFFFC\u00AD\u034F\u180E]/g;
+  /** Yazıda görünen en az bir harf ya da işaret var mı. */
+  function gorunurMu(m) {
+    return !!m && String(m).replace(GORUNMEZ, '').length > 0;
+  }
 
   let sayac = 0;
   function yeniId() {
@@ -131,20 +141,32 @@
         metin = metin.slice(r[0].length).trim();
       }
     }
+    if (!gorunurMu(metin)) metin = '';
     return { saat, metin, not: metin.startsWith('//') };
   }
 
   /**
    * Yapıştırılan çok satırlı yazıyı satırlara böler; madde işaretlerini ve onay kutusu işaretlerini atar.
    * saatsiz: true ise saat ayrılmaz (tablonun üstündeki işler için). ayikla: satırı ayıran işlev (haftalık, aylık plan için).
+   * bosluklu: true ise yazının arasındaki boş satırlar satır boşluğu olur (art arda boş satırlar tek boşluk; baştakiler, sondakiler atılır).
    */
   function metniBol(ham, ayar) {
     const saatsiz = !!(ayar && ayar.saatsiz);
+    const bosluklu = !!(ayar && ayar.bosluklu);
     const ayikla = (ayar && ayar.ayikla) || satirAyikla;
-    return String(ham == null ? '' : ham).split(/\r?\n/)
-      .map(l => l.replace(/^[\s•·*☐☑☒✓✔□■▢◻◼▪●○◦–-]+(?=\S)/, '').replace(/^\[[ xX✓✔]?\]\s*/, '').trim())
-      .filter(Boolean)
-      .map(l => (saatsiz ? { saat: null, sol: null, metin: l.replace(/\s+/g, ' '), not: false } : ayikla(l)));
+    const sonuc = [];
+    let bosVar = false;
+    for (const satir of String(ham == null ? '' : ham).split(/\r?\n/)) {
+      const l = satir.replace(/^[\s•·*☐☑☒✓✔□■▢◻◼▪●○◦–-]+(?=\S)/, '').replace(/^\[[ xX✓✔]?\]\s*/, '').trim();
+      if (!gorunurMu(l) || /^[•·*☐☑☒✓✔□■▢◻◼▪●○◦–-]+$/.test(l)) {
+        if (sonuc.length) bosVar = true;
+        continue;
+      }
+      if (bosVar && bosluklu) sonuc.push({ saat: null, sol: null, metin: '', not: false, bosluk: true });
+      bosVar = false;
+      sonuc.push(saatsiz ? { saat: null, sol: null, metin: l.replace(/\s+/g, ' '), not: false } : ayikla(l));
+    }
+    return sonuc;
   }
 
   // ───────────── Gün ─────────────
@@ -158,13 +180,15 @@
   }
 
   function yeniSatir(o) {
-    return Object.assign({ id: yeniId(), saat: null, metin: '', bitti: false, istisna: null, not: false, k: null }, o || {});
+    return Object.assign({ id: yeniId(), saat: null, metin: '', bitti: false, istisna: null, not: false, k: null, bosluk: false }, o || {});
   }
 
-  const isDolu = o => !!(o.metin && o.metin.trim());
-  const satirDolu = s => !!((s.metin && s.metin.trim()) || s.saat);
-  /** Yapılacak sayılan satır: not satırı değil ve yazısı var. */
-  const yapilacak = s => !s.not && !!(s.metin && s.metin.trim());
+  const isDolu = o => gorunurMu(o.metin);
+  const satirDolu = s => gorunurMu(s.metin) || !!s.saat;
+  /** Rutine ve kopyalara giren satır: dolu satır ya da satır boşluğu. */
+  const satirKalir = s => satirDolu(s) || !!s.bosluk;
+  /** Yapılacak sayılan satır: not satırı ya da boşluk değil ve yazısı var. */
+  const yapilacak = s => !s.not && !s.bosluk && gorunurMu(s.metin);
 
   /** Öğeyi rutinden kopar: o gün için kendi satırı olur, rutin değişse de korunur. */
   function bagiKopar(gun, oge) {
@@ -310,15 +334,15 @@
     const g = bosGun();
     g.rutin = r.id;
     g.ust = r.plan.ust.map(x => yeniIs({ metin: x.metin, k: x.id }));
-    g.satirlar = r.plan.satirlar.map(x => yeniSatir({ saat: x.saat || null, metin: x.metin, not: !!x.not, k: x.id }));
+    g.satirlar = r.plan.satirlar.map(x => yeniSatir({ saat: x.saat || null, metin: x.metin, not: !!x.not, k: x.id, bosluk: !!x.bosluk }));
     return g;
   }
 
-  /** Bir günün planından rutin planı (işaretsiz). Boş satırlar alınmaz. */
+  /** Bir günün planından rutin planı (işaretsiz). Yarım kalmış boş satırlar alınmaz, satır boşlukları alınır. */
   function plandanSablon(gun) {
     return {
       ust: gun.ust.filter(isDolu).map(o => ({ id: yeniId(), metin: o.metin.trim() })),
-      satirlar: gun.satirlar.filter(satirDolu).map(s => ({ id: yeniId(), saat: s.saat || null, metin: s.metin.trim(), not: !!s.not })),
+      satirlar: gun.satirlar.filter(satirKalir).map(s => ({ id: yeniId(), saat: s.saat || null, metin: s.metin.trim(), not: !!s.not, bosluk: !!s.bosluk })),
     };
   }
 
@@ -385,8 +409,8 @@
     for (const x of r.plan.satirlar) {
       if (gizli.has(x.id)) continue;
       const e = eski.find(o => o.k === x.id);
-      sonuc.push(e ? Object.assign(e, { saat: x.saat || null, metin: x.metin, not: !!x.not })
-        : yeniSatir({ saat: x.saat || null, metin: x.metin, not: !!x.not, k: x.id }));
+      sonuc.push(e ? Object.assign(e, { saat: x.saat || null, metin: x.metin, not: !!x.not, bosluk: !!x.bosluk })
+        : yeniSatir({ saat: x.saat || null, metin: x.metin, not: !!x.not, k: x.id, bosluk: !!x.bosluk }));
       tutunaniEkle(x.id);
     }
     // Tutunduğu satır kalkanlar başa (saatsiz öbek olarak sona yerleşir), saatliler saatine göre.
@@ -470,14 +494,14 @@
         if (rutinGecerli(r, kaynakTarih)) o.k = id;
       }
       for (const s of kaynak.satirlar) {
-        if (!satirDolu(s)) continue;
+        if (!satirKalir(s)) continue;
         const id = yeniId();
-        r.plan.satirlar.push({ id, saat: s.saat || null, metin: s.metin.trim(), not: !!s.not });
+        r.plan.satirlar.push({ id, saat: s.saat || null, metin: s.metin.trim(), not: !!s.not, bosluk: !!s.bosluk });
         if (rutinGecerli(r, kaynakTarih)) s.k = id;
       }
       if (rutinGecerli(r, kaynakTarih)) {
         kaynak.ust = kaynak.ust.filter(isDolu);
-        kaynak.satirlar = kaynak.satirlar.filter(satirDolu);
+        kaynak.satirlar = kaynak.satirlar.filter(satirKalir);
         kaynak.rutin = r.id;
         kaynak.gizli = [];
         kaynak.rutinsiz = false;
@@ -497,7 +521,7 @@
     const r = gun && rutinBul(durum, gun.rutin);
     if (!r) return null;
     gun.ust = gun.ust.filter(isDolu);
-    gun.satirlar = gun.satirlar.filter(satirDolu);
+    gun.satirlar = gun.satirlar.filter(satirKalir);
     r.plan = {
       ust: gun.ust.map(o => {
         if (!o.k) o.k = yeniId();
@@ -505,7 +529,7 @@
       }),
       satirlar: gun.satirlar.map(s => {
         if (!s.k) s.k = yeniId();
-        return { id: s.k, saat: s.saat || null, metin: s.metin.trim(), not: !!s.not };
+        return { id: s.k, saat: s.saat || null, metin: s.metin.trim(), not: !!s.not, bosluk: !!s.bosluk };
       }),
     };
     gun.gizli = [];
@@ -562,10 +586,10 @@
   }
 
   function yeniPlanSatiri(o) {
-    return Object.assign({ id: yeniId(), sol: null, metin: '', bitti: false, istisna: null, not: false }, o || {});
+    return Object.assign({ id: yeniId(), sol: null, metin: '', bitti: false, istisna: null, not: false, bosluk: false }, o || {});
   }
 
-  const planSatiriDolu = s => !!((s.metin && s.metin.trim()) || s.sol);
+  const planSatiriDolu = s => gorunurMu(s.metin) || !!s.sol;
 
   /** Haftanın pazartesisi (haftalık planın anahtarı). */
   function haftaBasi(t) {
@@ -680,6 +704,7 @@
         metin = metin.slice(r[0].length).trim();
       }
     }
+    if (!gorunurMu(metin)) metin = '';
     return { sol, metin, not: metin.startsWith('//') };
   }
 
@@ -699,6 +724,7 @@
         metin = metin.slice(r[0].length).trim();
       }
     }
+    if (!gorunurMu(metin)) metin = '';
     return { sol, metin, not: metin.startsWith('//') };
   }
 
@@ -708,7 +734,7 @@
     for (let d = 0; d <= gunSayisi; d++) g.push({ toplam: 0, biten: 0 });
     if (!plan) return g;
     for (const s of plan.satirlar) {
-      if (!s.sol || s.not || !(s.metin && s.metin.trim())) continue;
+      if (!s.sol || s.not || s.bosluk || !gorunurMu(s.metin)) continue;
       for (let d = s.sol[0]; d <= Math.min(s.sol[1], gunSayisi); d++) {
         g[d].toplam++;
         if (s.bitti) g[d].biten++;
@@ -722,7 +748,8 @@
     const kirp = v => (v && gunSayisi ? [Math.min(v[0], gunSayisi), Math.min(v[1], gunSayisi)] : v ? v.slice() : null);
     return {
       ust: kaynak.ust.filter(isDolu).map(o => yeniIs({ metin: o.metin })),
-      satirlar: kaynak.satirlar.filter(planSatiriDolu).map(s => yeniPlanSatiri({ sol: kirp(s.sol), metin: s.metin, not: !!s.not })),
+      satirlar: kaynak.satirlar.filter(s => planSatiriDolu(s) || s.bosluk)
+        .map(s => yeniPlanSatiri({ sol: kirp(s.sol), metin: s.metin, not: !!s.not, bosluk: !!s.bosluk })),
     };
   }
 
@@ -749,7 +776,23 @@
       istisna: s.istisna ? yazi(s.istisna) : null,
       not: !!s.not,
       k: s.k ? yazi(s.k, 80) : null,
+      bosluk: !!s.bosluk,
     };
+  }
+
+  /**
+   * Okunan satırı süzer: görünmez yazı boşaltılır; satır boşluğu yalnız boşsa boşluktur; ne yazısı, ne saati (günü) olan ve
+   * boşluk da olmayan satır yarım kalmıştır (yeni satır açıkken uygulama kapandıysa) ve atılır.
+   */
+  function satirSuz(s, sol) {
+    if (!gorunurMu(s.metin)) s.metin = '';
+    s.bosluk = !!s.bosluk && !s.metin && !sol;
+    if (s.bosluk) {
+      s.not = false;
+      s.bitti = false;
+      s.istisna = null;
+    }
+    return !!(s.metin || sol || s.bosluk);
   }
 
   function solDuzelt(v, enCok) {
@@ -762,7 +805,7 @@
   function planDuzelt(p, enCok) {
     p = p && typeof p === 'object' ? p : {};
     return {
-      ust: Array.isArray(p.ust) ? p.ust.map(isDuzelt) : [],
+      ust: Array.isArray(p.ust) ? p.ust.map(isDuzelt).filter(isDolu) : [],
       satirlar: Array.isArray(p.satirlar) ? p.satirlar.map(s => {
         s = s || {};
         return {
@@ -772,8 +815,9 @@
           bitti: !!s.bitti,
           istisna: s.istisna ? yazi(s.istisna) : null,
           not: !!s.not,
+          bosluk: !!s.bosluk,
         };
-      }) : [],
+      }).filter(s => satirSuz(s, s.sol)) : [],
     };
   }
 
@@ -786,8 +830,8 @@
         const g = o.gunler[t];
         if (!TARIH_BICIMI.test(t) || !g || typeof g !== 'object') continue;
         d.gunler[t] = {
-          ust: Array.isArray(g.ust) ? g.ust.map(isDuzelt) : [],
-          satirlar: Array.isArray(g.satirlar) ? g.satirlar.map(satirDuzelt) : [],
+          ust: Array.isArray(g.ust) ? g.ust.map(isDuzelt).filter(isDolu) : [],
+          satirlar: Array.isArray(g.satirlar) ? g.satirlar.map(satirDuzelt).filter(x => satirSuz(x, x.saat)) : [],
           rutin: g.rutin ? yazi(g.rutin, 80) : null,
           gizli: Array.isArray(g.gizli) ? g.gizli.map(x => yazi(x, 80)) : [],
           rutinsiz: !!g.rutinsiz,
@@ -816,10 +860,10 @@
           bit: TARIH_BICIMI.test(r.bit) ? r.bit : null,
           olusma: +r.olusma || 0,
           plan: {
-            ust: r.plan && Array.isArray(r.plan.ust) ? r.plan.ust.map(x => ({ id: yazi(x && x.id, 80) || yeniId(), metin: yazi(x && x.metin) })) : [],
+            ust: r.plan && Array.isArray(r.plan.ust) ? r.plan.ust.map(x => ({ id: yazi(x && x.id, 80) || yeniId(), metin: yazi(x && x.metin) })).filter(isDolu) : [],
             satirlar: r.plan && Array.isArray(r.plan.satirlar) ? r.plan.satirlar.map(x => ({
-              id: yazi(x && x.id, 80) || yeniId(), saat: saatMi(x && x.saat), metin: yazi(x && x.metin), not: !!(x && x.not),
-            })) : [],
+              id: yazi(x && x.id, 80) || yeniId(), saat: saatMi(x && x.saat), metin: yazi(x && x.metin), not: !!(x && x.not), bosluk: !!(x && x.bosluk),
+            })).filter(x => satirSuz(x, x.saat)) : [],
           },
         });
       }
@@ -850,7 +894,7 @@
     AYLAR, GUNLER, GUN_KISA,
     yeniId, tarihStr, tarihten, gunEkle, haftaGunu, gunFarki, aydakiGunSayisi, kisaTarih, tarihYazisi,
     saatCoz, dakika, satirAyikla, metniBol,
-    bosGun, yeniIs, yeniSatir, isDolu, satirDolu, yapilacak, bagiKopar, ogeSil, zamanaGoreYerlestir, saateGoreSirala,
+    gorunurMu, bosGun, yeniIs, yeniSatir, isDolu, satirDolu, satirKalir, yapilacak, bagiKopar, ogeSil, zamanaGoreYerlestir, saateGoreSirala,
     rutinBul, rutinGecerli, gununRutini, kezdenBitis, kezSay, gunlerYazisi, rutinAdi, rutinDonemi,
     sablondanGun, plandanSablon, gunuKur, rutindenAyir, rutinleriUygula, rutinKur, rutiniGundenGuncelle, rutinSil,
     gunGetir, gunOzeti,
