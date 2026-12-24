@@ -134,6 +134,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setTextZoom(100); // yazı boyutu uygulamanın kendi ayarından gelir; çizgiler kaymasın
+        s.setMediaPlaybackRequiresUserGesture(false); // taş sesi: ses aygıtı parmak değer değmez açılsın, ses gecikmesin
         s.setUserAgentString(s.getUserAgentString() + " DoluGunApp");
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);

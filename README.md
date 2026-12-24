@@ -14,8 +14,9 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
   (normal satır olur), basılı tutup menüden "Boşluğu sil" (geri alınabilir), alttaki satırın en başında silme tuşu ya da bir
   satırı sürükleyip boşluğun üstüne bırak (satır boşluğun yerine geçer). Boşluk da basılı tutulup sürüklenerek taşınır.
   Tablonun sonunda kalan boşluklar yazma bitince kendiliğinden silinir.
-- **Saat**: soldaki sütuna dokunup saati yaz (`7.30`, `730` ya da `7:30`; hepsi `07:30` olur). Satıra `7.30 Nefes egzersizleri`
-  yazarsan saat kendiliğinden soldaki sütuna geçer. Saat yazmak zorunlu değildir; saatsiz satırlar da sıradadır (noktaları küçüktür).
+- **Saat**: soldaki sütuna dokununca saatler açılır. Parmağını sürükleyince aralık (`09:00–11:00`), tek saate dokununca o saat
+  seçilir; ayrı ayrı dokununca yalnız dokunulanlar (`14:00, 20:00`). Dakika kutulara yazılır (`7.45`, `745`). Satıra `7.30 Nefes` ya da
+  `9.00-11.00 Ders` yazarsan saat kendiliğinden sola geçer. Saat yazmak zorunlu değildir; saatsiz satırlar da sıradadır (noktaları küçüktür).
 - **Yapıldı**: kutuya dokununca tik atılır, işin üstü çizilir ve silikleşir. Bir daha dokununca geri alınır.
 - **İstisna**: işin sağındaki kırmızı **[** işaretine dokun ve planın yerine acil çıkan işi yaz. `[İstisna: …]` olarak görünür;
   köşeli parantezler ve "İstisna:" kırmızıdır. Silmek için yazısını temizle.
@@ -30,49 +31,56 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
   aradaki boş satırlar satır boşluğu olur.
 - **Ayarlar**: açık ya da koyu kâğıt, yazı boyutu (ilk açılışta telefonun yazı boyutuna göre seçilir), yedek dosyası.
 
+## Sürükleyerek seçmek
+
+Saat, haftanın günleri, ayın günleri ve yılın günleri aynı biçimde seçilir: parmağı ilkinden sonuncusuna sürükleyince aradakilerin
+hepsi, tek tek dokununca yalnız dokunulanlar seçilir. Seçili bir güne yeniden dokununca seçimden çıkar. Satırın eski saati ya da günü
+varken yapılan ilk sürükleme onun yerine geçer. Aylık ve yıllık planın takviminde günleri basılı tutup sürükleyince o günlere yeni iş yazılır.
+
 ## Rutin
 
-Bir günün planı ⋯ menüsünden **Bu planı rutin yap** ile rutin yapılır: hangi günler (her gün, hafta içi, hafta sonu ya da
-tek tek), başlangıç ve bitiş (sürekli, bir tarihe kadar ya da kaç kez). Seçilen günlere plan kendiliğinden gelir.
+Günlük, haftalık ya da aylık planda ⋯ menüsünden **Bu planı rutin yap**:
 
-- Bir günde yapılan değişiklik (yazı değiştirme, silme, taşıma, yeni satır) yalnız o günü etkiler.
-- Rutin değişirse (Rutinler ekranından ya da bir günde **Rutini bu plana göre güncelle** ile) bugünden sonraki günler yeni hali alır;
-  o günlerde kendin yaptığın değişiklikler yerinde kalır. İşaretlenmiş ya da istisna yazılmış satırlar hiçbir zaman silinmez.
-- Geçmiş günlere hiç dokunulmaz.
-- **Rutin bu günden sonra bitsin**: o gün ve öncesi kalır, sonraki günlere rutin gelmez.
-- **Bu günü boşalt**: o günün satırları silinir ve rutin o güne gelmez.
-- Aynı güne iki rutin denk gelirse en son başlayan geçerli olur.
+- Günlük rutin seçilen günlerde, haftalık rutin her hafta, aylık rutin her ay kendiliğinden gelir. Bitişi: sürekli, bir tarihe kadar ya da
+  kaç kez (hafta, ay).
+- **Çakışan rutinler**: aynı güne (haftaya, aya) birden çok rutin gelirse hepsinin işleri o planda birlikte yazar; saatliler saat sırasına
+  girer. İki rutinde de olan iş (yazısı ve saati aynı) bir kez yazılır. Rutinli bir günde kendi eklediğin satırlardan ⋯ → "Yeni rutin yap"
+  ile ayrı bir rutin yapılabilir.
+- Bir planda yapılan değişiklik (yazıyı, saati değiştirme, silme, taşıma) yalnız o planı etkiler. İşaretler hiçbir zaman öteki günlere geçmez.
+- **Rutini bu plana göre güncelle**: planda o rutine ait olan ve hiçbir rutine ait olmayan satırlar rutinin yeni hali olur.
+- **Rutin bu günden (haftadan, aydan) sonra bitsin** ya da Rutinler ekranından dönemini değiştir, düzenle, sil.
+- Rutin değişince bugün ve sonraki planlar güncellenir, geçmiş planlara dokunulmaz.
 
 ## Haftalık plan
 
-Menüden **Haftalık plan**. Hafta pazartesiden başlar.
-
-- **Üst kısım**: günü belirlenmemiş işler (onay kutulu, sırasız).
-- **Tablo**: günlük plan gibi; ama sol sütunda saat yerine gün yazılır. Sol sütuna dokununca gün seçici açılır:
-  bir güne dokun; aralık için son güne de dokun (Pazartesi–Perşembe). Tek gün tam adıyla (Pazartesi), aralık kısaltmalarla (Pzt–Per) görünür.
-- Satıra `Salı-Perşembe Proje` ya da `Cuma: Temizlik` yazınca gün kendiliğinden sola geçer. Tek gün yalnız iki noktayla
-  ayrılır; böylece `Cuma namazı` gibi yazılar olduğu gibi kalır.
-- Onay kutusu, kırmızı **[** ile istisna, not satırı, sürükleyerek sıralama günlük plandaki gibidir.
-- ⋯ menüsü: güne göre sırala, geçen haftanın planını getir (işaretsiz), bu haftayı boşalt.
-- ‹ › ya da sağa sola kaydırma: önceki ve sonraki hafta. Takvimden bir güne dokununca o günün haftası açılır.
+Üstte günü belirlenmemiş işler, altta tablo; sol sütunda günler: `Pazartesi`, `Pzt–Per`, `Pzt, Cum`. Yazıdan da ayıklanır:
+`Salı-Perşembe Proje`, `Cuma: Temizlik`, `Pzt, Cum: Spor`.
 
 ## Aylık plan
 
-Menüden **Aylık plan**.
-
-- **Takvim**: ayın günleri, her hafta bir çizgi aralığında. Bugün halkalıdır; işi olan günlerin altında nokta,
-  o günün bütün işleri bittiyse tik vardır.
-- **Tarihsiz işler**: takvimin altında, onay kutulu ve sırasız.
-- **Tablo**: günlük plan gibi; sol sütunda ayın günü ya da gün aralığı yazılır (18–24). Sol sütuna dokununca ayın takvimi
-  açılır: bir güne dokun; aralık için son güne de dokun. Satıra `18-24 Proje` ya da `5: Fatura` yazınca da sola geçer
-  (`3 bardak su` gibi yazılar olduğu gibi kalır).
-- Takvimde bir güne dokununca o güne denk gelen işler öne çıkar, ötekiler silikleşir; **Günlük plana git** ile o günün
-  günlük planına geçilir, geri tuşu aylık plana döndürür.
-- ⋯ menüsü: tarihe göre sırala, geçen ayın planını getir (işaretsiz; yeni ayda olmayan günler ayın son gününe çekilir), bu ayı boşalt.
+Üstte ayın takvimi, altında tarihsiz işler, onun altında gün aralıklı tablo (`18–24`; `5, 12, 19`). Yazıdan: `18-24 Proje`, `5: Fatura`.
+Takvimde bir güne dokununca o güne denk gelen işler öne çıkar; "Günlük plana git" ile o güne geçilir, geri tuşu aylık plana döndürür.
 
 ## Yıllık plan
 
-Menüde "yakında" olarak duruyor; sonraki sürümde gelecek.
+Üstte tarihsiz işler, altında on iki ayın takvimi (hepsi tek ekranda), onun altında tarihli işler: `18 Oca–24 Şub`, `5 Mar`, `Oca–Mar`.
+Takvimde ilk günü basılı tutup son güne sürükle; aylar arasında da olur. Yazıdan: `18 Ocak-24 Şubat Proje`, `5 Mart: Sınav`,
+`Ocak-Mart Kurs`. Bir aya dokununca o ayın planı açılır.
+
+## Zinciri Kırma
+
+Menüden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
+
+- Her ay için ayrı bir voronoi diyagramı vardır; günler taşlardır. Her ay tek renkle boyanır: Ocak lacivert, Şubat adaçayı, Mart hardal,
+  Nisan erguvan, Mayıs yaprak yeşili, Haziran kiraz, Temmuz turkuaz, Ağustos kavuniçi, Eylül üzüm moru, Ekim kiremit, Kasım kestane,
+  Aralık çam yeşili.
+- Güne bir dokunuş: işin yarısı (%50 opaklık). İki dokunuş: tamamı (%100) ve üst üste konan iki taşın sesi. Dokunulmayan gün gridir.
+- Alttaki **Geri al** son dokunuşları sırayla geri alır. Eski bir günü değiştirmek için taşı basılı tut.
+- Sağa sola kaydırınca ay değişir. ⋯ menüsünden ad değiştirilir, zincir silinir.
+- **Rutinler** kendiliğinden zincir olur: rutinin o günkü bütün işleri işaretlenince taş dolar, biri bile eksikse boş kalır. Haftalık rutin
+  haftanın, aylık rutin ayın bütün taşlarını doldurur. Bu zincir silinince rutin kalır; rutinin ekranından yeniden eklenebilir. Rutin
+  silinirse dolu günü olan zinciri normal zincir olarak kalır.
+- Taş sesi kayıt değildir, uygulama içinde hesapla üretilir (`ses.js`); Ayarlar'dan kapatılabilir.
 
 ## Telefona kurmak
 
@@ -88,7 +96,9 @@ Yeni sürüm eskisinin üstüne kurulur; kayıtların silinmez. Kayıtlar yalnı
 | Dosya | İçinde ne var |
 |---|---|
 | `app/src/main/assets/index.html` | Uygulamanın sayfası |
-| `app/src/main/assets/cekirdek.js` | Kurallar: saat ve gün ayıklama, yapıştırma, rutinler, günlerin rutine bağlanması, haftalık ve aylık plan, yedek |
+| `app/src/main/assets/cekirdek.js` | Kurallar: saat ve gün ayıklama, yapıştırma, rutinler ve çakışmaları, haftalık, aylık, yıllık plan, zincirler, yedek |
+| `app/src/main/assets/mozaik.js` | Zinciri Kırma diyagramı: ayların voronoi deseni ve renkleri |
+| `app/src/main/assets/ses.js` | Üst üste konan iki taşın sesi (hesapla üretilir) |
 | `app/src/main/assets/uygulama.js` | Ekranlar ve dokunuşlar; **Yenilikler** listesi bu dosyanın başındadır |
 | `app/src/main/assets/stil.css` | Görünüm: çizgili kâğıt, siyah çizgi, onay kutuları, kırmızı istisna |
 | `app/src/main/assets/yazi.css` | Gömülü yazı tipleri (DM Sans, Gelasio) |
@@ -111,6 +121,10 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 ## Sürümler
 
+- **1.0.4** (24 Aralık 2026): Zinciri Kırma (ay ay voronoi diyagramı, ay renkleri, yarım ve tam gün, geri alma, taş sesi, rutinlerin kendiliğinden
+  zinciri); yıllık plan; çakışan rutinlerin birlikte yazılması; haftalık ve aylık rutin; saat, gün ve tarihlerin sürükleyerek seçilmesi; saat
+  aralığı ve ayrı ayrı günler; aylık ve yıllık takvimde günleri basılı tutup sürükleyerek iş yazma. Kayıt düzeni değişti: eski kayıtlar açılışta
+  yeni düzene çevrilir, aslı `dolugun.surum1` anahtarında saklanır.
 - **1.0.3** (18 Aralık 2026): Satır boşluğu (boş satırda Enter, menüden "Altına boşluk bırak"); boşluk içine yazarak, menüden
   silerek, alttaki satırın başında silme tuşuyla ya da üstüne satır sürükleyerek kaldırılır; boşluk sürüklenebilir; rutinler,
   haftalık ve aylık planlar boşluğu taşır. Yeni satır açıkken uygulamadan çıkınca kalan boş satır artık kalmaz (eskiden kalmış
