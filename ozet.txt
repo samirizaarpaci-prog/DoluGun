@@ -1,0 +1,30 @@
+TAMAM kuruldu
+TAMAM sayfa açıldı
+telefonun saati: 2026-12-24 13:15:19
+TAMAM bildirim izni istendi
+TAMAM izinden sonra tam vakit soruldu
+TAMAM telefonun ayarı açıldı
+TAMAM izin durumu sayfada
+TAMAM alarm kuruldu
+TAMAM alarm tam vaktinde
+TAMAM üyelik sunucusuna bağlanıyor
+TAMAM Üye No hesaplanabiliyor
+TAMAM başka adrese bağlanmaz
+TAMAM widget ekleme penceresi
+TAMAM widget planı gösteriyor
+TAMAM kutuya dokunuldu
+TAMAM widget’ta işaretlendi
+TAMAM yazıya dokununca uygulama açılıyor
+TAMAM tik uygulamaya geçti
+TAMAM “Zamanında” bildirimi geldi
+TAMAM “30 dk önce” bildirimi geldi
+TAMAM vaktinde geldi
+TAMAM bildirime dokununca uygulama açılıyor
+TAMAM işaretlenince bildirim kalkıyor
+TAMAM üstüne kuruldu
+TAMAM güncellemeden sonra alarm yeniden kuruldu
+TAMAM “Gününü kontrol et!” geldi
+TAMAM yarının alarmı kurulu
+TAMAM widget güncellemeden sonra da yerinde
+TAMAM çökme yok
+SONUÇ: GEÇTİ
