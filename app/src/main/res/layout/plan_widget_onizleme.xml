@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/widget_acik" android:clipToOutline="true" android:theme="@android:style/Theme.DeviceDefault">
+    <LinearLayout android:tag="widget_baslik" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp">
+        <TextView android:tag="widget_tarih" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textStyle="bold" android:textSize="17sp" android:textColor="#23221F" android:maxLines="1" android:text="24 Aralık" />
+        <TextView android:tag="widget_gun" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="14sp" android:textColor="#5F5B52" android:maxLines="1" android:ellipsize="end" android:text="Perşembe" />
+        <TextView android:tag="widget_sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#5F5B52" android:maxLines="1" android:text="1/4" />
+    </LinearLayout>
+    <ImageView android:tag="widget_cizgi" android:layout_width="match_parent" android:layout_height="1dp" android:background="#D2CBBC" android:importantForAccessibility="no" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+    <ImageView android:layout_width="match_parent" android:layout_gravity="bottom" android:layout_height="1dp" android:background="#E6E1D5" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="38dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp" android:baselineAligned="false">
+        <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#AAA598" android:maxLines="3" android:text="07:30" />
+        <FrameLayout android:layout_width="16dp" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="1.8dp" android:layout_height="match_parent" android:layout_gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#00000000" android:importantForAccessibility="no" />
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:layout_gravity="center" android:src="@drawable/widget_nokta" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <ImageView android:layout_width="40dp" android:layout_height="38dp" android:scaleType="center" android:src="@drawable/widget_kutu_dolu" android:importantForAccessibility="no" android:tint="#AAA598" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="15sp" android:textColor="#AAA598" android:maxLines="3" android:ellipsize="end" android:text="Yürüyüş" />
+    </LinearLayout>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+    <ImageView android:layout_width="match_parent" android:layout_gravity="bottom" android:layout_height="1dp" android:background="#E6E1D5" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="38dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp" android:baselineAligned="false">
+        <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#23221F" android:maxLines="3" android:text="09:00" />
+        <FrameLayout android:layout_width="16dp" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="1.8dp" android:layout_height="match_parent" android:layout_gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:layout_gravity="center" android:src="@drawable/widget_nokta" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <ImageView android:layout_width="40dp" android:layout_height="38dp" android:scaleType="center" android:src="@drawable/widget_kutu" android:importantForAccessibility="no" android:tint="#23221F" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="15sp" android:textColor="#23221F" android:maxLines="3" android:ellipsize="end" android:text="Kitap okuma" />
+    </LinearLayout>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+    <ImageView android:layout_width="match_parent" android:layout_gravity="bottom" android:layout_height="1dp" android:background="#E6E1D5" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="38dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp" android:baselineAligned="false">
+        <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#23221F" android:maxLines="3" android:text="12:00" />
+        <FrameLayout android:layout_width="16dp" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="1.8dp" android:layout_height="match_parent" android:layout_gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:layout_gravity="center" android:src="@drawable/widget_nokta" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <ImageView android:layout_width="40dp" android:layout_height="38dp" android:scaleType="center" android:src="@drawable/widget_kutu" android:importantForAccessibility="no" android:tint="#23221F" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="15sp" android:textColor="#23221F" android:maxLines="3" android:ellipsize="end" android:text="Öğle yemeği" />
+    </LinearLayout>
+</FrameLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+    <ImageView android:layout_width="match_parent" android:layout_gravity="bottom" android:layout_height="1dp" android:background="#E6E1D5" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="38dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp" android:baselineAligned="false">
+        <TextView android:layout_width="44dp" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#23221F" android:maxLines="3" android:text="14:00" />
+        <FrameLayout android:layout_width="16dp" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="1.8dp" android:layout_height="match_parent" android:layout_gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+                <ImageView android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#00000000" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:layout_gravity="center" android:src="@drawable/widget_nokta" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <ImageView android:layout_width="40dp" android:layout_height="38dp" android:scaleType="center" android:src="@drawable/widget_kutu" android:importantForAccessibility="no" android:tint="#23221F" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="15sp" android:textColor="#23221F" android:maxLines="3" android:ellipsize="end" android:text="Ders" />
+    </LinearLayout>
+</FrameLayout>
+</LinearLayout>

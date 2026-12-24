@@ -9,11 +9,23 @@
   const DG = window.DG;
   const MZ = window.MZ;
   const SES = window.SES;
-  const SURUM = '1.0.5';
+  const SURUM = '1.0.6';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
+    {
+      surum: '1.0.6',
+      tarih: '24 Aralık 2026',
+      maddeler: [
+        'Bildirim zili: günlük planda saati olan her işin sağında, kırmızı [ işaretinin solunda. Dokununca sallanıp renklenir ve o saatte bildirim gelir.',
+        'Zil açıkken işi basılı tutunca “Zamanında” ve “… dk önce” seçenekleri çıkar.',
+        'Rutinden gelen işin zili yalnız o gün için değişir; “Rutine de uygula” dersen her seferinde geçerli olur.',
+        'Genel bildirim: Ayarlar’dan aç, saatini seç; her gün o saatte “Gününü kontrol et!” diye haber verir.',
+        'Widget: bugünün planı ana ekranda. İşleri oradan da işaretleyebilirsin. Eklemek için: Ayarlar → Ana ekrana widget ekle.',
+        'Üyelik (isteğe bağlı): Ayarlar’ın en üstünden SRA Atölye hesabınla gir ya da üye ol. Bilgi Odası, Hareket ve Nefes ile aynı hesap. Planların yine yalnız bu telefonda durur.',
+      ],
+    },
     {
       surum: '1.0.5',
       tarih: '24 Aralık 2026',
@@ -93,6 +105,10 @@
     ['Haftalık plan', 'Üste günü belirlenmemiş işleri yaz. Tabloda sol sütuna dokunup günleri seç. “Salı-Perşembe Proje”, “Cuma: Temizlik” ya da “Pzt, Cum: Spor” yazınca gün kendiliğinden sola geçer.'],
     ['Aylık plan', 'Üstte ayın takvimi, altında tarihsiz işler, onun altında gün aralıklı işler. Takvimde günleri basılı tutup sürükleyince o günlere iş yazarsın; sol sütundan da seçebilir ya da “18-24 Proje” yazabilirsin. Bir güne dokununca o günün işleri öne çıkar; “Günlük plana git” ile o güne geçersin, geri tuşu aylık plana döndürür.'],
     ['Yıllık plan', 'Üstte tarihsiz işler, altında on iki ayın takvimi, onun altında tarihli işler. Takvimde ilk günü basılı tutup son güne sürükle; aylar arasında da olur. Ya da “18 Ocak-24 Şubat Proje” yaz. Bir aya dokununca o ayın planı açılır.'],
+    ['Bildirim', 'Saati olan işin yanındaki zile dokun; renklenince açıktır, bir daha dokununca kapanır. Kaç dakika önce geleceğini seçmek için işi basılı tut. Saat aralığında başlangıçta gelir. İşaretlenen işin bildirimi gelmez.'],
+    ['Genel bildirim', 'Ayarlar’dan açılır: her gün seçtiğin saatte “Gününü kontrol et!” bildirimi gelir.'],
+    ['Widget', 'Ayarlar’dan “Ana ekrana widget ekle”ye dokun ya da ana ekranda boş yere basılı tutup widget’lardan DoluGün’ü seç. Bugünün planını gösterir; kutuya dokununca iş işaretlenir. Kenarlarından çekerek büyütebilirsin.'],
+    ['Hesabım', 'Üyelik isteğe bağlıdır; uygulama hesapsız da tam çalışır. Planların hesaba gönderilmez.'],
     ['Rutin', 'Günlük, haftalık ya da aylık planda ⋯ menüsünden “Bu planı rutin yap”: plan seçtiğin günlerde, her hafta ya da her ay kendiliğinden gelir. Aynı güne birden çok rutin gelirse hepsinin işleri yazar. Bir planda yaptığın değişiklik yalnız o planı etkiler; rutini değiştirmek için “Rutini bu plana göre güncelle”yi seç ya da Rutinler’den düzenle.'],
     ['Zinciri Kırma', 'Menüden aç, “Yeni zincir” ile alışkanlığını yaz. Günün taşına bir dokunuş yarısı (soluk renk), iki dokunuş tamamı (tam renk) demektir. Yanlış dokunursan alttaki “Geri al”; eski bir günü değiştirmek için taşı basılı tut. Sağa sola kaydırınca ay değişir.'],
     ['Arşiv', 'Ara verdiğin ya da bitirdiğin zinciri yanındaki kutu düğmesiyle arşive koy. Listenin altındaki “Arşiv”de günleriyle birlikte durur; istediğinde geri çıkarırsın. Rutinin zinciri arşivdeyken rutin planlara gelmeye devam eder.'],
@@ -146,7 +162,44 @@
       } catch (e) {
         bildir('Kaydedilemedi. Telefonda yer kalmamış olabilir.');
       }
+      telefonaGonder();
     });
+  }
+
+  // ───────────── Widget ve bildirimler için telefona verilen özet ─────────────
+
+  const simdikiAn = () => {
+    const d = simdi();
+    const iki = n => (n < 10 ? '0' : '') + n;
+    return DG.tarihStr(d) + 'T' + iki(d.getHours()) + ':' + iki(d.getMinutes());
+  };
+  const OZET_GUNU = 31; // uygulama bu kadar gün açılmasa da widget ve bildirimler sürer
+
+  let gonderZaman = null;
+  /** Planı kabuğa verir: widget'ı yeniler, bildirimleri kurar. Art arda değişikliklerde bir kez gönderilir. */
+  function telefonaGonder(hemen) {
+    if (!android || typeof android.telefonVerisi !== 'function') return;
+    clearTimeout(gonderZaman);
+    if (!hemen) {
+      gonderZaman = setTimeout(() => telefonaGonder(true), 300);
+      return;
+    }
+    gonderZaman = null;
+    widgetIsleriniAl();
+    kopru('telefonVerisi', JSON.stringify(Object.assign({ surum: 1, tema: durum.ayarlar.tema, genel: durum.ayarlar.genel }, DG.telefonOzeti(durum, simdikiAn(), OZET_GUNU))));
+  }
+
+  /** Widget'ta atılan tikleri kayda geçirir. Değişen olduysa true. */
+  function widgetIsleriniAl() {
+    let L = [];
+    try { L = JSON.parse(kopru('widgetIsleri') || '[]'); } catch (e) { return false; }
+    let degisti = false;
+    for (const is of L) degisti = DG.widgetIsi(durum, is) || degisti;
+    if (degisti) {
+      ui.sanal = null;
+      kaydet();
+    }
+    return degisti;
   }
 
   const ui = {
@@ -221,8 +274,17 @@
     arsivden: cizgi('<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5.2 9v9a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V9M12 17v-5M9.8 14.2 12 12l2.2 2.2"/>'),
     gerial: cizgi('<path d="M8.5 5 4.5 9l4 4"/><path d="M4.5 9h9.7a5.3 5.3 0 0 1 0 10.6H9"/>', 2),
     kalem: cizgi('<path d="M4.5 19.5l1-4L16.2 4.8a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5z"/><path d="M14 7l3 3"/>'),
+    zil: cizgi('<path d="M6 16.8V11a6 6 0 0 1 12 0v5.8l1.4 1.7H4.6zM10.3 20.8a1.9 1.9 0 0 0 3.4 0M12 5V3.4"/>'),
+    zilsiz: cizgi('<path d="M8 6.5A6 6 0 0 1 18 11v4M18 18.5H4.6L6 16.8V11c0-.6.1-1.2.3-1.8M10.3 20.8a1.9 1.9 0 0 0 3.4 0M4 4l16 16"/>'),
+    saat: cizgi('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/>'),
+    widget: cizgi('<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M9 3.5v17M12 9h5M12 13h5"/>'),
+    kisi: cizgi('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>'),
+    kilit: cizgi('<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
+    cikis: cizgi('<path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.5"/>'),
+    goz: cizgi('<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/>'),
     guncelle: cizgi('<path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/>'),
   };
+  const ZIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><g><path class="govde" d="M6 16.8V11a6 6 0 0 1 12 0v5.8l1.4 1.7H4.6zM12 5V3.4"/><path class="dil" d="M10.3 20.8a1.9 1.9 0 0 0 3.4 0"/></g></svg>';
   const TIK = '<svg class="tik" viewBox="0 0 30 30" aria-hidden="true"><path pathLength="1" d="M5.6 19.4c2.1 1.5 3.7 3.3 5 5.6C14.4 17.6 19.6 10.6 27.6 4.6"/></svg>';
 
   // ───────────── Görünüm ─────────────
@@ -396,7 +458,7 @@
       return;
     }
     const basliklar = {
-      rutinler: 'Rutinler', rutin: 'Rutin', zincirler: 'Zinciri Kırma', zincir: 'Zinciri Kırma', ayarlar: 'Ayarlar', yenilikler: 'Yenilikler', yardim: 'Nasıl kullanılır?',
+      rutinler: 'Rutinler', rutin: 'Rutin', zincirler: 'Zinciri Kırma', zincir: 'Zinciri Kırma', ayarlar: 'Ayarlar', yenilikler: 'Yenilikler', yardim: 'Nasıl kullanılır?', hesap: 'Hesabım',
     };
     el.innerHTML = `<button class="ikon" data-eylem="geri" aria-label="Geri">${IKON.geri}</button><h1 class="kucuk">${kac(basliklar[ui.ekran] || '')}</h1>`
       + (ui.ekran === 'zincir' ? `<button class="ikon" data-eylem="zincir-menu" aria-label="Menü">${IKON.daha}</button>` : '<span></span>');
@@ -407,11 +469,11 @@
     document.body.dataset.ekran = ui.ekran;
     const ekranlar = {
       gun: gunHTML, hafta: haftaHTML, ay: ayHTML, yil: yilHTML, rutinler: rutinlerHTML, rutin: rutinHTML,
-      zincirler: zincirlerHTML, zincir: zincirHTML, ayarlar: ayarlarHTML, yenilikler: yeniliklerHTML, yardim: yardimHTML,
+      zincirler: zincirlerHTML, zincir: zincirHTML, ayarlar: ayarlarHTML, yenilikler: yeniliklerHTML, yardim: yardimHTML, hesap: hesapHTML,
     };
     const r = ui.ekran === 'rutin' ? DG.rutinBul(durum, ui.rutinId) : null;
     const tur = r ? r.tur : ui.ekran;
-    const sinif = ['hafta', 'ay', 'yil'].includes(tur) ? ' tur-' + tur : tur === 'zincir' ? ' duz-kagit' : '';
+    const sinif = ['hafta', 'ay', 'yil'].includes(tur) ? ' tur-' + tur : tur === 'zincir' || tur === 'hesap' ? ' duz-kagit' : '';
     a.innerHTML = `<div class="kagit${sinif}${anim ? ' ' + anim : ''}">${(ekranlar[ui.ekran] || gunHTML)()}</div>`;
     tabloSiniflari();
     if (r) rutinGunleriniBagla(r);
@@ -636,17 +698,129 @@
   function yaziIc(o, liste, ctx) {
     const d = duzenBu(liste, o.id);
     if (d && d.alan === 'metin') return yazacHTML(o.metin, liste === 'ust' ? 'Saatsiz iş' : o.bosluk ? 'boş satır' : 'Ne yapacaksın?');
-    let h = `<span class="metin">${kac(o.metin)}</span>`;
-    if (liste !== 'satirlar' || ctx.sablon || o.not) return h;
+    let h = `<span class="metin" onclick="void 0">${kac(o.metin)}</span>`;
+    const zil = liste === 'satirlar' ? zilHTML(o, ctx) : '';
+    if (liste !== 'satirlar' || ctx.sablon || o.not) return h + zil;
     if (d && d.alan === 'istisna') {
-      h += ` <span class="istisna duzende"><span class="k">[İstisna:</span> <span class="i-metin" contenteditable="plaintext-only" spellcheck="true">${kac(o.istisna || '')}</span><span class="k">]</span></span>`;
+      h += zil + ` <span class="istisna duzende"><span class="k">[İstisna:</span> <span class="i-metin" contenteditable="plaintext-only" spellcheck="true">${kac(o.istisna || '')}</span><span class="k">]</span></span>`;
     } else if (o.istisna) {
-      h += ` <span class="istisna" data-eylem="istisna"><span class="k">[İstisna:</span> <span class="i-metin">${kac(o.istisna)}</span><span class="k">]</span></span>`;
+      h += zil + ` <span class="istisna" data-eylem="istisna"><span class="k">[İstisna:</span> <span class="i-metin">${kac(o.istisna)}</span><span class="k">]</span></span>`;
     } else if (o.metin.trim()) {
-      h += '<span class="kose" data-eylem="istisna" role="button" aria-label="İstisna ekle">[</span>';
+      h += `<span class="uc">${zil}<span class="kose" data-eylem="istisna" role="button" aria-label="İstisna ekle">[</span></span>`;
     }
     return h;
   }
+
+  /** Bildirim zili: günlük planın (ve günlük rutinin) saati olan işlerinde. Geçmiş günlerde görünmez. */
+  function zilHTML(o, ctx) {
+    if (ctx.tur !== 'gun' || !DG.zilOlur(o) || (!ctx.sablon && ctx.donem < bugun())) return '';
+    const acik = o.zil != null;
+    return `<button class="zil${acik ? ' acik' : ''}" data-eylem="zil" aria-pressed="${acik}" aria-label="Bildirim${acik ? ': ' + DG.zilYazisi(o.zil) : ''}">${ZIL}${o.zil ? `<small>${o.zil} dk</small>` : ''}</button>`;
+  }
+
+  // ───────────── Bildirim zili ─────────────
+
+  function zilDokun(liste, id) {
+    const o = bul(baglam(), liste, id);
+    if (o) zilYaz(liste, id, o.zil == null ? 0 : null);
+  }
+
+  /** İşin bildirimini açar, kapatır ya da kaç dakika önce geleceğini değiştirir. dk: null kapalı, 0 zamanında. */
+  function zilYaz(liste, id, dk) {
+    const ctx = baglam();
+    const o = bul(ctx, liste, id);
+    if (!o || o.zil === dk) return;
+    const kapaliydi = o.zil == null;
+    ctx.degistir(() => {
+      o.zil = dk;
+      if (!ctx.sablon && o.k) o.zilOzel = true;
+    });
+    ogeYenile(liste, id);
+    titret('kisa');
+    if (dk != null && kapaliydi) {
+      const z = $('.zil', ogeEl(liste, id));
+      if (z) z.classList.add('caliyor');
+    }
+    const an = simdikiAn();
+    const gecti = dk != null && !ctx.sablon && DG.satirBildirimleri(ctx.donem, o).every(b => b.zaman <= an);
+    if (!ctx.sablon && o.k) {
+      bildir(gecti ? 'Bugünkü saati geçti; bugün bildirim gelmez.' : dk == null ? 'Bildirim yalnız bu gün için kapandı.' : 'Bildirim yalnız bu gün için.', {
+        ad: 'Rutine de uygula',
+        fn: () => {
+          for (const r of durum.rutinler) for (const x of r.plan.satirlar) if (o.k && o.k.includes(x.id)) x.zil = dk;
+          o.zilOzel = false;
+          rutinlerDegisti();
+          yerindeCiz();
+          bildir('Rutine de uygulandı.');
+        },
+      });
+    } else if (gecti) bildir('Bu saat geçti; bildirim gelmez.');
+    if (dk != null) izinleriSor();
+  }
+
+  /** İşin menüsündeki “… dk önce”: dakika yazılır ya da hazır olanlardan seçilir. */
+  function dakikaSor(simdiki) {
+    return new Promise(coz => {
+      let sonuc = null;
+      const k = katmanAc('pencere', '<h2>Kaç dakika önce?</h2>'
+        + `<div class="dakika-hazir">${[5, 10, 15, 30, 60].map(d => `<button class="cip${simdiki === d ? ' secili' : ''}" data-dk="${d}">${d}</button>`).join('')}</div>`
+        + `<div class="bitis-ayari"><input class="girdi dar" type="number" inputmode="numeric" min="1" max="1440" enterkeyhint="done" aria-label="Dakika" placeholder="…" value="${simdiki || ''}"><span>dk önce</span></div>`
+        + '<div class="dugmeler"><button class="dugme" data-cevap="0">Vazgeç</button><button class="dugme ana" data-cevap="1">Tamam</button></div>',
+      (e, el, kayit) => {
+        const b = e.target.closest('[data-dk], [data-cevap]');
+        if (!b) return;
+        if (b.dataset.dk) sonuc = +b.dataset.dk;
+        else if (b.dataset.cevap === '1') sonuc = deger();
+        katmanKapat(kayit);
+      });
+      const g = k.el.querySelector('input');
+      const d = k.el.querySelector('[data-cevap="1"]');
+      const deger = () => {
+        const n = Math.round(+g.value);
+        return n >= 1 && n <= 1440 ? n : null;
+      };
+      const denetle = () => { d.disabled = deger() == null; };
+      g.addEventListener('input', denetle);
+      g.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.keyCode === 13) && !d.disabled) {
+          e.preventDefault();
+          d.click();
+        }
+      });
+      denetle();
+      k.kapaninca = () => coz(sonuc);
+    });
+  }
+
+  /** Bildirim izni ve “tam vaktinde” izni: { izin, kesin }. Kabuk yoksa (tarayıcı) ikisi de var sayılır. */
+  function izinDurumu() {
+    try { return JSON.parse(kopru('izinDurumu')) || {}; } catch (e) { return { izin: true, kesin: true }; }
+  }
+
+  const izinleriSor = () => {
+    if (!izinDurumu().izin) kopru('izinIste');
+    else kesinSor();
+  };
+
+  /** Tam vaktinde gelmesi için telefonun ayarı bir kez sorulur; sonra Ayarlar’dan açılabilir. */
+  async function kesinSor() {
+    if (izinDurumu().kesin !== false) return;
+    try {
+      if (localStorage.getItem(ANAHTAR + '.kesinSoruldu')) return;
+      localStorage.setItem(ANAHTAR + '.kesinSoruldu', '1');
+    } catch (e) { /* yer yok */ }
+    if (await sor('Tam vaktinde gelsin mi?', 'Telefon, izin vermezsen bildirimi birkaç dakika geciktirebilir. Açılan sayfada DoluGün’ün “Alarmlar ve hatırlatıcılar” iznini aç.', 'Ayarı aç')) kopru('kesinAyari');
+  }
+
+  window.doluGunIzin = function (verildi) {
+    if (ui.ekran === 'ayarlar') yerindeCiz();
+    if (verildi) {
+      telefonaGonder(true);
+      kesinSor();
+    } else {
+      bildir('Bildirim izni kapalı; bildirim gelmez.', { ad: 'İzin ver', fn: () => kopru('izinIste') });
+    }
+  };
 
   /** Bir öğenin hücrelerini yerinde günceller (satırın kendisi ve onay kutusu yerinde kalır; dokunuşlar kaybolmaz). */
   function ogeYenile(liste, id) {
@@ -1460,7 +1634,7 @@
   /** Seçenek listesi: [eylem, ikon, yazı, açıklama?, 'kirmizi'?] */
   function secenekler(liste) {
     return liste.map(([e, ikon, yazi, aciklama, sinif]) =>
-      `<button class="secenek${sinif ? ' ' + sinif : ''}" data-secim="${e}">${ikon || ''}<span>${kac(yazi)}${aciklama ? `<small>${kac(aciklama)}</small>` : ''}</span></button>`).join('');
+      `<button class="secenek${sinif ? ' ' + sinif : ''}" data-secim="${e}">${ikon || ''}<span>${kac(yazi)}${aciklama ? `<small>${kac(aciklama)}</small>` : ''}</span>${sinif === 'secili' ? TIK : ''}</button>`).join('');
   }
 
   function menuAc(baslik, liste, sec) {
@@ -1524,6 +1698,9 @@
       menuAc('Satır boşluğu', sec, s => ogeMenusuSecim(liste, id, s));
       return;
     }
+    if (satirMi && ctx.tur === 'gun' && o.zil != null && zilHTML(o, ctx)) {
+      sec.push(['zil-0', IKON.zil, 'Zamanında', '', o.zil ? '' : 'secili'], ['zil-dk', IKON.saat, (o.zil || '…') + ' dk önce', '', o.zil ? 'secili' : ''], ['zil-kapat', IKON.zilsiz, 'Bildirimi kapat']);
+    }
     if (satirMi) {
       sec.push(['ustune', IKON.yukari, 'Üstüne satır ekle'], ['altina', IKON.asagi, 'Altına satır ekle']);
       sec.push(['bosluk-ekle', IKON.bosluk, 'Altına boşluk bırak', 'Araya boş bir satır']);
@@ -1547,6 +1724,10 @@
       ctx.degistir(() => L.splice(L.indexOf(o) + (s === 'altina' ? 1 : 0), 0, yeni));
       yerindeCiz();
       duzenle('satirlar', yeni.id, 'metin', 0);
+    } else if (s === 'zil-0' || s === 'zil-kapat') {
+      zilYaz(liste, id, s === 'zil-0' ? 0 : null);
+    } else if (s === 'zil-dk') {
+      dakikaSor(o.zil).then(dk => { if (dk) zilYaz(liste, id, dk); });
     } else if (s === 'bosluk-ekle') {
       const yeni = ctx.yeni('satirlar', { bosluk: true });
       ctx.degistir(() => L.splice(L.indexOf(o) + 1, 0, yeni));
@@ -2393,12 +2574,260 @@
     });
   }
 
+  // ───────────── Hesabım (isteğe bağlı üyelik; istekler hesap.js'te) ─────────────
+
+  let F = null; // form
+  function formSifirla() {
+    F = { sekme: 'giris', ad: '', eposta: '', sifre: '', ay: '', yil: '', yas: '', veli: false, mesgul: false, hata: '', mesaj: '' };
+  }
+  formSifirla();
+  const EPOSTA_BICIMI = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // Yaş sorusu (Google Play Aileler politikası, KVKK): cevap yalnız o anda telefonda kullanılır; saklanmaz, gönderilmez.
+  const YETISKIN_YASI = 18;
+
+  function hesapAc() {
+    formSifirla();
+    donusEkle('hesap');
+    ekranAc('hesap');
+    HS.kontrol().then(() => HS.noHazirla()).then(() => {
+      if (ui.ekran === 'hesap' && HS.oturum() && !F.mesgul) yerindeCiz();
+    });
+  }
+
+  const sifreAlani = (ad, deger, otomatik, h) => `<span class="sifre-kap"><input class="girdi" id="f-${ad}" ${h ? `data-h="${ad}"` : `data-f="${ad}"`} type="password" autocomplete="${otomatik}" maxlength="100" value="${kac(deger)}">`
+    + `<button type="button" data-eylem="h-goz" aria-label="Şifreyi göster">${IKON.goz}</button></span>`;
+
+  function sifreGoster(b) {
+    const g = b.parentElement.querySelector('input');
+    const gizli = g.type === 'password';
+    g.type = gizli ? 'text' : 'password';
+    b.classList.toggle('acik', gizli);
+    b.setAttribute('aria-label', gizli ? 'Şifreyi gizle' : 'Şifreyi göster');
+  }
+
+  const hesapNotlari = o => (o.hata ? `<p class="form-hata" role="alert">${kac(o.hata)}</p>` : '') + (o.mesaj ? `<p class="form-bilgi" role="status">${kac(o.mesaj)}</p>` : '');
+
+  function hesapHTML() {
+    const s = HS.oturum();
+    const kapali = F.mesgul ? ' disabled' : '';
+    if (s) {
+      const sira = (ey, ikon, ad, aciklama, sinif) => `<button class="secenek${sinif || ''}" data-eylem="${ey}">${ikon}<span>${ad}<small>${aciklama}</small></span></button>`;
+      return `<div class="hesap"><h2>${kac(s.name || 'Adsız')}</h2><p class="eposta">${kac(s.email)}${s.verified ? ' · doğrulandı' : ''}</p>`
+        + (s.verified ? '' : `<div class="dogrula"><b>E-postanı doğrula</b><p>${kac(s.email)} adresine bir bağlantı gönderdik. Ona dokunduktan sonra buraya dönüp “Doğruladım”a bas.</p>`
+          + `<div class="dugmeler"><button class="dugme" data-eylem="h-yeniden"${kapali}>Yeniden gönder</button><button class="dugme ana" data-eylem="h-dogruladim"${kapali}>Doğruladım</button></div></div>`)
+        + hesapNotlari(F)
+        + '<p class="aciklama">Planların, rutinlerin ve zincirlerin yalnız bu telefonda. Hesabında sadece adın ve e-postan tutulur.</p>'
+        + sira('h-ad', IKON.kalem, 'Adımı değiştir', 'SRA Atölye uygulamalarında görünen adın')
+        + sira('h-sifre', IKON.kilit, 'Şifremi değiştir', 'Eski şifreni yazıp yenisini seçersin')
+        + sira('h-cikis', IKON.cikis, 'Çıkış yap', 'Planların bu telefonda kalır')
+        + sira('h-sil', IKON.cop, 'Hesabımı sil', 'Hesabın kalıcı olarak silinir; planların bu telefonda kalır', ' kirmizi')
+        + '<p class="aciklama">Bu hesap SRA Atölye’nin uygulamalarında ortak: Bilgi Odası, Hareket ve Nefes’e de aynı e-posta ve şifreyle girersin.</p>'
+        + `<p class="aciklama"><a href="${HS.GIZLILIK_ADRESI}">Gizlilik Politikası</a></p>`
+        + (s.no ? `<button class="uye-no" data-eylem="h-no" aria-label="Üye No ${kac(s.no)}, kopyalamak için dokun">Üye No: ${kac(s.no)}</button>` : '') + '</div>';
+    }
+    const uye = F.sekme === 'uye';
+    const sekme = (d, y) => `<button type="button" data-eylem="h-sekme" data-deger="${d}" class="${F.sekme === d ? 'secili' : ''}">${y}</button>`;
+    let h = `<div class="hesap"><div class="bolumlu iki">${sekme('giris', 'Giriş yap')}${sekme('uye', 'Üye ol')}</div>`;
+    if (uye && !F.yas) {
+      const y = +bugun().slice(0, 4);
+      const secim = (ad, etiket, L) => `<div><label class="alan-etiketi" for="f-${ad}">${etiket}</label><select class="girdi" id="f-${ad}" data-h="${ad}"><option value="">Seç</option>`
+        + L.map(([d, m]) => `<option value="${d}"${String(F[ad]) === String(d) ? ' selected' : ''}>${m}</option>`).join('') + '</select></div>';
+      return h + '<p class="aciklama">Önce doğum tarihini seç.</p><div class="ikili">'
+        + secim('ay', 'Doğum ayın', DG.AYLAR.map((a, i) => [i + 1, a])) + secim('yil', 'Doğum yılın', Array.from({ length: 101 }, (_, i) => [y - i, y - i])) + '</div>'
+        + hesapNotlari(F) + '<button class="dugme ana genis" data-eylem="h-yas">Devam</button>'
+        + '<p class="aciklama">Doğum tarihin yalnız bu telefonda kullanılır, hiçbir yere gönderilmez.</p></div>';
+    }
+    h += '<form novalidate>'
+      + (uye ? `<label class="alan-etiketi" for="f-ad">Adın</label><input class="girdi" id="f-ad" data-h="ad" autocomplete="name" maxlength="40" value="${kac(F.ad)}">` : '')
+      + `<label class="alan-etiketi" for="f-eposta">E-posta</label><input class="girdi" id="f-eposta" data-h="eposta" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" value="${kac(F.eposta)}">`
+      + `<label class="alan-etiketi" for="f-sifre">Şifre${uye ? ' (en az 8 karakter)' : ''}</label>${sifreAlani('sifre', F.sifre, uye ? 'new-password' : 'current-password', true)}`
+      + (uye && F.yas === 'kucuk' ? `<label class="veli"><input type="checkbox" data-h="veli"${F.veli ? ' checked' : ''}><span><b>Velim izin verdi</b><small>Annem, babam ya da vasim üye olmama izin verdi.</small></span></label>` : '')
+      + hesapNotlari(F)
+      + `<button class="dugme ana genis" type="submit"${kapali}>${F.mesgul ? 'Bekle…' : uye ? 'Üye ol' : 'Giriş yap'}</button>`
+      + (uye ? '' : `<button class="metin-dugme" type="button" data-eylem="h-unuttum"${kapali}>Şifremi unuttum</button>`) + '</form>';
+    return h + '<p class="aciklama">Üyelik isteğe bağlı; uygulama hesapsız da tam çalışır. Planların her durumda yalnız bu telefonda kalır, hesabında sadece adın ve e-postan tutulur (Google Firebase).</p>'
+      + '<p class="aciklama">Bilgi Odası, Hareket ya da Nefes hesabın varsa aynı e-posta ve şifreyle gir. Burada açtığın hesap da onlarda geçer.</p>'
+      + `<p class="aciklama"><a href="${HS.GIZLILIK_ADRESI}">Gizlilik Politikası</a></p></div>`;
+  }
+
+  const hesapCiz = () => { if (ui.ekran === 'hesap') yerindeCiz(); };
+
+  function hesapHata(m) {
+    F.hata = m;
+    F.mesaj = '';
+    hesapCiz();
+  }
+
+  async function hesapIs(fn) {
+    if (F.mesgul) return;
+    const f = F;
+    Object.assign(f, { mesgul: true, hata: '', mesaj: '' });
+    hesapCiz();
+    try { await fn(); } catch (e) { f.hata = HS.hataYazisi(e); }
+    f.mesgul = false;
+    hesapCiz();
+  }
+
+  function yasDevam() {
+    const yil = +F.yil;
+    const ay = +F.ay;
+    if (!yil || !ay) {
+      hesapHata('Doğum ayını ve yılını seç.');
+      return;
+    }
+    const b = bugun();
+    const yas = +b.slice(0, 4) - yil - (+b.slice(5, 7) <= ay ? 1 : 0); // ay içinde doğum günü geçmemiş sayılır
+    F.hata = '';
+    F.yas = yas < YETISKIN_YASI ? 'kucuk' : 'yetiskin';
+    hesapCiz();
+  }
+
+  function hesapGonder() {
+    const uye = F.sekme === 'uye';
+    const ad = F.ad.trim().replace(/\s+/g, ' ').slice(0, 40);
+    const eposta = F.eposta.trim();
+    if (uye && F.yas === 'kucuk' && !F.veli) return hesapHata('Üye olmak için velinin izni gerekiyor.');
+    if (uye && !ad) return hesapHata('Adını yaz.');
+    if (!EPOSTA_BICIMI.test(eposta)) return hesapHata('E-posta adresini kontrol et.');
+    if (uye && F.sifre.length < 8) return hesapHata('Şifre en az 8 karakter olmalı.');
+    if (!F.sifre) return hesapHata('Şifreni yaz.');
+    return hesapIs(async () => {
+      if (uye) await HS.uyeOl(ad, eposta, F.sifre);
+      else await HS.girisYap(eposta, F.sifre);
+      F.sifre = '';
+      bildir(uye ? 'Hesabın oluşturuldu. E-postanı doğrula.' : 'Giriş yapıldı.');
+      HS.uyeKaydi(true); // yöneticinin üye listesi
+    });
+  }
+
+  function sifremiUnuttum() {
+    const eposta = F.eposta.trim();
+    if (!EPOSTA_BICIMI.test(eposta)) return hesapHata('Önce e-posta adresini yaz.');
+    return hesapIs(async () => {
+      await HS.sifreSifirla(eposta);
+      F.mesaj = `Bu e-postayla bir hesap varsa şifre yenileme bağlantısını ${eposta} adresine gönderdik.`;
+    });
+  }
+
+  async function uyeNoKopyala() {
+    const no = HS.oturum() && HS.oturum().no;
+    if (!no) return;
+    let tamam = kopru('kopyala', no) === true;
+    if (!tamam) {
+      try {
+        await navigator.clipboard.writeText(no);
+        tamam = true;
+      } catch (e) { /* olmadı */ }
+    }
+    bildir(tamam ? 'Üye No kopyalandı.' : 'Kopyalanamadı. Üye No: ' + no);
+  }
+
+  /** Alanlı pencere (ad, şifre, hesap silme). alanlar: [[ad, etiket, 'yazi' ya da autocomplete değeri, ilk değer]]; is(v) hata yazısı dönerse pencere açık kalır. */
+  function formPenceresi(baslik, metin, alanlar, evet, tehlikeli, is, ek) {
+    const h = { hata: '', mesaj: '', mesgul: false };
+    const v = {};
+    const ciz_ = () => {
+      const kapali = h.mesgul ? ' disabled' : '';
+      k.el.innerHTML = `<h2>${kac(baslik)}</h2><p>${kac(metin)}</p>`
+        + alanlar.map(([ad, etiket, tur]) => `<label class="alan-etiketi" for="f-${ad}">${etiket}</label>` + (tur === 'yazi'
+          ? `<input class="girdi" id="f-${ad}" data-f="${ad}" maxlength="40" autocomplete="name" value="${kac(v[ad])}">` : sifreAlani(ad, v[ad], tur))).join('')
+        + hesapNotlari(h) + (ek ? `<button class="metin-dugme" data-is="ek"${kapali}>${ek[0]}</button>` : '')
+        + `<div class="dugmeler"><button class="dugme" data-is="vazgec"${kapali}>Vazgeç</button><button class="dugme ${tehlikeli ? 'tehlike' : 'ana'}" data-is="evet"${kapali}>${h.mesgul ? 'Bekle…' : evet}</button></div>`;
+    };
+    const yap = async (fn, kapat) => {
+      Object.assign(h, { mesgul: true, hata: '', mesaj: '' });
+      ciz_();
+      let hata = null;
+      try { hata = await fn(v, h); } catch (e) { hata = HS.hataYazisi(e); }
+      h.mesgul = false;
+      if (!hata && kapat) {
+        katmanKapat(k);
+        return;
+      }
+      h.hata = hata || '';
+      ciz_();
+    };
+    for (const [ad, , , ilk] of alanlar) v[ad] = ilk || '';
+    const k = katmanAc('pencere', '', (e, el, kayit) => {
+      const goz = e.target.closest('[data-eylem="h-goz"]');
+      if (goz) sifreGoster(goz);
+      const b = e.target.closest('[data-is]');
+      if (!b || h.mesgul) return;
+      if (b.dataset.is === 'vazgec') katmanKapat(kayit);
+      else if (b.dataset.is === 'ek') yap(ek[1], false);
+      else yap(is, true);
+    });
+    k.el.addEventListener('input', e => { if (e.target.dataset.f) v[e.target.dataset.f] = e.target.value; });
+    ciz_();
+  }
+
+  function adDegistir() {
+    formPenceresi('Adını değiştir', 'SRA Atölye’nin bütün uygulamalarında görünen adın. Üye numaran değişmez.', [['ad', 'Adın', 'yazi', HS.oturum().name]], 'Kaydet', false, async v => {
+      const ad = v.ad.trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (!ad) return 'Adını yaz.';
+      if (ad === HS.oturum().name) return null;
+      await HS.adDegistir(ad);
+      hesapCiz();
+      bildir('Adın değişti.');
+      HS.uyeKaydi(true);
+      return null;
+    });
+  }
+
+  function sifreDegistir() {
+    const eposta = HS.oturum().email;
+    formPenceresi('Şifreni değiştir', 'Güvenlik için önce eski şifreni yaz. Yeni şifre en az 8 karakter olmalı.',
+      [['eski', 'Eski şifre', 'current-password'], ['yeni', 'Yeni şifre', 'new-password'], ['yeni2', 'Yeni şifre (tekrar)', 'new-password']], 'Değiştir', false, async v => {
+        if (!v.eski) return 'Eski şifreni yaz.';
+        if (v.yeni.length < 8) return 'Yeni şifre en az 8 karakter olmalı.';
+        if (v.yeni === v.eski) return 'Yeni şifre eskisinden farklı olmalı.';
+        if (v.yeni !== v.yeni2) return 'Yeni şifreler aynı değil.';
+        try { await HS.sifreDegistir(v.eski, v.yeni); } catch (e) {
+          if (HS.sifreYanlisMi(e)) return 'Eski şifre yanlış.';
+          throw e;
+        }
+        bildir('Şifren değişti.');
+        return null;
+      }, ['Eski şifremi hatırlamıyorum', async (v, h) => {
+        await HS.sifreSifirla(eposta);
+        h.mesaj = `Şifre yenileme bağlantısını ${eposta} adresine gönderdik.`;
+      }]);
+  }
+
+  function hesapSil() {
+    formPenceresi('Hesabın silinsin mi?', 'Hesabın (ad, e-posta, üye kaydın) kalıcı olarak silinir, geri alınamaz. Hesap ortak olduğu için Bilgi Odası, Hareket ve Nefes’te de silinir. '
+      + 'Planların bu telefonda kalır. Bilgi Odası’nda bir sınıfın varsa ya da bir sınıfa katıldıysan hesabını oradan sil.',
+    [['sifre', 'Onaylamak için şifreni yaz', 'current-password']], 'Hesabı sil', true, async v => {
+      if (!v.sifre) return 'Onay için şifreni yaz.';
+      try { await HS.hesabiSil(v.sifre); } catch (e) {
+        if (HS.sifreYanlisMi(e)) return 'Şifre yanlış.';
+        throw e;
+      }
+      formSifirla();
+      hesapCiz();
+      bildir('Hesabın silindi. Planların bu telefonda duruyor.');
+      return null;
+    });
+  }
+
   // ───────────── Ayarlar, yedek, yenilikler, yardım ─────────────
 
   function ayarlarHTML() {
     const a = durum.ayarlar;
     const cip = (eylem, deger, yazi, secili) => `<button class="cip${secili ? ' secili' : ''}" data-eylem="${eylem}" data-deger="${deger}" aria-pressed="${secili}">${yazi}</button>`;
-    return '<div class="ara-baslik">GÖRÜNÜM</div>'
+    const o = HS.oturum();
+    const izin = izinDurumu();
+    const bildirimVar = a.genel.acik || durum.rutinler.some(r => r.plan.satirlar.some(s => s.zil != null)) || Object.values(durum.gunler).some(p => p.satirlar.some(s => s.zil != null));
+    return `<button class="rutin-kart" data-eylem="hesap-ac"><span><span class="ad">${kac(o ? o.name || o.email : 'Giriş yap ya da üye ol')}</span><span class="bilgi">${o ? kac(o.name ? o.email : 'SRA Atölye hesabın') : 'İsteğe bağlı SRA Atölye hesabı'}</span></span>${IKON.sag}</button>`
+      + '<div class="ara-baslik">GENEL BİLDİRİM</div>'
+      + `<div class="secim-satiri">${cip('genel', 'acik', 'Açık', a.genel.acik)}${cip('genel', 'kapali', 'Kapalı', !a.genel.acik)}`
+      + (a.genel.acik ? `<input class="girdi saat-girdisi" type="time" data-alan="genel-saat" aria-label="Genel bildirimin saati" value="${a.genel.saat}">` : '') + '</div>'
+      + '<div class="duz soluk">Her gün bu saatte “Gününü kontrol et!” bildirimi gelir.</div>'
+      + (bildirimVar && izin.izin === false ? `<div><button class="metin-dugme kirmizi" data-eylem="izin-iste">${IKON.zil}Bildirim izni kapalı. İzin ver</button></div>` : '')
+      + (bildirimVar && izin.izin !== false && izin.kesin === false ? `<div><button class="metin-dugme" data-eylem="kesin-ayari">${IKON.saat}Bildirimler tam vaktinde gelsin</button></div>` : '')
+      + '<div class="ara-baslik">WIDGET</div>'
+      + `<div><button class="metin-dugme" data-eylem="widget-ekle">${IKON.widget}Ana ekrana widget ekle</button></div>`
+      + '<div class="ara-baslik">GÖRÜNÜM</div>'
       + `<div class="secim-satiri">${cip('tema', 'acik', 'Açık kâğıt', a.tema === 'acik')}${cip('tema', 'koyu', 'Koyu kâğıt', a.tema === 'koyu')}</div>`
       + '<div class="ara-baslik">YAZI BOYUTU</div>'
       + `<div class="secim-satiri">${[['kucuk', 'Küçük'], ['orta', 'Orta'], ['buyuk', 'Büyük'], ['cokbuyuk', 'Çok büyük']].map(([d, y]) => cip('boyut', d, y, a.boyut === d)).join('')}</div>`
@@ -2526,6 +2955,7 @@
       case 'isaretle': bitir(); isaretle(liste, id); break;
       case 'yaz': if (!e.target.closest('.yazac')) duzenle(liste, id, 'metin', dokunmaKonumu(e, b)); break;
       case 'sol': duzenle(liste, id, 'sol'); break;
+      case 'zil': bitir(); zilDokun(liste, id); break;
       case 'istisna': if (!e.target.closest('[contenteditable]')) duzenle(liste, id, 'istisna'); break;
       case 'hat': ogeMenusu(liste, id); break;
       case 'ust-ekle': yeniOge('ust'); break;
@@ -2590,6 +3020,32 @@
         yerindeCiz();
         break;
       }
+      case 'genel': {
+        durum.ayarlar.genel.acik = b.dataset.deger === 'acik';
+        kaydet();
+        yerindeCiz();
+        if (durum.ayarlar.genel.acik) izinleriSor();
+        break;
+      }
+      case 'izin-iste': kopru('izinIste'); break;
+      case 'kesin-ayari': kopru('kesinAyari'); break;
+      case 'widget-ekle': {
+        telefonaGonder(true);
+        if (!kopru('widgetEkle')) bildir('Ana ekranda boş bir yere basılı tut, widget’lardan DoluGün’ü seç.');
+        break;
+      }
+      case 'hesap-ac': hesapAc(); break;
+      case 'h-sekme': F.sekme = b.dataset.deger; F.hata = F.mesaj = ''; yerindeCiz(); break;
+      case 'h-yas': yasDevam(); break;
+      case 'h-goz': sifreGoster(b); break;
+      case 'h-unuttum': sifremiUnuttum(); break;
+      case 'h-dogruladim': hesapIs(async () => { F.mesaj = await HS.dogrulandiMi() ? 'E-postan doğrulandı.' : 'Henüz doğrulanmamış görünüyor. E-postadaki bağlantıya dokunduktan sonra yeniden dene.'; }); break;
+      case 'h-yeniden': hesapIs(async () => { await HS.dogrulamaGonder(); F.mesaj = 'Bağlantıyı yeniden gönderdik. Gereksiz klasörüne de bak.'; }); break;
+      case 'h-ad': adDegistir(); break;
+      case 'h-sifre': sifreDegistir(); break;
+      case 'h-cikis': HS.cikis(); formSifirla(); yerindeCiz(); bildir('Çıkış yapıldı. Planların bu telefonda duruyor.'); break;
+      case 'h-sil': hesapSil(); break;
+      case 'h-no': uyeNoKopyala(); break;
       case 'yedek-al': yedekAl(); break;
       case 'yedek-yukle': yedekYukle(); break;
       default: break;
@@ -2622,7 +3078,7 @@
     const gun = e.target.closest('.ay-takvim .ay-gun, .yil-takvim .yil-gun');
     const tas = e.target.closest('[data-eylem="tas"]');
     const kart = e.target.closest('[data-eylem="zincir-ac"]');
-    if (og && !editorde && !e.target.closest('.kutu, .kose, .istisna')) {
+    if (og && !editorde && !e.target.closest('.kutu, .istisna')) {
       d.oge = og;
       bekle(uzunBasma, 430);
     } else if (gun) {
@@ -2898,14 +3354,36 @@
 
   /** Uygulama öne gelince: gün değiştiyse bugünkü sayfaya geç. */
   window.doluGunOnPlan = function () {
+    const tikli = widgetIsleriniAl();
+    telefonaGonder();
+    HS.uyeKaydi();
     const b = bugun();
-    if (b === ui.sonBugun) return;
+    // Bildirime ya da widget'a dokunulup gelindiyse o günün planı açılır.
+    const acilacak = kopru('acilisGunu');
+    if (acilacak) {
+      ui.sonBugun = b;
+      ui.sanal = null;
+      ui.donusler = [];
+      ui.tarih = acilacak;
+      ekranAc('gun');
+      return;
+    }
+    if (b === ui.sonBugun) {
+      if ((tikli && !ui.duzen) || ui.ekran === 'ayarlar') yerindeCiz();
+      return;
+    }
     const eski = ui.sonBugun;
     ui.sonBugun = b;
     if (ui.duzen) return;
     if (ui.ekran === 'gun' && ui.tarih === eski) ui.tarih = b;
     ui.sanal = null;
     ciz();
+  };
+
+  /** Uygulama arka plana geçerken: yazılmakta olan kaydedilir, widget ve bildirimler hemen güncellenir. */
+  window.doluGunArkaPlan = function () {
+    taslakKaydet();
+    telefonaGonder(true);
   };
 
   // ───────────── Başlangıç ─────────────
@@ -2920,7 +3398,11 @@
       kaydet();
     }
     gorunumUygula();
+    widgetIsleriniAl();
+    ui.tarih = kopru('acilisGunu') || ui.tarih;
     ciz();
+    telefonaGonder();
+    HS.kontrol().then(() => HS.uyeKaydi());
 
     const a = alan();
     a.addEventListener('click', alanTikla);
@@ -2938,7 +3420,18 @@
           r.ad = e.target.value.slice(0, 60);
           kaydet();
         }
+      } else if (e.target.dataset.alan === 'genel-saat') {
+        if (/^\d{2}:\d{2}$/.test(e.target.value)) {
+          durum.ayarlar.genel.saat = e.target.value;
+          kaydet();
+        }
+      } else if (e.target.dataset.h) {
+        F[e.target.dataset.h] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
       }
+    });
+    a.addEventListener('submit', e => {
+      e.preventDefault();
+      hesapGonder();
     });
     a.addEventListener('keydown', e => {
       if (e.target.dataset.alan === 'rutin-ad' && (e.key === 'Enter' || e.keyCode === 13)) {
@@ -2954,9 +3447,10 @@
       if (ui.duzen && ui.duzen.el) setTimeout(() => ui.duzen && ui.duzen.el && gorunurYap(ui.duzen.el), 60);
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) taslakKaydet();
+      if (document.hidden) window.doluGunArkaPlan();
       else window.doluGunOnPlan();
     });
+    window.addEventListener('online', () => HS.uyeKaydi());
     // Denemeler için
     window.__dolugun = { durum: () => durum, ui, bugun };
   }

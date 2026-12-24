@@ -195,9 +195,9 @@ const bozuk = DG.durumuDuzelt({
   ayarlar: { tema: 'koyu', boyut: 'dev' },
 });
 esit('denetim: günler', Object.keys(bozuk.gunler), ['2026-12-13']);
-esit('denetim: satır', bozuk.gunler['2026-12-13'].satirlar[0], { id: 'x', saat: null, metin: '5', not: false, bosluk: false, bitti: true, istisna: null, k: null, r: null });
+esit('denetim: satır', bozuk.gunler['2026-12-13'].satirlar[0], { id: 'x', saat: null, metin: '5', not: false, bosluk: false, zil: null, zilOzel: false, bitti: true, istisna: null, k: null, r: null });
 esit('denetim: rutin', [bozuk.rutinler.length, bozuk.rutinler[0].gunler, bozuk.rutinler[0].bit, bozuk.rutinler[0].plan.satirlar[0].saat], [1, [1, 3], null, '08:00']);
-esit('denetim: ayarlar', bozuk.ayarlar, { tema: 'koyu', boyut: 'orta', ses: true });
+esit('denetim: ayarlar', bozuk.ayarlar, { tema: 'koyu', boyut: 'orta', ses: true, genel: { acik: false, saat: '08:00' } });
 const yedek = DG.yedekYaz(d, new Date(Date.UTC(2026, 11, 13, 7)));
 esit('yedek: geri okunur', JSON.stringify(DG.yedekOku(yedek)), JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(d)))));
 let mesaj = '';
@@ -514,13 +514,50 @@ const eski = DG.durumuDuzelt({
 esit('eski kayıt: rutin bağı', [eski.gunler[C].rutinler, eski.gunler[C].satirlar[0].k, eski.gunler[C].satirlar[0].r, eski.gunler['2026-12-23'].satirlar[1].r], [['R'], ['e1'], ['R'], null]);
 esit('eski kayıt: gün aralıkları', [eski.haftalar[W].satirlar[0].sol, eski.aylar['2026-12'].satirlar[0].sol, eski.haftalar[W].rutinler], [[[1, 4]], [[18, 24]], []]);
 esit('eski kayıt: rutin zinciri kendiliğinden, geçmiş gün dolu', [eski.zincirler.length, DG.zincirGunu(eski, eski.zincirler[0], '2026-12-23'), DG.zincirGunu(eski, eski.zincirler[0], C)], [1, 2, 0]);
-esit('eski kayıt: ayarlar', [eski.ayarlar, eski.gorulenSurum, eski.surum], [{ tema: 'koyu', boyut: 'buyuk', ses: true }, '1.0.3', 2]);
+esit('eski kayıt: ayarlar', [eski.ayarlar, eski.gorulenSurum, eski.surum], [{ tema: 'koyu', boyut: 'buyuk', ses: true, genel: { acik: false, saat: '08:00' } }, '1.0.3', 2]);
 DG.rutinleriUygula(eski, C);
 esit('eski kayıt: bugün yeniden kurulur', yaz(eski.gunler[C]), ['07:30 Nefes', '08:00 Okuma']);
 esit('yeniden okumak bir şey değiştirmez', JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(dh)))), JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(dh))))))));
 esit('bozuk zincir ve saat', [DG.durumuDuzelt({ zincirler: [{ ad: 'X', gunler: { '2026-12-24': 5, 'a': 1, '2026-12-23': 1 }, gecmis: [['2026-12-23', 0], 'x'] }, null, 7] }).zincirler.map(z => [z.ad, z.gunler, z.gecmis]),
   DG.durumuDuzelt({ gunler: { [C]: { satirlar: [{ saat: '09:00-11:00', metin: 'A' }, { saat: '29:00', metin: 'B' }, { saat: '09:00,14:00', metin: 'C' }] } } }).gunler[C].satirlar.map(x => x.saat)],
   [[['X', { '2026-12-23': 1 }, [['2026-12-23', 0]]]], ['09:00-11:00', null, '09:00,14:00']]);
+
+// ── Bildirimler ve widget ──
+{
+  const B = '2026-12-24';
+  const d = DG.yeniDurum();
+  const S = (saat, metin, zil) => DG.yeniSatir({ saat, metin, zil: zil === undefined ? null : zil });
+  const zam = (saat, zil, t) => DG.satirBildirimleri(t || B, S(saat, 'x', zil)).map(b => b.zaman + ' ' + b.saat);
+  esit('zil: zamanında ve önce', [zam('09:00', 0), zam('09:00', 10), zam('09:00', null)], [['2026-12-24T09:00 09:00'], ['2026-12-24T08:50 09:00'], []]);
+  esit('zil: aralığın başı, ayrı saatlerin her biri', [zam('09:00-11:00', 5), zam('09:00,14:00', 0)], [['2026-12-24T08:55 09:00–11:00'], ['2026-12-24T09:00 09:00', '2026-12-24T14:00 14:00']]);
+  esit('zil: önceki güne ve yıla taşar', [zam('00:05', 10), zam('00:00', 1440, '2027-01-01')], [['2026-12-23T23:55 00:05'], ['2026-12-31T00:00 00:00']]);
+  esit('zil: saatsiz, not, boş satırda olmaz', [S(null, 'a', 0), Object.assign(S('09:00', 'a', 0), { not: true }), S('09:00', '', 0)].map(s => DG.satirBildirimleri(B, s).length), [0, 0, 0]);
+  esit('zil: bozuk değer', DG.durumuDuzelt({ gunler: { [B]: { satirlar: [{ saat: '09:00', metin: 'a', zil: 10 }, { saat: '09:00', metin: 'b', zil: -3 }, { saat: '09:00', metin: 'c', zil: 'x' }, { saat: '09:00', metin: 'd', zil: 0 }] } } }).gunler[B].satirlar.map(s => s.zil), [10, null, null, 0]);
+  esit('genel bildirim: ayar okunur, bozuk saat düzelir', [{ acik: true, saat: '21:30' }, { acik: 1, saat: '29:00' }, 5].map(genel => DG.durumuDuzelt({ ayarlar: { genel } }).ayarlar.genel), [{ acik: true, saat: '21:30' }, { acik: true, saat: '08:00' }, { acik: false, saat: '08:00' }]);
+
+  d.gunler[B] = Object.assign(DG.bosPlan(), { satirlar: [S('07:30', 'Nefes', 10), S('09:00', 'Ders')] });
+  const r = DG.rutinKur(d, { tur: 'gun', ad: 'Sabah', gunler: [1, 2, 3, 4, 5, 6, 7], bas: B, bit: null }, B, B);
+  const zil = t => DG.planGetir(d, 'gun', t).plan.satirlar.map(s => s.zil);
+  esit('rutine zil de girer, sonraki günlere gelir', [r.plan.satirlar.map(s => s.zil), zil('2026-12-25')], [[10, null], [10, null]]);
+  const bugunku = d.gunler[B].satirlar;
+  Object.assign(bugunku[1], { zil: 0, zilOzel: true });
+  r.plan.satirlar[0].zil = 5;
+  DG.rutinleriUygula(d, B);
+  esit('rutindeki zil değişince günün kendi zili kalır, ötekisi değişir', [zil(B), zil('2026-12-25'), bugunku[1].k.length], [[5, 0], [5, null], 1]);
+  DG.rutiniPlandanGuncelle(d, 'gun', B, r.id, B);
+  esit('rutini plana göre güncelleyince zil de geçer', [zil('2026-12-25'), bugunku[1].zilOzel], [[5, 0], false]);
+  esit('plan kopyasında zil kalır', DG.planKopyasi(d.gunler[B], 'gun', B).satirlar.map(s => s.zil), [5, 0]);
+  esit('kayıttan okununca zil kalır', DG.durumuDuzelt(JSON.parse(JSON.stringify(d))).rutinler[0].plan.satirlar.map(s => s.zil), [5, 0]);
+
+  const o = DG.telefonOzeti(d, B + 'T08:00', 3);
+  esit('özet: günler ve gelmemiş bildirimler sırayla', [Object.keys(o.gunler), o.bildirimler.map(b => b.z + ' ' + b.m + ' ' + b.d)],
+    [[B, '2026-12-25', '2026-12-26'], ['2026-12-24T09:00 Ders 0', '2026-12-25T07:25 Nefes 5', '2026-12-25T09:00 Ders 0', '2026-12-26T07:25 Nefes 5', '2026-12-26T09:00 Ders 0']]);
+  const o2 = DG.telefonOzeti(d, B + 'T08:00', 3);
+  esit('özet: kaydedilmemiş günde kimlikler değişmez', o2, o);
+  const a = o.gunler['2026-12-25'].s[0].a;
+  esit('widget tiki kaydedilmemiş güne de işlenir', [DG.widgetIsi(d, { t: '2026-12-25', a, b: true }), d.gunler['2026-12-25'].satirlar.map(s => s.bitti)], [true, [true, false]]);
+  esit('widget tiki geri alınır, olmayan iş yok sayılır', [DG.widgetIsi(d, { t: '2026-12-25', a, b: false }), d.gunler['2026-12-25'].satirlar[0].bitti, DG.widgetIsi(d, { t: B, a: 'yok', b: true }), DG.widgetIsi(d, null)], [true, false, false, false]);
+}
 
 if (hatalar.length) {
   console.log(hatalar.map(h => 'HATA  ' + h).join('\n'));

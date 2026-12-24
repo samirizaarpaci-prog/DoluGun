@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="widget_kose">20dp</dimen>
+    <!-- Android 12 öncesinde satırlar yuvarlak köşeden kesilmez; köşe payı bırakılır. -->
+    <dimen name="widget_alt">12dp</dimen>
+</resources>

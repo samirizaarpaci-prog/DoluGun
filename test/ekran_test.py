@@ -15,6 +15,8 @@ from datetime import datetime
 
 from playwright.sync_api import sync_playwright
 
+from sahte_firebase import SahteFirebase, oku
+
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'src', 'main', 'assets')
 CIKTI = sys.argv[1] if len(sys.argv) > 1 else '/tmp/dolugun-ekran'
 os.makedirs(CIKTI, exist_ok=True)
@@ -37,6 +39,13 @@ window.DoluGunAndroid = {
   yaziOlcegi() { return '1.0'; },
   yedekKaydet(j, ad) { window.__kopru.push(['yedekKaydet', ad, j.length]); window.__sonYedek = j; },
   yedekAc() { window.__kopru.push(['yedekAc']); },
+  telefonVerisi(j) { window.__ozet = JSON.parse(j); window.__ozetSayisi = (window.__ozetSayisi || 0) + 1; },
+  widgetIsleri() { const j = window.__isler || '[]'; window.__isler = '[]'; return j; },
+  acilisGunu() { const g = window.__acilis || ''; window.__acilis = ''; return g; },
+  izinDurumu() { return JSON.stringify(window.__izin || { izin: true, kesin: true }); },
+  izinIste() { window.__kopru.push(['izinIste']); },
+  kesinAyari() { window.__kopru.push(['kesinAyari']); },
+  widgetEkle() { window.__kopru.push(['widgetEkle']); return true; },
 };
 """
 
@@ -813,6 +822,8 @@ def main():
         tarayici.close()
         dokunmatik(p, hatalar)
         yeni_planlar(p, hatalar)
+        bildirimler(p, hatalar)
+        uyelik(p, hatalar)
         kontrol('sayfa hatası yok', not hatalar, hatalar)
     srv.shutdown()
     basarisiz = [a for a, k in kontroller if not k]
@@ -1313,6 +1324,219 @@ def yeni_planlar(p, hatalar):
     kontrol('eski rutinin geçmişi zincire yansıdı', t.s.locator('.tas.tam').count() == 1 and t.s.locator('.tas.tam').get_attribute('data-tarih') == '2026-12-23')
     t.ekran('hafta')
     kontrol('eski haftalık plan', t.tablo() == ['Pzt–Per Proje'], t.tablo())
+    t.baglam.browser.close()
+
+
+
+def bildirimler(p, hatalar):
+    """1.0.6: bildirim zili, … dk önce, genel bildirim, widget özeti ve widget'ta atılan tik."""
+    t = Telefon(p, hatalar, '2026-12-24 09:30')
+    s = t.s
+    ozet = lambda: (s.wait_for_timeout(380), s.evaluate('window.__ozet'))[1]
+    satir = lambda m: f'.tablo .satir[data-id]:has-text("{m}")'
+    zil = lambda m: s.locator(satir(m) + ' .zil')
+
+    print('Bildirim zili')
+    t.dokun('[data-eylem="satir-ekle"] .yazi')
+    t.yaz('7.30 Nefes', '10.00-11.00 Matematik', '14.00 Kitap okuma', 'Çay molası')
+    kontrol('zil yalnız saatli işlerde', [zil(m).count() for m in ('Nefes', 'Matematik', 'Kitap', 'Çay')] == [1, 1, 1, 0])
+    z, k = zil('Matematik').bounding_box(), s.locator(satir('Matematik') + ' .kose').bounding_box()
+    m = s.locator(satir('Matematik') + ' .metin').bounding_box()
+    kontrol('zil yazı ile [ arasında, aynı satırda', m['x'] + m['width'] <= z['x'] + 1 and z['x'] + z['width'] <= k['x'] + 8 and abs(z['y'] + z['height'] / 2 - k['y'] - k['height'] / 2) < 6, (m, z, k))
+    renk = lambda ad: s.evaluate("e => getComputedStyle(e).color", zil(ad).element_handle())
+    soluk = renk('Matematik')
+    kontrol('başta soluk ve bildirim yok', 'acik' not in zil('Matematik').get_attribute('class').split() and ozet()['bildirimler'] == [])
+    t.foto('40-zil-soluk')
+    s.evaluate("window.__izin = { izin: false, kesin: false }")
+    t.dokun(satir('Matematik') + ' .zil', bekle=60)
+    kontrol('dokununca sallanır ve renklenir', 'caliyor' in zil('Matematik').get_attribute('class').split() and renk('Matematik') != soluk
+            and s.evaluate("e => getComputedStyle(e.querySelector('g')).animationName", zil('Matematik').element_handle()) == 'zilCal')
+    kontrol('izin yoksa istenir', ['izinIste'] in s.evaluate('window.__kopru'))
+    s.evaluate("window.__izin = { izin: true, kesin: false }; window.doluGunIzin(true)")
+    s.wait_for_timeout(300)
+    kontrol('izinden sonra tam vakit bir kez sorulur', 'Tam vaktinde' in s.inner_text('.pencere'))
+    t.dokun('.pencere [data-cevap="1"]', bekle=300)
+    kontrol('ayar açılır', ['kesinAyari'] in s.evaluate('window.__kopru'))
+    b = ozet()['bildirimler']
+    kontrol('bildirim kuruldu: zamanında', [(x['z'], x['m'], x['h'], x['d']) for x in b] == [('2026-12-24T10:00', 'Matematik', '10:00–11:00', 0)], b)
+
+    def menu(ad):
+        x, y = t.yer(satir(ad) + ' .metin')
+        t.dokun((x, y), sure=520, bekle=350)
+
+    menu('Kitap')
+    kontrol('zil kapalıyken menüde bildirim seçeneği yok', 'Zamanında' not in s.inner_text('.yaprak') and 'dk önce' not in s.inner_text('.yaprak'))
+    s.evaluate('window.doluGunGeri()')
+    s.wait_for_timeout(250)
+    menu('Matematik')
+    kontrol('zil açıkken: Zamanında (seçili), … dk önce', 'Zamanında' in s.inner_text('.yaprak .secenek.secili') and '… dk önce' in s.inner_text('.yaprak'), s.inner_text('.yaprak'))
+    t.foto('41-zil-menusu')
+    t.dokun('.yaprak .secenek:has-text("dk önce")', bekle=350)
+    t.foto('42-dakika')
+    s.fill('.pencere input', '12')
+    t.dokun('.pencere [data-cevap="1"]', bekle=300)
+    kontrol('elle yazılan dakika', ozet()['bildirimler'][0]['z'] == '2026-12-24T09:48' and zil('Matematik').inner_text().strip() == '12 dk')
+    menu('Matematik')
+    kontrol('menüde 12 dk önce seçili', '12 dk önce' in s.inner_text('.yaprak .secenek.secili'))
+    t.dokun('.yaprak .secenek:has-text("dk önce")', bekle=350)
+    t.dokun('.dakika-hazir [data-dk="15"]', bekle=300)
+    kontrol('hazır dakika tek dokunuşla', ozet()['bildirimler'][0]['z'] == '2026-12-24T09:45')
+    t.dokun(satir('Nefes') + ' .zil')
+    kontrol('geçmiş saatte haber verir', 'geçti' in s.inner_text('.bildirim') and len(ozet()['bildirimler']) == 1)
+    t.dokun(satir('Nefes') + ' .zil')
+    kontrol('bir daha dokununca kapanır', 'acik' not in zil('Nefes').get_attribute('class').split())
+    t.foto('43-zil-acik')
+    t.dokun(satir('Matematik') + ' button.kutu')
+    kontrol('işaretlenince zil gizlenir, özet bittiğini bilir', not zil('Matematik').is_visible() and ozet()['gunler']['2026-12-24']['s'][1]['b'])
+    t.dokun(satir('Matematik') + ' button.kutu')
+    t.dokun(satir('Kitap') + ' .kose')
+    s.keyboard.type('Misafir')
+    s.evaluate('document.activeElement.blur()')
+    s.wait_for_timeout(100)
+    z, i = zil('Kitap').bounding_box(), s.locator(satir('Kitap') + ' .istisna').bounding_box()
+    kontrol('istisna yazılınca da zil solunda', z['x'] < i['x'] + 6)
+
+    print('Rutinde zil')
+    t.dokun('[data-eylem="gun-menu"]')
+    t.sec('Bu planı rutin yap')
+    t.dokun('.yaprak [data-eylem="kaydet"]', bekle=300)
+    o = ozet()
+    kontrol('rutinle sonraki günlere de gelir', [x['z'] for x in o['bildirimler'][:3]] == ['2026-12-24T09:45', '2026-12-25T09:45', '2026-12-26T09:45'] and len(o['gunler']) == 31, [x['z'] for x in o['bildirimler'][:3]])
+    t.dokun(satir('Kitap') + ' .zil')
+    kontrol('rutinin işinde yalnız o gün', 'yalnız bu gün' in s.inner_text('.bildirim') and [x['t'] for x in ozet()['bildirimler'] if x['m'] == 'Kitap okuma'] == ['2026-12-24'])
+    t.dokun('.bildirim button', bekle=250)
+    kontrol('Rutine de uygula', len([x for x in ozet()['bildirimler'] if x['m'] == 'Kitap okuma']) == 31)
+    t.ekran('rutinler')
+    t.dokun('.rutin-kart', bekle=300)
+    kontrol('rutin ekranında da zil var', s.locator('.zil').count() == 3 and s.locator('.zil.acik').count() == 2)
+    t.dokun(satir('Kitap') + ' .zil')
+    kontrol('rutinden kapatınca her gün kapanır', [x for x in ozet()['bildirimler'] if x['m'] == 'Kitap okuma'] == [])
+    t.ekran('gun')
+
+    print('Widget')
+    a = ozet()['gunler']['2026-12-24']['s'][1]['a']
+    yarin = ozet()['gunler']['2026-12-25']['s'][1]['a']
+    s.evaluate("([a]) => { window.__isler = JSON.stringify([{ t: '2026-12-24', a, b: true }]); window.doluGunOnPlan(); }", [a])
+    s.wait_for_timeout(120)
+    kontrol('widget tiki sayfaya geçti', s.locator(satir('Matematik') + '.bitti').count() == 1 and t.durum()['gunler']['2026-12-24']['satirlar'][1]['bitti'])
+    s.evaluate("([a]) => { window.__isler = JSON.stringify([{ t: '2026-12-25', a, b: true }]); window.__an += 86400000; window.doluGunOnPlan(); }", [yarin])
+    s.wait_for_timeout(150)
+    kontrol('kaydedilmemiş günde atılan tik de geçti', s.locator(satir('Matematik') + '.bitti').count() == 1 and '25 Aralık' in s.inner_text('.tarih-satiri'), s.inner_text('.tarih-satiri'))
+    t.dokun('[data-eylem="onceki"]', bekle=300)
+    kontrol('geçmiş günde zil görünmez', s.locator('.zil').count() == 0)
+    t.ekran('zincirler')
+    s.evaluate("window.__acilis = '2026-12-26'; window.doluGunOnPlan()")
+    s.wait_for_timeout(300)
+    kontrol('bildirimden gelince o gün açılır', '26 Aralık' in s.inner_text('.tarih-satiri'))
+    n = s.evaluate('window.__ozetSayisi')
+    t.dokun(satir('Matematik') + ' button.kutu', bekle=0)
+    s.evaluate('window.doluGunArkaPlan()')
+    kontrol('arka plana geçerken hemen gönderilir', s.evaluate('window.__ozetSayisi') == n + 1 and s.evaluate("window.__ozet.gunler['2026-12-26'].s[1].b"))
+
+    print('Genel bildirim')
+    t.ekran('ayarlar')
+    kontrol('başta kapalı', s.locator('[data-eylem="genel"].secili').inner_text() == 'Kapalı' and s.locator('.saat-girdisi').count() == 0)
+    t.dokun('[data-eylem="genel"][data-deger="acik"]', bekle=250)
+    s.fill('.saat-girdisi', '21:15')
+    kontrol('açılır ve saati seçilir', ozet()['genel'] == {'acik': True, 'saat': '21:15'}, ozet()['genel'])
+    s.evaluate("window.__izin = { izin: false, kesin: false }; window.doluGunOnPlan()")
+    s.wait_for_timeout(100)
+    kontrol('izin kapalıysa ayarlarda söyler', s.locator('[data-eylem="izin-iste"]').count() == 1)
+    s.evaluate("window.__izin = { izin: true, kesin: true }; window.doluGunOnPlan()")
+    t.dokun('[data-eylem="widget-ekle"]')
+    kontrol('widget ekleme penceresi istenir', ['widgetEkle'] in s.evaluate('window.__kopru'))
+    t.foto('44-ayarlar')
+    s.reload()
+    s.wait_for_timeout(300)
+    kontrol('ayar kalır', t.durum()['ayarlar']['genel'] == {'acik': True, 'saat': '21:15'})
+    t.dokun('#ust [data-eylem="cekmece"]', bekle=300)
+    t.dokun('.cekmece [data-ekran="ayarlar"]', bekle=300)
+    t.dokun('[data-eylem="tema"][data-deger="koyu"]')
+    t.ekran('gun')
+    t.dokun('[data-eylem="sonraki"]', bekle=300)
+    t.foto('45-zil-koyu')
+    t.baglam.browser.close()
+
+
+def uyelik(p, hatalar):
+    """1.0.6: SRA Atölye hesabı, sahte Firebase ile."""
+    fb = SahteFirebase()
+    fb.kullanici_ekle('eski@ornek.com', 'eskisifre', 'Eski Üye', True)
+    yerel = []
+    t = Telefon(p, yerel, '2026-12-24 09:30')
+    t.baglam.route('https://*.googleapis.com/**', fb.isle)
+    s = t.s
+    yaz = lambda ad, v: s.fill(f'#f-{ad}', v)
+
+    print('Üyelik')
+    t.dokun('[data-eylem="satir-ekle"] .yazi')
+    t.yaz('9.00 Gizli plan')
+    kontrol('hesapsızken hiç istek yok', fb.istek_sayisi == 0)
+    t.ekran('ayarlar')
+    t.dokun('[data-eylem="hesap-ac"]', bekle=300)
+    t.foto('50-giris')
+    yaz('eposta', 'yeni@ornek.com')
+    yaz('sifre', 'yanlis123')
+    t.dokun('.hesap [type="submit"]', bekle=400)
+    kontrol('yanlış giriş anlatılır', 'yanlış' in s.inner_text('.form-hata'))
+    t.dokun('[data-eylem="h-sekme"][data-deger="uye"]')
+    t.dokun('[data-eylem="h-yas"]')
+    kontrol('önce doğum tarihi', 'Doğum ayını' in s.inner_text('.form-hata'))
+    s.select_option('#f-ay', '5')
+    s.select_option('#f-yil', '2012')
+    t.dokun('[data-eylem="h-yas"]', bekle=200)
+    yaz('ad', 'Yeni  Üye')
+    yaz('eposta', 'yeni@ornek.com')
+    yaz('sifre', 'kisa')
+    t.dokun('.hesap [type="submit"]', bekle=200)
+    kontrol('küçük yaşta veli izni istenir', 'veli' in s.inner_text('.form-hata'))
+    s.check('[data-h="veli"]')
+    t.dokun('.hesap [type="submit"]', bekle=200)
+    kontrol('şifre en az 8', '8 karakter' in s.inner_text('.form-hata'))
+    t.foto('51-uye-ol')
+    yaz('sifre', 'uzunsifre1')
+    t.dokun('.hesap [type="submit"]', bekle=700)
+    kontrol('üye olundu', s.inner_text('.hesap h2') == 'Yeni Üye' and 'E-postanı doğrula' in s.inner_text('.hesap') and ('VERIFY_EMAIL', 'yeni@ornek.com', 'tr') in fb.oob, s.inner_text('.hesap'))
+    uid = fb.users['yeni@ornek.com']['uid']
+    kontrol('yöneticinin üye listesine yazıldı', oku(fb.members[uid]) | {'updatedAt': 0} == {'name': 'Yeni Üye', 'email': 'yeni@ornek.com', 'names': [], 'since': '2026-12-24', 'last': '2026-12-24', 'updatedAt': 0}, fb.members.get(uid))
+    kontrol('Üye No', len(s.inner_text('.uye-no')) == len('Üye No: XXXX-XXXX'))
+    fb.users['yeni@ornek.com']['verified'] = True
+    t.dokun('[data-eylem="h-dogruladim"]', bekle=500)
+    kontrol('doğrulandı', 'doğrulandı' in s.inner_text('.eposta') and s.locator('.dogrula').count() == 0)
+    t.foto('52-hesabim')
+    t.dokun('[data-eylem="h-ad"]', bekle=300)
+    s.wait_for_timeout(5200)
+    yaz('ad', 'Başka Ad')
+    t.dokun('.pencere [data-is="evet"]', bekle=700)
+    kontrol('ad değişti, eski ad listede', s.inner_text('.hesap h2') == 'Başka Ad' and oku(fb.members[uid])['names'] == ['Yeni Üye'], fb.members[uid])
+    t.dokun('[data-eylem="h-sifre"]', bekle=300)
+    yaz('eski', 'olmadi12')
+    yaz('yeni', 'yepyeni12')
+    yaz('yeni2', 'yepyeni12')
+    t.dokun('.pencere [data-is="evet"]', bekle=500)
+    kontrol('eski şifre yanlışsa söyler', 'Eski şifre yanlış' in s.inner_text('.pencere'))
+    yaz('eski', 'uzunsifre1')
+    t.dokun('.pencere [data-is="evet"]', bekle=600)
+    kontrol('şifre değişti', fb.users['yeni@ornek.com']['password'] == 'yepyeni12' and s.locator('.pencere').count() == 0)
+    s.evaluate('window.doluGunGeri()')
+    s.wait_for_timeout(250)
+    kontrol('geri → ayarlar, hesap satırı adla', 'Başka Ad' in s.inner_text('[data-eylem="hesap-ac"]'))
+    yedek = s.evaluate("JSON.stringify(window.__dolugun.durum())")
+    kontrol('yedeğe hesap bilgisi girmez', 'yeni@ornek.com' not in yedek and 'refreshToken' not in yedek)
+    t.dokun('[data-eylem="hesap-ac"]', bekle=400)
+    t.dokun('[data-eylem="h-sil"]', bekle=300)
+    yaz('sifre', 'yepyeni12')
+    t.foto('53-hesap-sil')
+    t.dokun('.pencere [data-is="evet"]', bekle=700)
+    kontrol('hesap ve üye kaydı silindi, plan duruyor', 'yeni@ornek.com' not in fb.users and uid not in fb.members and t.durum()['gunler']['2026-12-24']['satirlar'][0]['metin'] == 'Gizli plan')
+    yaz('eposta', 'eski@ornek.com')
+    yaz('sifre', 'eskisifre')
+    t.dokun('.hesap [type="submit"]', bekle=700)
+    kontrol('başka uygulamada açılmış hesapla girilir', s.inner_text('.hesap h2') == 'Eski Üye')
+    t.dokun('[data-eylem="h-cikis"]', bekle=300)
+    kontrol('çıkış', s.locator('.hesap form').count() == 1 and s.evaluate("localStorage.getItem('dolugun.oturum')") is None)
+    kontrol('sunucuya başka hiçbir şey gitmedi', fb.diger == [] and fb.red == 0, (fb.diger, fb.red))
+    hatalar.extend(x for x in yerel if 'Failed to load resource' not in x)
     t.baglam.browser.close()
 
 

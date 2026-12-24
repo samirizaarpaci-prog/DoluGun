@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DoluGün</string>
+    <string name="widget_adi">Günün planı</string>
+    <string name="widget_aciklama">Bugünün planı. Kutuya dokunarak işleri işaretle.</string>
 </resources>

@@ -1,0 +1,71 @@
+# DoluGün — Android emülatöründe deneme. "deneme" dalına yüklenince (ya da elle) çalışır; sürüm yayımlamaz.
+# Deneme paketini derler, emülatöre kurar, bildirimleri, widget'ı ve üyelik bağlantısını dener (test/emulator.py).
+# Ekran görüntüleri ve özet "deneme-ekran-<Android API>" dallarına konur (her seferinde yalnız son deneme kalır).
+name: Emülatör denemesi
+
+on:
+  push:
+    branches: [deneme]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deneme
+  cancel-in-progress: true
+
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Derle
+        run: |
+          gradle --no-daemon --console=plain assembleDebug -PsurumKodu=9999
+          pip install --quiet websocket-client
+
+      - name: Emülatör hızlandırmasını aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emülatörde dene
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: python3 test/emulator.py app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Sonuçları deneme-ekran dallarına koy
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ekran && cd ekran
+          git init -q
+          git checkout -q --orphan deneme-ekran-${{ matrix.api }}
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q --allow-empty -m "Emülatör denemesi #$GITHUB_RUN_NUMBER"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" deneme-ekran-${{ matrix.api }}

@@ -7,9 +7,9 @@
  *             rutinler: [rutin], zincirler: [zincir], ayarlar, gorulenSurum }
  *   plan  = { ust: [is], satirlar: [satir], rutinler: [rutinId], gizli: [rutinOgeId], rutinsiz }
  *   is    = { id, metin, bitti, k, r }                              — tablonun üstündeki saatsiz (günsüz, tarihsiz), sırasız işler
- *   satir = { id, saat ya da sol, metin, bitti, istisna, not, bosluk, k, r } — tablo satırı
+ *   satir = { id, saat ya da sol, metin, bitti, istisna, not, bosluk, k, r, zil, zilOzel } — tablo satırı
  *   rutin = { id, tur: 'gun'|'hafta'|'ay', ad, gunler: [1..7], bas, bit|null, olusma, zincirsiz,
- *             plan: { ust: [{id, metin}], satirlar: [{id, saat ya da sol, metin, not, bosluk, capa}] } }
+ *             plan: { ust: [{id, metin}], satirlar: [{id, saat ya da sol, metin, not, bosluk, capa, zil}] } }
  *   zincir = { id, ad, rutin: rutinId|null, gunler: { 'YYYY-MM-DD': 1|2 }, gecmis: [[tarih, öncekiHal]], olusma, arsiv }
  *
  * Sol sütun: günlük planda saat: '09:00'; aralıkta '09:00-11:00'; ayrı ayrı saatlerde '09:00,14:00'. Ötekilerde sol, gün
@@ -22,6 +22,9 @@
  * rutinin işlerinin bitip bitmediğini buradan bilir). Rutin sonradan değişirse şimdiki ve sonraki planlar yeniden kurulur; kullanıcının
  * o plana özel eklediği ve değiştirdiği satırlar yerinde kalır. Geçmiş planlara dokunulmaz. rutinsiz: kullanıcı planı boşalttı, rutin gelmez.
  * capa: saatsiz rutin satırının, kurulduğu günde altında durduğu başka rutin satırı; iki rutin aynı güne gelince sıra korunur.
+ *
+ * Bildirim: zil: null kapalı, 0 zamanında, 10 on dakika önce. Yalnız günlük planın saatli satırlarında gelir. Rutinden gelen satır
+ * rutindeki zili alır; kullanıcı o günde değiştirirse zilOzel olur ve o gün rutininkiyle değişmez (satırın rutin bağı kopmaz).
  *
  * Satır boşluğu: bosluk: true olan satır; yazısı ve saati (günü) yoktur, onay kutusu ve noktası görünmez. Kullanıcı bilerek bırakır
  * (boş satırda Enter); içine yazılınca normal satır olur. bosluk işareti olmadan boş kalmış satır yarım kalmıştır, açılışta atılır.
@@ -220,8 +223,12 @@
 
   /** Günlük planın satırı. */
   function yeniSatir(o) {
-    return Object.assign({ id: yeniId(), saat: null, metin: '', bitti: false, istisna: null, not: false, bosluk: false, k: null, r: null }, o || {});
+    return Object.assign({ id: yeniId(), saat: null, metin: '', bitti: false, istisna: null, not: false, bosluk: false, k: null, r: null, zil: null, zilOzel: false }, o || {});
   }
+
+  /** Satırda zil durabilir mi: saatli, yazılı bir iş. */
+  const zilOlur = s => !!s.saat && yapilacak(s);
+  const zilDuzelt = v => (typeof v === 'number' && v >= 0 && v <= 1440 ? Math.round(v) : null);
 
   /** Haftalık, aylık ve yıllık planın satırı. */
   function yeniPlanSatiri(o) {
@@ -463,6 +470,7 @@
         if (y) {
           y.k.push(x.id);
           y.r.push(r.id);
+          if (y.zil == null && x.zil != null) y.zil = x.zil;
         }
         return y || null;
       };
@@ -472,7 +480,7 @@
       let atla = satirlar.length > 0;
       for (const x of r.plan.satirlar) {
         if (x.bosluk && atla) continue;
-        const y = Object.assign({ id: x.id, metin: x.metin, not: !!x.not, bosluk: !!x.bosluk, k: [x.id], r: [r.id], capa: x.capa || null }, solAl(tur, t, x));
+        const y = Object.assign({ id: x.id, metin: x.metin, not: !!x.not, bosluk: !!x.bosluk, k: [x.id], r: [r.id], capa: x.capa || null, zil: zilDuzelt(x.zil) }, solAl(tur, t, x));
         const e = y.bosluk ? null : bagla(satirlar, y);
         atla = !!e;
         if (e) {
@@ -523,10 +531,15 @@
       const e = esler[0] || (x.bosluk ? null : eski.find(o => !o.k && ayniIs(tur, o, x)));
       const v = { metin: x.metin, k, r: x.r.slice() };
       if (satirMi) Object.assign(v, { not: x.not, bosluk: x.bosluk }, solAl(tur, null, x));
+      if (satirMi && tur === 'gun') {
+        if (e && !e.k && e.zil != null && e.zil !== x.zil) e.zilOzel = true; // kullanıcının kendi yazdığı işin zili kalır
+        if (!(e && e.zilOzel) && !esler.some(o => o.zilOzel)) v.zil = x.zil;
+      }
       if (!e) return satirMi ? (tur === 'gun' ? yeniSatir(v) : yeniPlanSatiri(v)) : yeniIs(v);
       for (const o of esler) {
         if (o.bitti) e.bitti = true;
         if (o.istisna && !e.istisna) e.istisna = o.istisna;
+        if (o.zilOzel && !e.zilOzel) Object.assign(e, { zil: o.zil, zilOzel: true });
         if (o !== e) o.k = [];
       }
       return Object.assign(e, v);
@@ -638,6 +651,7 @@
           continue;
         }
         const x = Object.assign({ id: yeniId(), metin: s.metin.trim(), not: !!s.not, bosluk: !!s.bosluk }, solAl(tur, null, s));
+        if (tur === 'gun') x.zil = zilDuzelt(s.zil);
         if (capa && solDeger(tur, s) == null) x.capa = capa;
         capa = null;
         r.plan.satirlar.push(x);
@@ -686,6 +700,10 @@
         continue;
       }
       const x = Object.assign({ id: kimlik(s), metin: s.metin.trim(), not: !!s.not, bosluk: !!s.bosluk }, solAl(tur, null, s));
+      if (tur === 'gun') {
+        x.zil = zilDuzelt(s.zil);
+        s.zilOzel = false;
+      }
       const e = eski.get(x.id);
       // Kısa ayda kırpılmış gün (31 → 28) rutine kırpılmış haliyle yazılmasın.
       if (tur === 'ay' && e && JSON.stringify(solKirp(tur, t, e.sol)) === JSON.stringify(x.sol)) x.sol = e.sol;
@@ -728,6 +746,69 @@
     for (const o of g.ust) if (isDolu(o)) { toplam++; if (o.bitti) biten++; }
     for (const s of g.satirlar) if (yapilacak(s)) { toplam++; if (s.bitti) biten++; }
     return { toplam, biten };
+  }
+
+  // ───────────── Bildirimler ve ana ekran widget'ı ─────────────
+
+  /** Bildirimin ne zaman geleceği: 'Zamanında', '10 dk önce'. */
+  const zilYazisi = dk => (dk ? dk + ' dk önce' : 'Zamanında');
+
+  /** Satırın o günkü bildirimleri. zaman: bildirimin geleceği yerel an ('2026-12-24T08:50'); saat: işin yazılacak saati. */
+  function satirBildirimleri(t, s) {
+    if (s.zil == null || !zilOlur(s)) return [];
+    return saatAraliklari(s.saat).map(([a, b]) => {
+      const dk = a - s.zil;
+      const kay = Math.floor(dk / 1440);
+      return { zaman: gunEkle(t, kay) + 'T' + dkSaat(dk - kay * 1440), saat: a === b ? dkSaat(a) : dkSaat(a) + '–' + dkSaat(b) };
+    });
+  }
+
+  /** Öğenin telefondaki kimliği: rutinden gelen işte rutindeki kimliktir; kaydedilmemiş günler yeniden hesaplansa da değişmez. */
+  const telefonKimligi = o => (o.k && o.k[0]) || o.id;
+
+  /**
+   * Telefona verilen özet: bugünden başlayarak gunSayisi günün planı (widget için) ve o günlerin gelmemiş bildirimleri. Uygulama
+   * günlerce açılmasa da widget doğru günü gösterir, bildirimler gelir. an: şimdiki yerel an ('2026-12-24T09:30').
+   * gunler[t] = { u: [{a, m, b}], s: [{a, h, m, b, x, n, o}] } — a kimlik, h saat, m yazı, b bitti, x istisna, n not, o boşluk.
+   */
+  function telefonOzeti(durum, an, gunSayisi) {
+    const gunler = {};
+    const bildirimler = [];
+    let t = an.slice(0, 10);
+    for (let i = 0; i < gunSayisi; i++, t = gunEkle(t, 1)) {
+      const p = planGetir(durum, 'gun', t).plan;
+      const kisa = m => m.trim().slice(0, 200);
+      const satirlar = p.satirlar.filter(satirKalir);
+      gunler[t] = {
+        u: p.ust.filter(isDolu).map(o => ({ a: telefonKimligi(o), m: kisa(o.metin), b: !!o.bitti })),
+        s: satirlar.map(s => {
+          const x = { a: telefonKimligi(s), h: saatYazisi(s.saat), m: kisa(s.metin), b: !!s.bitti };
+          if (s.istisna) x.x = kisa(s.istisna);
+          if (s.not) x.n = true;
+          if (s.bosluk) x.o = true;
+          return x;
+        }),
+      };
+      for (const s of satirlar) {
+        for (const b of satirBildirimleri(t, s)) {
+          if (b.zaman > an) bildirimler.push({ z: b.zaman, t, a: telefonKimligi(s), m: kisa(s.metin), h: b.saat, d: s.zil });
+        }
+      }
+    }
+    bildirimler.sort((x, y) => (x.z < y.z ? -1 : x.z > y.z ? 1 : 0));
+    return { gunler, bildirimler: bildirimler.slice(0, 1000) };
+  }
+
+  /** Widget'ta atılan tik: { t: gün, a: kimlik, b: bitti }. Gün kayıtlı değilse kaydedilir. İş bulunamazsa false. */
+  function widgetIsi(durum, is) {
+    if (!is || !TARIH_BICIMI.test(is.t)) return false;
+    const { plan, kayitli } = planGetir(durum, 'gun', is.t);
+    const L = plan.ust.concat(plan.satirlar);
+    const o = L.find(x => x.id === is.a) || L.find(x => x.k && x.k.includes(is.a));
+    if (!o) return false;
+    if (!kayitli) durum.gunler[is.t] = plan;
+    o.bitti = !!is.b;
+    return true;
   }
 
   // ───────────── Zincir (Zinciri Kırma) ─────────────
@@ -1093,7 +1174,7 @@
     return {
       ust: kaynak.ust.filter(isDolu).map(o => yeniIs({ metin: o.metin })),
       satirlar: kaynak.satirlar.filter(satirKalir).map(s => (tur === 'gun'
-        ? yeniSatir({ saat: s.saat, metin: s.metin, not: !!s.not, bosluk: !!s.bosluk })
+        ? yeniSatir({ saat: s.saat, metin: s.metin, not: !!s.not, bosluk: !!s.bosluk, zil: zilDuzelt(s.zil) })
         : yeniPlanSatiri({ sol: solKirp(tur, t, s.sol), metin: s.metin, not: !!s.not, bosluk: !!s.bosluk }))),
     };
   }
@@ -1103,7 +1184,7 @@
   function yeniDurum() {
     return {
       surum: 2, gunler: {}, haftalar: {}, aylar: {}, yillar: {}, rutinler: [], zincirler: [],
-      ayarlar: { tema: 'acik', boyut: 'orta', ses: true }, gorulenSurum: null,
+      ayarlar: { tema: 'acik', boyut: 'orta', ses: true, genel: { acik: false, saat: '08:00' } }, gorulenSurum: null,
     };
   }
 
@@ -1161,6 +1242,10 @@
       if (tur === 'gun') x.saat = saatDuzelt(s.saat);
       else x.sol = solDuzelt(s.sol, tur, t);
       Object.assign(x, { metin: yazi(s.metin), not: !!s.not, bosluk: !!s.bosluk });
+      if (tur === 'gun') {
+        x.zil = zilDuzelt(s.zil);
+        if (!sablon) x.zilOzel = !!s.zilOzel;
+      }
       if (!sablon) return Object.assign(x, { bitti: !!s.bitti, istisna: s.istisna ? yazi(s.istisna) : null }, bag(s));
       const capa = kimliklerYaDaBos(s.capa);
       return capa ? Object.assign(x, { capa }) : x;
@@ -1222,6 +1307,7 @@
     if (a.tema === 'koyu') d.ayarlar.tema = 'koyu';
     if (['kucuk', 'orta', 'buyuk', 'cokbuyuk'].includes(a.boyut)) d.ayarlar.boyut = a.boyut;
     if (a.ses === false) d.ayarlar.ses = false;
+    if (nesneMi(a.genel)) d.ayarlar.genel = { acik: !!a.genel.acik, saat: /^([01]\d|2[0-3]):[0-5]\d$/.test(a.genel.saat) ? a.genel.saat : '08:00' };
     if (typeof o.gorulenSurum === 'string') d.gorulenSurum = o.gorulenSurum;
     return d;
   }
@@ -1249,6 +1335,7 @@
     solDeger, bagiKopar, ogeSil, ogeGeriKoy, zamanaGoreYerlestir, siraliDiz, sirala,
     araliklara, sayilara, yilinGunleri, solKirp, birlestir,
     rutinBul, rutinGecerli, gelenRutinler, kezdenBitis, kezSay, gunlerYazisi, rutinSikligi, rutinAdi, rutinDonemi, rutindenMi,
+    zilOlur, zilYazisi, satirBildirimleri, telefonOzeti, widgetIsi,
     birlesikSablon, planiKur, planGetir, rutinleriUygula, rutinKur, rutiniPlandanGuncelle, rutinSil, gunOzeti,
     yeniZincir, zincirBul, zincirArsivle, rutinZinciri, zincirAdi, rutinTamam, zincirGunu, zincirAyi, zincirYaz, zincirDokun, zincirGeriAl, zincirSil,
     haftaBasi, ayEkle, ayinGunSayisi, ayFarki, haftaYazisi, ayYazisi, yilYazisi,

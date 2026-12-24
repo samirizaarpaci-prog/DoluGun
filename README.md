@@ -20,6 +20,8 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
 - **Yapıldı**: kutuya dokununca tik atılır, işin üstü çizilir ve silikleşir. Bir daha dokununca geri alınır.
 - **İstisna**: işin sağındaki kırmızı **[** işaretine dokun ve planın yerine acil çıkan işi yaz. `[İstisna: …]` olarak görünür;
   köşeli parantezler ve "İstisna:" kırmızıdır. Silmek için yazısını temizle.
+- **Bildirim zili**: saati olan işin sağında, **[** işaretinin solunda soluk bir zil durur. Dokununca sallanıp renklenir; bildirim açıktır.
+  İşi basılı tutunca menüde "Zamanında", "… dk önce" ve "Bildirimi kapat" çıkar. Ayrıntı aşağıda.
 - **Saatsiz işler**: tablonun üstüne eklenen onay kutuları o gün yapılacak, saati ve sırası olmayan işlerdir.
 - **Sıra**: satırı basılı tutup sürükle. Basılı tutup bırakırsan ya da satırın noktasına dokunursan satır menüsü açılır:
   üstüne/altına satır, not satırı, istisna, saatsiz işlere taşıma, silme (silineni geri alabilirsin).
@@ -29,7 +31,7 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
 - **Gün menüsü** (⋯): bu planı rutin yap, saate göre sırala, başka bir günün planını getir, bu günü boşalt.
 - **Yapıştırma**: not uygulamasından kopyalanan plan bir satıra yapıştırılınca satırlara bölünür, saatler sola geçer;
   aradaki boş satırlar satır boşluğu olur.
-- **Ayarlar**: açık ya da koyu kâğıt, yazı boyutu (ilk açılışta telefonun yazı boyutuna göre seçilir), yedek dosyası.
+- **Ayarlar**: hesap, genel bildirim ve saati, widget ekleme, açık ya da koyu kâğıt, yazı boyutu (ilk açılışta telefonun yazı boyutuna göre seçilir), yedek dosyası.
 
 ## Sürükleyerek seçmek
 
@@ -84,14 +86,40 @@ Menüden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
   silinirse dolu günü olan zinciri normal zincir olarak kalır.
 - Taş sesi kayıt değildir, uygulama içinde hesapla üretilir (`ses.js`); Ayarlar'dan kapatılabilir.
 
+## Bildirimler
+
+- Zil yalnız günlük planın (ve günlük rutinin) saati olan işlerindedir. Saat aralığında başlangıca göre, ayrı ayrı saatlerde her birine göre
+  gelir. İşaretlenen işin bildirimi gelmez, ekrandaysa kalkar. Bildirime dokununca o günün planı açılır.
+- Rutinden gelen işin zili o günde değiştirilirse yalnız o gün geçerlidir; çıkan "Rutine de uygula" ile rutine geçer.
+- **Genel bildirim**: Ayarlar'dan açılır; her gün seçilen saatte "Gününü kontrol et!".
+- İzin ilk zil açılınca istenir. Tam vaktinde gelmesi için telefonun "Alarmlar ve hatırlatıcılar" izni bir kez önerilir; verilmezse birkaç
+  dakika gecikebilir. Uygulama açılmasa da 31 günün bildirimleri kuruludur; genel bildirim süresizdir.
+
+## Widget
+
+Ana ekranda bugünün planı: saatler, siyah çizgi, onay kutuları. Kutuya dokununca iş işaretlenir (uygulamaya da geçer), başlığa ya da yazıya
+dokununca uygulama açılır. Eklemek için Ayarlar → "Ana ekrana widget ekle". Boyu değiştirilebilir, uygulamanın kâğıt rengine uyar.
+Sayfa her değişiklikte telefona 31 günlük bir özet verir (`telefonOzeti`); widget ve bildirimler bundan çalışır. Widget'ta atılan tik
+bekleme listesine yazılır, sayfa açılınca kayda geçirir (`widgetIsi`).
+
+## Hesap (isteğe bağlı üyelik)
+
+Nefes'teki ve Bilgi Odası'ndaki sistemin aynısı (`hesap.js`): aynı Firebase projesi, aynı hesap, aynı Üye No, yöneticinin Bilgi Odası'ndaki
+"Üyeler" listesi için aynı `users/{uid}` kaydı. Uygulama hesapsız da tam çalışır; planlar hesaba gönderilmez, yedek dosyasına hesap girmez.
+
+- **Firestore kuralları:** yalnız `users/{uid}` kullanılır ve kuralı zaten var; Firebase konsoluna bir şey yapıştırmaya gerek yok.
+- İstekler uygulamanın kabuğundan geçer (`Ag.java`); yalnız Firebase'in üç adresine bağlanır.
+- Gizlilik politikası ve hesap silme sayfası: https://samirizaarpaci-prog.github.io/dolugun/gizlilik.html ve `hesap-silme.html`. Asıl
+  kaynakları `site/dolugun/`; değişiklik orada yapılıp samirizaarpaci-prog.github.io deposundaki `dolugun/` klasörüne kopyalanır.
+
 ## Telefona kurmak
 
 1. Deponun **Releases** sayfasını aç.
 2. En üstteki **DoluGun-1.0.N.apk** dosyasını indirip aç.
 3. "Bilinmeyen uygulamalar" uyarısı çıkarsa bu kaynağa izin ver ve **Yükle**'ye bas.
 
-Yeni sürüm eskisinin üstüne kurulur; kayıtların silinmez. Kayıtlar yalnız telefonda tutulur; uygulamanın hiçbir izni
-(internet izni de) yoktur. Telefon değiştirmeden önce Ayarlar'dan yedek dosyası al.
+Yeni sürüm eskisinin üstüne kurulur; kayıtların silinmez. Kayıtlar yalnız telefonda tutulur; internet
+yalnız isteğe bağlı üyelik için kullanılır. Telefon değiştirmeden önce Ayarlar'dan yedek dosyası al.
 
 ## Dosyalar
 
@@ -101,10 +129,15 @@ Yeni sürüm eskisinin üstüne kurulur; kayıtların silinmez. Kayıtlar yalnı
 | `app/src/main/assets/cekirdek.js` | Kurallar: saat ve gün ayıklama, yapıştırma, rutinler ve çakışmaları, haftalık, aylık, yıllık plan, zincirler, yedek |
 | `app/src/main/assets/mozaik.js` | Zinciri Kırma diyagramı: ayların voronoi deseni ve renkleri |
 | `app/src/main/assets/ses.js` | Üst üste konan iki taşın sesi (hesapla üretilir) |
+| `app/src/main/assets/hesap.js` | Üyelik: Firebase istekleri, oturum, üye kaydı |
 | `app/src/main/assets/uygulama.js` | Ekranlar ve dokunuşlar; **Yenilikler** listesi bu dosyanın başındadır |
 | `app/src/main/assets/stil.css` | Görünüm: çizgili kâğıt, siyah çizgi, onay kutuları, kırmızı istisna |
 | `app/src/main/assets/yazi.css` | Gömülü yazı tipleri (DM Sans, Gelasio) |
-| `app/src/main/java/…/MainActivity.java` | Android kabuğu: tam ekran, geri tuşu, sistem çubukları, titreşim, yedek dosyası |
+| `app/src/main/java/…/MainActivity.java` | Android kabuğu: tam ekran, geri tuşu, sistem çubukları, titreşim, yedek dosyası, izinler |
+| `…/Hatirlatici.java`, `Alici.java` | Bildirimler ve alarmları |
+| `…/PlanWidget.java`, `PlanWidgetServisi.java` | Ana ekran widget'ı |
+| `…/Veri.java`, `Ag.java` | Sayfanın verdiği özet; üyelik istekleri |
+| `site/dolugun/` | Gizlilik politikası ve hesap silme sayfası |
 | `app/src/main/res/` | Simge ve renkler |
 | `araclar/yazi_uret.py` | Yazı tiplerini Türkçe harflere küçültüp `yazi.css` içine gömer |
 | `keys/` | Deneme imza anahtarı |
@@ -121,8 +154,13 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 - Ekranlar: `python3 test/ekran_test.py /tmp/dolugun-ekran` (Playwright ile telefon boyutunda açar; fareyle ve dokunmatik ekran taklidiyle
   yazar, işaretler, sürükler, kaydırır, rutin kurar; ekran görüntüsü alır)
 
+- Android: `deneme` dalına yüklenince GitHub uygulamayı emülatöre kurar; bildirimleri, widget'ı ve üyelik bağlantısını dener
+  (`test/emulator.py`). Android 11 ve 14'te dener; ekran görüntüleri `deneme-ekran-30` ve `deneme-ekran-34` dallarına konur.
+
 ## Sürümler
 
+- **1.0.6** (24 Aralık 2026): Bildirim zili (zamanında ya da … dk önce), her gün "Gününü kontrol et!" genel bildirimi, bugünün planını gösteren
+  ana ekran widget'ı, isteğe bağlı SRA Atölye üyeliği. Yeni izinler: bildirim, alarmlar ve hatırlatıcılar, açılışta çalışma, internet.
 - **1.0.5** (24 Aralık 2026): Zincirler için arşiv: listede arşivleme düğmesi, ⋯ menüsünde “Arşivle”, listenin altında “Arşiv” bölümü.
 - **1.0.4** (24 Aralık 2026): Zinciri Kırma (ay ay voronoi diyagramı, ay renkleri, yarım ve tam gün, geri alma, taş sesi, rutinlerin kendiliğinden
   zinciri); yıllık plan; çakışan rutinlerin birlikte yazılması; haftalık ve aylık rutin; saat, gün ve tarihlerin sürükleyerek seçilmesi; saat

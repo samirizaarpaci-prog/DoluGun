@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingBottom="@dimen/widget_alt" android:background="@drawable/widget_acik" android:clipToOutline="true" android:theme="@android:style/Theme.DeviceDefault">
+    <LinearLayout android:id="@+id/widget_baslik" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="42dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp">
+        <TextView android:id="@+id/widget_tarih" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textStyle="bold" android:textSize="17sp" android:textColor="#23221F" android:maxLines="1" android:text="" />
+        <TextView android:id="@+id/widget_gun" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="14sp" android:textColor="#5F5B52" android:maxLines="1" android:ellipsize="end" android:text="" />
+        <TextView android:id="@+id/widget_sayi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#5F5B52" android:maxLines="1" android:text="" />
+    </LinearLayout>
+    <ImageView android:id="@+id/widget_cizgi" android:layout_width="match_parent" android:layout_height="1dp" android:background="#D2CBBC" android:importantForAccessibility="no" />
+    <ListView android:id="@+id/widget_liste" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:divider="@null" android:dividerHeight="0dp" android:scrollbars="none" android:listSelector="@android:color/transparent" />
+</LinearLayout>

@@ -1,14 +1,22 @@
 package com.sraatolye.dolugun;
 
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
@@ -27,13 +35,17 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * DoluGün uygulamasının Android kabuğu.
  * Uygulamanın kendisi app/src/main/assets/index.html sayfasıdır; bu sınıf onu tam ekran açar, geri tuşunu sayfaya iletir
- * ve sayfanın istediği telefon işlerini yapar: sistem çubuklarının rengi, dokunma titreşimi, yedek dosyası kaydetme ve açma.
- * Uygulamanın hiçbir izni yoktur (internet de yok); kayıtlar yalnız telefonda durur.
+ * ve sayfanın istediği telefon işlerini yapar: sistem çubuklarının rengi, dokunma titreşimi, yedek dosyası kaydetme ve açma,
+ * bildirimler (Hatirlatici), ana ekran widget'ı (PlanWidget), isteğe bağlı üyeliğin istekleri (Ag).
+ * Planlar yalnız telefonda durur; internet yalnız üyelik için kullanılır.
  */
 public class MainActivity extends Activity {
     private static final String SAYFA = "file:///android_asset/index.html";
@@ -41,16 +53,49 @@ public class MainActivity extends Activity {
     private static final int YEDEK_AC = 62;
     private static final int ACIK_KAGIT = 0xFFFBF9F3;
     private static final int KOYU_KAGIT = 0xFF1C1B19;
+    private static final int IZIN = 63;
+    private static final String BILDIRIM_IZNI = "android.permission.POST_NOTIFICATIONS";
+    private static final String GUN = "gun";
     private static final int EN_BUYUK_YEDEK = 30 * 1024 * 1024;
 
     private WebView web;
     private FrameLayout kok;
     private String bekleyenYedek;
     private boolean koyu;
+    private volatile String acilisGunu;
+    private boolean onde;
+    private final ExecutorService ag = Executors.newSingleThreadExecutor();
+    private static WeakReference<MainActivity> acik = new WeakReference<>(null);
+
+    /** Uygulamayı o günün planıyla açan niyet (bildirimden ve widget'tan). */
+    static Intent gunuAc(Context c, String gun) {
+        return new Intent(c, MainActivity.class).putExtra(GUN, gun)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    }
+
+    /** Widget'ta tik atıldı: uygulama o sırada ekrandaysa (bölünmüş ekran) sayfa da yenilenir. */
+    static void widgetDegisti() {
+        MainActivity a = acik.get();
+        if (a != null && a.onde) a.js("window.doluGunOnPlan && window.doluGunOnPlan()");
+    }
+
+    private void acilisGunuAl(Intent i) {
+        String g = i == null ? null : i.getStringExtra(GUN);
+        if (g != null && g.matches("\\d{4}-\\d{2}-\\d{2}")) acilisGunu = g;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        acilisGunuAl(i);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        acik = new WeakReference<>(this);
+        if (savedInstanceState == null) acilisGunuAl(getIntent());
         koyu = tercihler().getBoolean("koyu", false);
         kok = new FrameLayout(this);
         web = new WebView(this);
@@ -135,6 +180,7 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setTextZoom(100); // yazı boyutu uygulamanın kendi ayarından gelir; çizgiler kaymasın
         s.setMediaPlaybackRequiresUserGesture(false); // taş sesi: ses aygıtı parmak değer değmez açılsın, ses gecikmesin
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true); // yalnız deneme paketinde
         s.setUserAgentString(s.getUserAgentString() + " DoluGunApp");
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
@@ -174,13 +220,20 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (web != null) web.onPause();
+        onde = false;
+        if (web != null) {
+            // Son değişiklikler widget'a ve bildirimlere geçsin; sayfa bundan sonra uyur.
+            web.evaluateJavascript("window.doluGunArkaPlan && window.doluGunArkaPlan()", s -> {
+                if (web != null && !onde) web.onPause();
+            });
+        }
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        onde = true;
         if (web != null) {
             web.onResume();
             js("window.doluGunOnPlan && window.doluGunOnPlan()");
@@ -194,11 +247,52 @@ public class MainActivity extends Activity {
             web.destroy();
             web = null;
         }
+        ag.shutdown();
         super.onDestroy();
     }
 
     private void js(String kod) {
         if (web != null) web.evaluateJavascript(kod, null);
+    }
+
+    // ───────────── Bildirim izni ve widget ─────────────
+
+    /** İzin penceresini açar; daha önce kesin "hayır" denmişse telefonun bildirim ayarlarını açar. */
+    private void izinIste() {
+        if (Hatirlatici.izinVar(this)) {
+            izinSonucu();
+            return;
+        }
+        boolean soruldu = tercihler().getBoolean("izinSoruldu", false);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(BILDIRIM_IZNI) != PackageManager.PERMISSION_GRANTED
+                && (!soruldu || shouldShowRequestPermissionRationale(BILDIRIM_IZNI))) {
+            tercihler().edit().putBoolean("izinSoruldu", true).apply();
+            requestPermissions(new String[]{BILDIRIM_IZNI}, IZIN);
+        } else {
+            ayarAc(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int kod, String[] izinler, int[] sonuclar) {
+        super.onRequestPermissionsResult(kod, izinler, sonuclar);
+        if (kod == IZIN) izinSonucu();
+    }
+
+    private void izinSonucu() {
+        js("window.doluGunIzin && window.doluGunIzin(" + Hatirlatici.izinVar(this) + ")");
+    }
+
+    private void ayarAc(Intent i) {
+        try {
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            } catch (Exception e2) {
+                // ayar ekranı açılamadı
+            }
+        }
     }
 
     // ───────────── Yedek dosyası ─────────────
@@ -325,6 +419,68 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void yedekKaydet(String json, String ad) {
             runOnUiThread(() -> yedekKaydetBaslat(json, ad));
+        }
+
+        /** Planın özeti değişti: bildirimler yeniden kurulur, widget yenilenir. */
+        @JavascriptInterface
+        public void telefonVerisi(String json) {
+            Hatirlatici.yeniOzet(getApplicationContext(), json);
+            PlanWidget.yenile(getApplicationContext());
+        }
+
+        /** Widget'ta atılmış, sayfanın henüz almadığı tikler. */
+        @JavascriptInterface
+        public String widgetIsleri() {
+            return Veri.isleriAl(getApplicationContext());
+        }
+
+        /** Bildirimden ya da widget'tan gelindiyse açılacak gün; bir kez verilir. */
+        @JavascriptInterface
+        public String acilisGunu() {
+            String g = acilisGunu;
+            acilisGunu = null;
+            return g == null ? "" : g;
+        }
+
+        @JavascriptInterface
+        public String izinDurumu() {
+            return "{\"izin\":" + Hatirlatici.izinVar(MainActivity.this) + ",\"kesin\":" + Hatirlatici.kesinVar(MainActivity.this) + "}";
+        }
+
+        @JavascriptInterface
+        public void izinIste() {
+            runOnUiThread(MainActivity.this::izinIste);
+        }
+
+        /** Telefonun "Alarmlar ve hatırlatıcılar" ayarı: bildirim dakikası dakikasına gelsin (Android 12 ve sonrası). */
+        @JavascriptInterface
+        public void kesinAyari() {
+            if (Build.VERSION.SDK_INT < 31) return;
+            runOnUiThread(() -> ayarAc(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))));
+        }
+
+        /** Ana ekrana widget eklemeyi önerir. Ana ekran bunu desteklemiyorsa false. */
+        @JavascriptInterface
+        public boolean widgetEkle() {
+            AppWidgetManager m = getSystemService(AppWidgetManager.class);
+            return m != null && m.isRequestPinAppWidgetSupported()
+                    && m.requestPinAppWidget(new ComponentName(MainActivity.this, PlanWidget.class), null, null);
+        }
+
+        /** Üyelik isteği; cevabı window.doluGunAg(no, durum, govde) ile döner. */
+        @JavascriptInterface
+        public void ag(int no, String json) {
+            if (ag.isShutdown()) return;
+            ag.execute(() -> Ag.iste(json, (durum, govde) ->
+                    runOnUiThread(() -> js("window.doluGunAg(" + no + "," + durum + "," + JSONObject.quote(govde) + ")"))));
+        }
+
+        @JavascriptInterface
+        public boolean kopyala(String metin) {
+            ClipboardManager p = getSystemService(ClipboardManager.class);
+            if (p == null) return false;
+            p.setPrimaryClip(ClipData.newPlainText("DoluGün", metin));
+            return true;
         }
 
         @JavascriptInterface

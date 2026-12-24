@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/satir" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <ImageView android:id="@+id/satir_alt" android:layout_width="match_parent" android:layout_gravity="bottom" android:layout_height="1dp" android:background="#E6E1D5" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="38dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp" android:baselineAligned="false">
+        <TextView android:id="@+id/satir_saat" android:layout_width="44dp" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#23221F" android:maxLines="3" android:text="" />
+        <FrameLayout android:id="@+id/satir_hat" android:layout_width="16dp" android:layout_height="match_parent">
+            <LinearLayout android:layout_width="1.8dp" android:layout_height="match_parent" android:layout_gravity="center_horizontal" android:orientation="vertical">
+                <ImageView android:id="@+id/hat_ust" android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+                <ImageView android:id="@+id/hat_alt" android:layout_width="1.8dp" android:layout_height="0dp" android:layout_weight="1" android:background="#23221F" android:importantForAccessibility="no" />
+            </LinearLayout>
+            <ImageView android:id="@+id/hat_nokta" android:layout_width="8dp" android:layout_height="8dp" android:layout_gravity="center" android:src="@drawable/widget_nokta" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <ImageView android:id="@+id/satir_kutu" android:layout_width="40dp" android:layout_height="38dp" android:scaleType="center" android:src="@drawable/widget_kutu" android:contentDescription="Yapılmadı" />
+        <TextView android:id="@+id/satir_metin" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="15sp" android:textColor="#23221F" android:maxLines="3" android:ellipsize="end" android:text="" />
+    </LinearLayout>
+</FrameLayout>
