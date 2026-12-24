@@ -28,7 +28,10 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
 - **Not satırı**: `//` ile başlayan satır kutusuz not satırı olur; başlık ya da açıklama için.
 - **Günler**: sağa sola kaydırarak, ‹ › düğmeleriyle ya da takvimden (üstteki takvim simgesi) günler arasında gezilir.
   Takvimde nokta o günde plan olduğunu, tik hepsinin bittiğini gösterir.
-- **Gün menüsü** (⋯): bu planı rutin yap, saate göre sırala, başka bir günün planını getir, bu günü boşalt.
+- **Gün menüsü** (⋯): bu planı rutin yap, saate göre sırala, başka bir günün planını getir, tamamını kopyala, kopyalananı yapıştır, bu günü boşalt.
+- **Tamamını kopyala / Kopyalananı yapıştır**: her planın, rutinin ve Plan Arşivi'ndeki planın ⋯ menüsünde. Başka güne, başka tür plana ya da
+  rutine yapıştırılır (doluysa sonuna ekle / yerine koy; geri alınır). Yazı olarak telefonun panosuna da geçer; başka uygulamadan kopyalanan
+  yazı da yapıştırılabilir. İşaretler ve istisnalar kopyalanmaz.
 - **Yapıştırma**: not uygulamasından kopyalanan plan bir satıra yapıştırılınca satırlara bölünür, saatler sola geçer;
   aradaki boş satırlar satır boşluğu olur.
 - **Ayarlar**: hesap, genel bildirim ve saati, widget ekleme, açık ya da koyu kâğıt, yazı boyutu (ilk açılışta telefonun yazı boyutuna göre seçilir), yedek dosyası.
@@ -165,6 +168,7 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 ## Sürümler
 
+- **1.0.9** (24 Aralık 2026): Planın, rutinin ve Plan Arşivi'ndeki planın tamamını kopyalama ve yapıştırma.
 - **1.0.8** (24 Aralık 2026): Zinciri Kırma'da şekilsiz, doğal voronoi dizilişi; sayılar her ay sol üstten başlar. Saat seçme ekranı yerine saat
   doğrudan sol sütuna yazılır.
 - **1.0.7** (24 Aralık 2026): Plan Arşivi (başlatılana kadar bekleyen plan ve rutinler); Zinciri Kırma'da her aya ayrı voronoi dizilişi.

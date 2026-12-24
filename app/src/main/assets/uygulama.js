@@ -9,11 +9,19 @@
   const DG = window.DG;
   const MZ = window.MZ;
   const SES = window.SES;
-  const SURUM = '1.0.8';
+  const SURUM = '1.0.9';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
+    {
+      surum: '1.0.9',
+      tarih: '24 Aralık 2026',
+      maddeler: [
+        'Tamamını kopyala: planın, rutinin ya da Plan Arşivi’ndeki planın ⋯ menüsünden bütün satırlar bir kerede kopyalanır. Mesajlara ve notlara da yapıştırabilirsin.',
+        'Kopyalananı yapıştır: aynı menüden başka bir güne, haftaya, aya, yıla ya da rutine yapıştır. Orada satırlar varsa sonuna mı ekleneceği, yerine mi konacağı sorulur; geri alabilirsin.',
+      ],
+    },
     {
       surum: '1.0.8',
       tarih: '24 Aralık 2026',
@@ -127,6 +135,7 @@
     ['Arşiv', 'Ara verdiğin ya da bitirdiğin zinciri yanındaki kutu düğmesiyle arşive koy. Listenin altındaki “Arşiv”de günleriyle birlikte durur; istediğinde geri çıkarırsın. Rutinin zinciri arşivdeyken rutin planlara gelmeye devam eder.'],
     ['Plan Arşivi', 'Plan ya da rutini önceden hazırlayıp sakla. “Başlat”a dokunup başlangıç tarihini seçince planlarına geçer ve arşivden çıkar; o zamana kadar hiçbir güne yazılmaz, bildirimi gelmez. O günde plan varsa silinmez, işler birlikte yazılır.'],
     ['Rutinin zinciri', 'Her rutin için bir zincir kendiliğinden eklenir. Rutinin o günkü bütün işleri işaretlenince taş dolar, biri bile eksikse boş kalır. Haftalık rutin haftanın, aylık rutin ayın bütün taşlarını doldurur. Zinciri ⋯ menüsünden silersen rutin kalır; rutinin ekranından yeniden ekleyebilirsin.'],
+    ['Tamamını kopyalama', 'Planın ya da rutinin ⋯ menüsünden “Tamamını kopyala”ya dokun. Sonra istediğin günün, haftanın ya da rutinin ⋯ menüsünden “Kopyalananı yapıştır” de. Mesaj ve not uygulamalarına da yapıştırılır. İşaretler ve istisnalar kopyalanmaz.'],
     ['Yapıştırma', 'Not uygulamasından kopyaladığın planı bir satıra yapıştırırsan satırlara bölünür, saatler sola geçer.'],
     ['Yedek', 'Kayıtlar yalnız bu telefonda durur. Telefon değiştirmeden önce Ayarlar’dan yedek dosyası al.'],
   ];
@@ -283,6 +292,7 @@
     tasi: cizgi('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', 2),
     indir: cizgi('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'),
     yukle: cizgi('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>'),
+    yapistir: cizgi('<path d="M9 5H7a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3.2" width="6" height="3.8" rx="1.2"/><path d="M12 10.5v6M9.6 14.2 12 16.6l2.4-2.4"/>'),
     bosluk: cizgi('<path d="M4 5.5h16M4 18.5h16M12 8.5v7M9.5 10.5 12 8l2.5 2.5M9.5 13.5 12 16l2.5-2.5"/>'),
     zincir: cizgi('<path d="M10 13.8a4.1 4.1 0 0 0 6 .4l2.7-2.7a4.1 4.1 0 0 0-5.8-5.8l-1.5 1.5"/><path d="M14 10.2a4.1 4.1 0 0 0-6-.4l-2.7 2.7a4.1 4.1 0 0 0 5.8 5.8l1.5-1.5"/>'),
     arsiv: cizgi('<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5.2 9v9a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V9M10 13h4"/>'),
@@ -481,7 +491,7 @@
       rutinler: 'Rutinler', rutin: 'Rutin', arsiv: 'Plan Arşivi', taslak: 'Plan Arşivi', zincirler: 'Zinciri Kırma', zincir: 'Zinciri Kırma', ayarlar: 'Ayarlar', yenilikler: 'Yenilikler', yardim: 'Nasıl kullanılır?', hesap: 'Hesabım',
     };
     el.innerHTML = `<button class="ikon" data-eylem="geri" aria-label="Geri">${IKON.geri}</button><h1 class="kucuk">${kac(basliklar[ui.ekran] || '')}</h1>`
-      + (ui.ekran === 'zincir' ? `<button class="ikon" data-eylem="zincir-menu" aria-label="Menü">${IKON.daha}</button>` : '<span></span>');
+      + (ui.ekran === 'zincir' ? `<button class="ikon" data-eylem="zincir-menu" aria-label="Menü">${IKON.daha}</button>` : ui.ekran === 'rutin' || ui.ekran === 'taslak' ? `<button class="ikon" data-eylem="sablon-menu" aria-label="Menü">${IKON.daha}</button>` : '<span></span>');
   }
 
   function alanCiz(anim) {
@@ -1782,11 +1792,13 @@
     }
     sec.push(['sirala', IKON.sirala, soz.sirala]);
     sec.push(tur === 'gun' ? ['kopyala', IKON.kopya, 'Başka bir günün planını getir'] : ['onceki-getir', IKON.kopya, soz.getir, 'İşaretsiz olarak']);
+    sec.push(...PANO_SECENEKLERI);
     sec.push(['bosalt', IKON.silgi, soz.bosalt, L.length ? soz.gelmez : '', 'kirmizi']);
     menuAc(donemAdi(tur, donem(tur)), sec, planMenusuSecim);
   }
 
   async function planMenusuSecim(secim) {
+    if (panoSecim(secim)) return;
     const [s, rid] = secim.split('/');
     const tur = ui.ekran;
     const soz = SOZ[tur];
@@ -1884,6 +1896,115 @@
     }
     yerindeCiz();
     bildir(soz.getirildi || `${DG.tarihYazisi(kaynak, bugun()).gunAy} gününün planı getirildi.`);
+  }
+
+  // ───────────── Tamamını kopyala, yapıştır ─────────────
+
+  const PANO_SECENEKLERI = [
+    ['pano-kopyala', IKON.kopya, 'Tamamını kopyala'],
+    ['pano-yapistir', IKON.yapistir, 'Kopyalananı yapıştır'],
+  ];
+
+  function panoSecim(s) {
+    if (s === 'pano-kopyala') tamaminiKopyala();
+    else if (s === 'pano-yapistir') kopyalananiYapistir();
+    else return false;
+    return true;
+  }
+
+  async function panoyaYaz(metin) {
+    if (kopru('kopyala', metin) === true) return true;
+    try {
+      await navigator.clipboard.writeText(metin);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function panodanOku() {
+    const m = kopru('panoOku');
+    if (typeof m === 'string') return m;
+    try {
+      return await navigator.clipboard.readText();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** Son kopyalanan plan; uygulama kapanıp açılınca da yapıştırılabilsin diye saklanır. */
+  function panoKaydi() {
+    if (ui.pano) return ui.pano;
+    try {
+      const p = JSON.parse(localStorage.getItem(ANAHTAR + '.pano'));
+      return p && PLAN_TURLERI.includes(p.tur) && typeof p.metin === 'string' && Array.isArray(p.ust) && Array.isArray(p.satirlar) ? p : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function tamaminiKopyala() {
+    bitir();
+    const ctx = baglam();
+    if (!DG.planDolu(ctx.plan)) {
+      bildir('Kopyalanacak satır yok.');
+      return;
+    }
+    ui.pano = DG.planPanosu(ctx.plan, ctx.tur, ctx.donem || (ctx.tur === 'yil' ? ARTIK_YIL : null));
+    try { localStorage.setItem(ANAHTAR + '.pano', JSON.stringify(ui.pano)); } catch (e) { /* yer yok */ }
+    await panoyaYaz(ui.pano.metin);
+    bildir('Tamamı kopyalandı.');
+  }
+
+  /** Kopyalanan planı (ya da başka uygulamadan kopyalanan yazıyı) ekrandaki plana, rutine ya da taslağa koyar. */
+  async function kopyalananiYapistir() {
+    bitir();
+    const okunan = await panodanOku();
+    const ctx = baglam();
+    const gelen = DG.panodanPlan(panoKaydi(), okunan, ctx.tur, ctx.donem);
+    if (!gelen.ust.length && !gelen.satirlar.length) {
+      bildir('Önce bir planı ya da rutini kopyala.');
+      return;
+    }
+    let yerine = false;
+    if (DG.planDolu(ctx.plan)) {
+      const c = await yerSor('Burada zaten satırlar var. Kopyalanan satırlar sona mı eklensin, bunların yerine mi geçsin?');
+      if (!c) return;
+      yerine = c === 'yerine';
+    }
+    const ekran = ui.ekran;
+    const r = sablonum();
+    const t = ctx.donem;
+    const kopya = o => JSON.parse(JSON.stringify(o));
+    // Rutin değişince planlar da değişir; geri alınca planlardaki işaretler de eskisi gibi olsun.
+    const eski = ekran === 'rutin' ? kopya([durum.rutinler, durum.gunler, durum.haftalar, durum.aylar]) : kopya((r ? r.plan : depo(ctx.tur)[t]) || null);
+    const ust = gelen.ust.map(metin => ctx.yeni('ust', { metin }));
+    const satirlar = gelen.satirlar.map(s => Object.assign(ctx.yeni('satirlar', s), s.zil == null ? {} : { zil: s.zil }));
+    if (yerine && !r) {
+      depo(ctx.tur)[t] = Object.assign(DG.bosPlan(), { ust, satirlar, rutinsiz: ctx.rutinler.length > 0 });
+      kaydet();
+    } else {
+      ctx.degistir(() => {
+        if (yerine) ctx.plan.ust = ctx.plan.satirlar = [];
+        ctx.plan.ust = ctx.plan.ust.concat(ust);
+        ctx.plan.satirlar = ctx.plan.satirlar.concat(satirlar);
+      });
+    }
+    yerindeCiz();
+    bildir('Yapıştırıldı.', {
+      ad: 'Geri al',
+      fn: () => {
+        bitir();
+        if (ekran === 'rutin') [durum.rutinler, durum.gunler, durum.haftalar, durum.aylar] = eski;
+        else if (r) r.plan = eski;
+        else if (eski) depo(ctx.tur)[t] = eski;
+        else delete depo(ctx.tur)[t];
+        ui.sanal = null;
+        ui.rutinSurumu++;
+        kaydet();
+        yerindeCiz();
+      },
+    });
   }
 
   /** Getirilen plan nereye gelsin: 'sonuna' | 'yerine' | null (vazgeçildi). */
@@ -2801,13 +2922,7 @@
   async function uyeNoKopyala() {
     const no = HS.oturum() && HS.oturum().no;
     if (!no) return;
-    let tamam = kopru('kopyala', no) === true;
-    if (!tamam) {
-      try {
-        await navigator.clipboard.writeText(no);
-        tamam = true;
-      } catch (e) { /* olmadı */ }
-    }
+    const tamam = await panoyaYaz(no);
     bildir(tamam ? 'Üye No kopyalandı.' : 'Kopyalanamadı. Üye No: ' + no);
   }
 
@@ -3152,6 +3267,7 @@
     if (ey === 'cekmece') cekmeceAc();
     else if (ey === 'takvim') takvimAc();
     else if (ey === 'zincir-menu') zincirMenusu(ui.zincirId);
+    else if (ey === 'sablon-menu') menuAc(ui.ekran === 'rutin' ? 'Rutin' : 'Plan Arşivi', PANO_SECENEKLERI, panoSecim);
     else if (ey === 'geri') window.doluGunGeri();
   }
 

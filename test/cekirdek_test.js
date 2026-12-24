@@ -568,6 +568,34 @@ esit('bozuk zincir ve saat', [DG.durumuDuzelt({ zincirler: [{ ad: 'X', gunler: {
   esit('sütun: anlaşılmayan', ['7.75', '25', 'sabah', '9-', '-9', '9-11-13', '14.00, x'].map(c), Array(7).fill('hata'));
 }
 
+// ── Tamamını kopyalama, yapıştırma ──
+{
+  const S = o => DG.yeniSatir(o);
+  const gun = { ust: [DG.yeniIs({ metin: 'Fatura', bitti: true }), DG.yeniIs({})], satirlar: [
+    S({ saat: '07:30', metin: 'Nefes', bitti: true, zil: 10, k: ['x'] }), S({ bosluk: true }), S({ saat: '14:00,20:00', metin: 'İlaç', istisna: 'unuttum' }),
+    S({ saat: '09:00-11:00', metin: 'Ders' }), S({ metin: '// not', not: true }), S({ metin: 'Çay' }), S({})] };
+  const p = DG.planPanosu(gun, 'gun', '2026-12-24');
+  esit('pano: yazı', p.metin, 'Fatura\n\n07:30 Nefes\n\n14:00, 20:00 İlaç\n09:00-11:00 Ders\n// not\nÇay');
+  const kisalt = g => g.satirlar.map(s => (s.bosluk ? '—' : [JSON.stringify(s.sol), s.metin, s.not ? 'not' : '', s.zil == null ? '' : s.zil].join('|')));
+  const ayni = DG.panodanPlan(p, p.metin.replace(/\n/g, '\r\n') + '\n', 'gun', '2026-12-25');
+  esit('pano: güne', [ayni.ust, kisalt(ayni)], [['Fatura'], ['"07:30"|Nefes||10', '—', '"14:00,20:00"|İlaç||', '"09:00-11:00"|Ders||', 'null|// not|not|', 'null|Çay||']]);
+  esit('pano: okunamazsa uygulamanın kopyası', DG.panodanPlan(p, null, 'gun', null), ayni);
+  esit('pano: haftaya, saat yazıda kalır', kisalt(DG.panodanPlan(p, p.metin, 'hafta', '2026-12-21')).slice(0, 3), ['null|07:30 Nefes||', '—', 'null|14:00, 20:00 İlaç||']);
+  const hafta = DG.panodanPlan(p, p.metin, 'hafta', '2026-12-21');
+  const geri = DG.panodanPlan(DG.planPanosu({ ust: [], satirlar: hafta.satirlar }, 'hafta', '2026-12-21'), null, 'gun', '2026-12-24');
+  esit('pano: haftadan güne saat geri ayrılır', geri.satirlar.map(s => s.sol), ['07:30', null, '14:00,20:00', '09:00-11:00', null, null]);
+  esit('pano: başka yazı kopyalanmışsa o gelir', kisalt(DG.panodanPlan(p, '- 9.00 Süt al\n• Ekmek', 'gun', '2026-12-24')), ['"09:00"|Süt al||', 'null|Ekmek||']);
+  esit('pano: boş', DG.panodanPlan(null, '', 'gun', null), { ust: [], satirlar: [] });
+  for (const [tur, t, L] of [['hafta', '2026-12-21', [[[1, 1]], [[1, 4]], [[1, 1], [5, 5]]]], ['ay', '2027-01', [[[18, 18]], [[18, 24]], [[5, 5], [29, 31]]]], ['yil', '2027', [[[118, 118]], [[118, 224]], [[301, 331]], [[101, 331]]]]]) {
+    const pl = { ust: [], satirlar: L.map((sol, i) => DG.yeniPlanSatiri({ sol, metin: 'İş ' + i })) };
+    const pn = DG.planPanosu(pl, tur, t);
+    esit('pano: ' + tur + ' yazıdan aynı günler', DG.panodanPlan(null, pn.metin, tur, t).satirlar.map(s => [s.sol, s.metin]), L.map((sol, i) => [sol, 'İş ' + i]));
+    esit('pano: ' + tur + ' rutinine', DG.panodanPlan(pn, pn.metin, tur, null).satirlar.map(s => s.sol), L);
+  }
+  const oc = DG.planPanosu({ ust: [], satirlar: [DG.yeniPlanSatiri({ sol: [[29, 31]], metin: 'Kira' })] }, 'ay', '2027-01');
+  esit('pano: kısa aya kırpılır', DG.panodanPlan(oc, null, 'ay', '2027-02').satirlar[0].metin, 'Kira');
+}
+
 // ── Plan Arşivi ──
 {
   const B = '2026-12-24';

@@ -193,6 +193,9 @@ def main():
     kontrol('alarm tam vaktinde', 'window=0' in a, a)
     resim('04-gunluk-plan')
 
+    pano = '07:30 Nefes\n\nÇay içme (ığüşöç)'
+    kontrol('panoya yazıp okuyor', s.js(f"DoluGunAndroid.kopyala({json.dumps(pano)}) && DoluGunAndroid.panoOku()") == pano, s.js('DoluGunAndroid.panoOku()'))
+
     # Üyelik bağlantısı: gerçek Firebase, olmayan hesap
     e = s.js("HS.girisYap('olmayan-deneme@ornek.com', 'deneme12345').then(() => 'girdi', e => e.code + ' ' + e.status)")
     kontrol('üyelik sunucusuna bağlanıyor', e == 'INVALID_LOGIN_CREDENTIALS 400', e)

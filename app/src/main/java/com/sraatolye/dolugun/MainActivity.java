@@ -483,6 +483,19 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        /** Panodaki yazı; yazı yoksa boş. */
+        @JavascriptInterface
+        public String panoOku() {
+            ClipboardManager p = getSystemService(ClipboardManager.class);
+            ClipData d = p == null ? null : p.getPrimaryClip();
+            if (d == null) return "";
+            for (int i = 0; i < d.getItemCount(); i++) {
+                CharSequence m = d.getItemAt(i).getText();
+                if (m != null && m.length() > 0) return m.toString();
+            }
+            return "";
+        }
+
         @JavascriptInterface
         public void yedekAc() {
             runOnUiThread(MainActivity.this::yedekAcBaslat);

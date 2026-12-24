@@ -180,6 +180,7 @@
    * Yazılan satırı ayırır: başta "7.30" gibi bir saat ya da "9.00-11.00" gibi bir aralık varsa saat sütununa geçer; "//" ile başlayan
    * satır not satırıdır. "3 bardak su" gibi saat olmayan sayılar metinde kalır (saat yalnız "S.DD" ya da "S:DD" biçiminde tanınır).
    */
+  const COK_SAAT = /^((?:\d{1,2}[.:]\d{2}(?:\s*[-–—]\s*\d{1,2}[.:]\d{2})?\s*,\s*)+\d{1,2}[.:]\d{2}(?:\s*[-–—]\s*\d{1,2}[.:]\d{2})?)(?:\s+|$)/;
   function satirAyikla(ham) {
     let metin = String(ham == null ? '' : ham).replace(/\s+/g, ' ').trim();
     let saat = null;
@@ -190,6 +191,15 @@
       if (a && (!r[3] || (b && b !== a))) {
         saat = b ? a + '-' + b : a;
         metin = metin.slice(r[0].length).trim();
+      }
+    }
+    // Ayrı saatler: "14:00, 20:00 İlaç"
+    const l = metin.match(COK_SAAT);
+    if (l) {
+      const a = saatSutunuCoz(l[1]);
+      if (a.gecerli) {
+        saat = a.saat;
+        metin = metin.slice(l[0].length).trim();
       }
     }
     if (!gorunurMu(metin)) metin = '';
@@ -1245,6 +1255,53 @@
     };
   }
 
+  // ───────────── Tamamını kopyalama ve yapıştırma ─────────────
+
+  /** Satırın yazı hali; yapıştırılınca aynı saate ya da güne ayrılır: "07:30 Nefes", "Pzt–Per: Proje", "18–24 Oca: Kurs". */
+  function satirYazisi(tur, t, s) {
+    const sol = tur === 'gun' ? (s.saat || '').split(',').join(', ') : tur === 'hafta' ? gunEtiketi(s.sol) : tur === 'ay' ? aralikEtiketi(s.sol) : yilEtiketi(s.sol, t);
+    return (sol ? sol + (tur === 'gun' ? ' ' : ': ') : '') + s.metin;
+  }
+
+  /**
+   * Planın ya da rutinin tamamının kopyası: { tur, metin, ust, satirlar }. metin telefonun panosuna yazılır (saatsiz işler, boş satır,
+   * tablo; satır boşlukları boş satır). Geri kalanı uygulama içine yapıştırmak içindir. İşaretler ve istisnalar kopyaya girmez.
+   */
+  function planPanosu(plan, tur, t) {
+    const ust = plan.ust.filter(isDolu).map(o => o.metin);
+    const satirlar = plan.satirlar.filter(satirKalir).map(s => ({ sol: (tur === 'gun' ? s.saat : s.sol) || null, metin: s.metin, not: !!s.not, bosluk: !!s.bosluk, zil: zilDuzelt(s.zil), yazi: satirYazisi(tur, t, s) }));
+    const metin = ust.concat(ust.length && satirlar.length ? [''] : [], satirlar.map(s => s.yazi)).join('\n').trim();
+    return { tur, metin, ust, satirlar };
+  }
+
+  /**
+   * Yapıştırılacak işler: { ust: [yazı], satirlar: [{ sol, metin, not, bosluk, zil }] }. okunan: telefonun panosundaki yazı (yoksa null).
+   * Pano hâlâ uygulamanın kopyasıysa saatsiz işler ve ziller de gelir; başka yazıysa satırlara ayrılır. Başka tür plana yapıştırılan
+   * satırın saati ya da günü yazının başında kalır. t: hedef dönem; rutinde ve taslakta null.
+   */
+  function panodanPlan(pano, okunan, tur, t) {
+    const duz = m => String(m).replace(/\r/g, '').replace(/\u00a0/g, ' ').trim();
+    const ayikla = m => {
+      const a = tur === 'gun' ? satirAyikla(m) : tur === 'hafta' ? haftaSatirAyikla(m) : tur === 'ay' ? aySatirAyikla(m, t ? ayinGunSayisi(t) : 31) : yilSatirAyikla(m, t || '2028');
+      return { sol: (tur === 'gun' ? a.saat : a.sol) || null, metin: a.metin, not: a.not, bosluk: false, zil: null };
+    };
+    const dis = okunan && gorunurMu(okunan) ? duz(okunan) : '';
+    if (dis && !(pano && duz(pano.metin) === dis)) {
+      const satirlar = metniBol(dis.slice(0, 60000), { ayikla, bosluklu: true }).slice(0, 500);
+      return { ust: [], satirlar: satirlar.map(s => (s.bosluk ? { sol: null, metin: '', not: false, bosluk: true, zil: null } : s)) };
+    }
+    if (!pano) return { ust: [], satirlar: [] };
+    return {
+      ust: pano.ust.slice(),
+      satirlar: pano.satirlar.map(s => {
+        if (s.bosluk || s.not) return { sol: s.not && pano.tur === tur ? s.sol : null, metin: s.not && pano.tur !== tur ? s.yazi : s.metin, not: s.not, bosluk: s.bosluk, zil: null };
+        if (pano.tur !== tur) return ayikla(s.yazi);
+        const sol = tur === 'gun' || tur === 'hafta' || !s.sol ? s.sol : solKirp(tur, t || (tur === 'ay' ? '2028-01' : '2028'), s.sol);
+        return { sol, metin: s.metin, not: false, bosluk: false, zil: tur === 'gun' ? s.zil : null };
+      }),
+    };
+  }
+
   // ───────────── Kayıt ─────────────
 
   function yeniDurum() {
@@ -1412,7 +1469,7 @@
     yeniZincir, zincirBul, zincirArsivle, rutinZinciri, zincirAdi, rutinTamam, zincirGunu, zincirAyi, zincirYaz, zincirDokun, zincirGeriAl, zincirSil,
     haftaBasi, ayEkle, ayinGunSayisi, ayFarki, haftaYazisi, ayYazisi, yilYazisi,
     gunAdiCoz, ayAdiCoz, gunAraligiCoz, aralikCoz, yilAraligiCoz, gunEtiketi, aralikEtiketi, yilEtiketi,
-    haftaSatirAyikla, aySatirAyikla, yilSatirAyikla, gunOzetleri, planKopyasi,
+    haftaSatirAyikla, aySatirAyikla, yilSatirAyikla, gunOzetleri, planKopyasi, planPanosu, panodanPlan,
     yeniDurum, durumuDuzelt, yedekYaz, yedekOku,
   };
 

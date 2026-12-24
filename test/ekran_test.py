@@ -45,6 +45,8 @@ window.DoluGunAndroid = {
   izinDurumu() { return JSON.stringify(window.__izin || { izin: true, kesin: true }); },
   izinIste() { window.__kopru.push(['izinIste']); },
   kesinAyari() { window.__kopru.push(['kesinAyari']); },
+  kopyala(m) { window.__pano = m; return true; },
+  panoOku() { return window.__pano || ''; },
   widgetEkle() { window.__kopru.push(['widgetEkle']); return true; },
 };
 """
@@ -820,6 +822,7 @@ def main():
         bildirimler(p, hatalar)
         uyelik(p, hatalar)
         plan_arsivi(p, hatalar)
+        pano_denemesi(p, hatalar)
         kontrol('sayfa hatası yok', not hatalar, hatalar)
     srv.shutdown()
     basarisiz = [a for a, k in kontroller if not k]
@@ -1619,6 +1622,80 @@ def plan_arsivi(p, hatalar):
     t.ekran('zincirler')
     t.dokun('.zincir-kart', bekle=300)
     t.foto('66-zincir')
+    t.baglam.browser.close()
+
+
+def pano_denemesi(p, hatalar):
+    """1.0.9: planın, rutinin, taslağın tamamını kopyalayıp yapıştırma."""
+    t = Telefon(p, hatalar, '2026-12-24 09:30')
+    s = t.s
+    print('Tamamını kopyala, yapıştır')
+    def plan(secim):
+        t.dokun('[data-eylem="gun-menu"]')
+        t.sec(secim)
+        s.wait_for_timeout(120)
+    def sablon(secim):
+        t.dokun('#ust [data-eylem="sablon-menu"]')
+        t.sec(secim)
+        s.wait_for_timeout(120)
+    sonraki = lambda: t.dokun('.tarih-satiri [data-eylem="sonraki"]', bekle=300)
+    plan('Kopyalananı yapıştır')
+    kontrol('kopya yokken söyler', 'Önce bir planı' in s.inner_text('.bildirim'))
+    plan('Tamamını kopyala')
+    kontrol('boş plan kopyalanmaz', 'Kopyalanacak satır yok' in s.inner_text('.bildirim'))
+    t.dokun('[data-eylem="satir-ekle"] .yazi')
+    t.yaz('7.30 Nefes', '9.00-11.00 Matematik', 'Çay')
+    t.dokun('[data-eylem="gun-menu"]')
+    t.foto('70-plan-menusu')
+    t.sec('Tamamını kopyala')
+    kontrol('yazısı telefonun panosunda', s.evaluate('window.__pano') == '07:30 Nefes\n09:00-11:00 Matematik\nÇay', s.evaluate('window.__pano'))
+    kontrol('kopyalandı bildirimi', 'Tamamı kopyalandı' in s.inner_text('.bildirim'))
+    asil = ['07:30 Nefes', '09:00–11:00 Matematik', 'Çay']
+    sonraki()
+    kontrol('ertesi gün boş', t.tablo() == [])
+    plan('Kopyalananı yapıştır')
+    kontrol('boş güne sormadan yapışır', t.tablo() == asil and s.locator('.pencere').count() == 0, t.tablo())
+    plan('Kopyalananı yapıştır')
+    kontrol('dolu günde nereye geleceği sorulur', s.locator('.pencere').count() == 1)
+    t.foto('71-nereye')
+    t.dokun('.pencere [data-c="sonuna"]', bekle=350)
+    kontrol('sonuna eklendi', t.tablo() == asil * 2, t.tablo())
+    t.dokun('.bildirim button', bekle=250)
+    kontrol('geri alındı', t.tablo() == asil, t.tablo())
+    s.evaluate("window.__pano = '- 8.00 Süt al\\n- Ekmek'")
+    plan('Kopyalananı yapıştır')
+    t.dokun('.pencere [data-c="yerine"]', bekle=350)
+    kontrol('başka uygulamanın yazısı yerine geçti', t.tablo() == ['08:00 Süt al', 'Ekmek'], t.tablo())
+    s.evaluate("window.__pano = JSON.parse(localStorage.getItem('dolugun.pano')).metin")
+    t.ekran('hafta')
+    plan('Kopyalananı yapıştır')
+    kontrol('haftalık plana, saat yazıda', t.tablo() == ['07:30 Nefes', '09:00-11:00 Matematik', 'Çay'], t.tablo())
+    print('Rutinde')
+    t.ekran('rutinler')
+    t.dokun('[data-eylem="rutin-yeni"]', bekle=350)
+    t.dokun('.yaprak [data-eylem="kaydet"]', bekle=350)
+    kontrol('rutin ekranında menü', s.locator('#ust [data-eylem="sablon-menu"]').count() == 1)
+    sablon('Kopyalananı yapıştır')
+    kontrol('rutine yapıştı', t.tablo() == asil and [x['saat'] for x in t.durum()['rutinler'][0]['plan']['satirlar']] == ['07:30', '09:00-11:00', None], t.tablo())
+    t.foto('72-rutin')
+    t.dokun('[data-eylem="satir-ekle"] .yazi')
+    t.yaz('21.00 Kitap')
+    sablon('Tamamını kopyala')
+    kontrol('rutinin tamamı kopyalandı', s.evaluate('window.__pano').endswith('Çay\n21:00 Kitap'), s.evaluate('window.__pano'))
+    sablon('Kopyalananı yapıştır')
+    t.dokun('.pencere [data-c="yerine"]', bekle=350)
+    kontrol('rutinde yerine geçti', t.tablo() == asil + ['21:00 Kitap'], t.tablo())
+    once = t.durum()['gunler']
+    sablon('Kopyalananı yapıştır')
+    t.dokun('.pencere [data-c="sonuna"]', bekle=350)
+    kontrol('rutinde sonuna eklendi', len(t.tablo()) == 8)
+    t.dokun('.bildirim button', bekle=250)
+    kontrol('rutinde geri alındı, planlar aynı', t.tablo() == asil + ['21:00 Kitap'] and t.durum()['gunler'] == once, t.tablo())
+    s.reload()
+    s.wait_for_timeout(300)
+    t.ekran('ay')
+    plan('Kopyalananı yapıştır')
+    kontrol('uygulama yeniden açılınca da yapışır', len(t.tablo()) == 4, t.tablo())
     t.baglam.browser.close()
 
 
