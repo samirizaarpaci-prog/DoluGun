@@ -76,7 +76,9 @@ Menüden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
   Aralık çam yeşili.
 - Güne bir dokunuş: işin yarısı (%50 opaklık). İki dokunuş: tamamı (%100) ve üst üste konan iki taşın sesi. Dokunulmayan gün gridir.
 - Alttaki **Geri al** son dokunuşları sırayla geri alır. Eski bir günü değiştirmek için taşı basılı tut.
-- Sağa sola kaydırınca ay değişir. ⋯ menüsünden ad değiştirilir, zincir silinir.
+- Sağa sola kaydırınca ay değişir. ⋯ menüsünden ad değiştirilir, zincir arşivlenir ya da silinir.
+- **Arşiv:** listede zincirin yanındaki kutu düğmesiyle arşivlenir; listenin altındaki “Arşiv”de günleriyle durur ve aynı yerden geri
+  çıkarılır. Arşivdeki rutin zinciri dolmaya devam eder; rutin de planlara gelmeyi sürdürür.
 - **Rutinler** kendiliğinden zincir olur: rutinin o günkü bütün işleri işaretlenince taş dolar, biri bile eksikse boş kalır. Haftalık rutin
   haftanın, aylık rutin ayın bütün taşlarını doldurur. Bu zincir silinince rutin kalır; rutinin ekranından yeniden eklenebilir. Rutin
   silinirse dolu günü olan zinciri normal zincir olarak kalır.
@@ -121,6 +123,7 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 ## Sürümler
 
+- **1.0.5** (24 Aralık 2026): Zincirler için arşiv: listede arşivleme düğmesi, ⋯ menüsünde “Arşivle”, listenin altında “Arşiv” bölümü.
 - **1.0.4** (24 Aralık 2026): Zinciri Kırma (ay ay voronoi diyagramı, ay renkleri, yarım ve tam gün, geri alma, taş sesi, rutinlerin kendiliğinden
   zinciri); yıllık plan; çakışan rutinlerin birlikte yazılması; haftalık ve aylık rutin; saat, gün ve tarihlerin sürükleyerek seçilmesi; saat
   aralığı ve ayrı ayrı günler; aylık ve yıllık takvimde günleri basılı tutup sürükleyerek iş yazma. Kayıt düzeni değişti: eski kayıtlar açılışta

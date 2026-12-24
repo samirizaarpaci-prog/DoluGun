@@ -457,6 +457,9 @@ dz.zincirler.push(Z);
 esit('zincir: dokunuşlar 0→1→2, sonra değişmez', [DG.zincirDokun(Z, C), DG.zincirDokun(Z, C), DG.zincirDokun(Z, C), Z.gunler[C]], [1, 2, 0, 2]);
 DG.zincirDokun(Z, '2026-12-23');
 esit('zincir: ay', DG.zincirAyi(dz, Z, '2026-12').filter(x => x.hal).map(x => [x.gun, x.hal]), [[23, 1], [24, 2]]);
+esit('zincir: arşive konur, günleri kalır, kayıttan okunur', [DG.zincirArsivle(dz, Z.id, true).arsiv, Object.keys(Z.gunler).length,
+  DG.durumuDuzelt(JSON.parse(JSON.stringify(dz))).zincirler.find(z => z.id === Z.id).arsiv, DG.zincirArsivle(dz, Z.id, false).arsiv, DG.zincirArsivle(dz, 'yok', true)], [true, 2, true, false, null]);
+esit('zincir: eski kayıtta arşiv yok sayılır', DG.durumuDuzelt({ zincirler: [{ ad: 'X' }] }).zincirler[0].arsiv, false);
 esit('zincir: geri al adım adım', [DG.zincirGeriAl(Z), DG.zincirGeriAl(Z), DG.zincirGeriAl(Z), DG.zincirGeriAl(Z), Z.gunler],
   [{ tarih: '2026-12-23', hal: 0 }, { tarih: C, hal: 1 }, { tarih: C, hal: 0 }, null, {}]);
 const R1 = DG.rutinKur(dz, { ad: 'Sabah', gunler: [1, 2, 3, 4, 5], bas: '2026-12-21', bit: null }, null, C);
@@ -476,6 +479,9 @@ esit('rutin: hepsi işaretlenince tamamı (o gün değiştirilen satır da sayı
 esit('rutin: gelmediği günler', DG.zincirAyi(dz, ZR, '2026-12').filter(x => !x.disi).map(x => x.gun), [21, 22, 23, 24, 25, 28, 29, 30, 31]);
 DG.rutinleriUygula(dz, C);
 esit('rutin yeniden kurulunca da sayılır', DG.zincirGunu(dz, ZR, C), 2);
+DG.zincirArsivle(dz, ZR.id, true);
+DG.rutinZinciri(dz, R1);
+esit('arşivdeki rutin zinciri ikinci kez eklenmez, dolmaya devam eder', [dz.zincirler.length, ZR.arsiv, DG.zincirGunu(dz, ZR, C)], [2, true, 2]);
 DG.zincirSil(dz, ZR.id);
 esit('rutin zinciri silinir, rutin kalır', [dz.zincirler.length, dz.rutinler.length, R1.zincirsiz], [1, 1, true]);
 esit('silinen rutin zinciri açılışta geri gelmez', DG.durumuDuzelt(JSON.parse(JSON.stringify(dz))).zincirler.length, 1);

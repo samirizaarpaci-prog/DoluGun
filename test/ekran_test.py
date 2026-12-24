@@ -1214,6 +1214,38 @@ def yeni_planlar(p, hatalar):
     kontrol('geri → zincir listesi', s.locator('.zincir-kart').count() == 5 and 'Aralık: 2 gün tamam' in s.inner_text('.zincir-kart >> nth=4'), s.inner_text('.zincir-kart >> nth=4'))
     t.foto('35-zincirler')
 
+    print('Arşiv')
+    kart = '.zincir-satiri:has-text("Kitap okuma")'
+    kontrol('arşiv altta ve kapalı', s.inner_text('.arsiv-baslik').strip() == 'Arşiv' and s.locator('.arsiv').count() == 0
+            and s.locator('.arsiv-baslik').bounding_box()['y'] > s.locator('[data-eylem="zincir-yeni"]').bounding_box()['y'])
+    t.dokun('.arsiv-baslik', bekle=200)
+    kontrol('boş arşiv bunu söyler', 'Arşivde zincir yok.' in s.inner_text('body'))
+    t.dokun(kart + ' [data-eylem="zincir-arsivle"]', bekle=250)
+    z = [x for x in t.durum()['zincirler'] if x['ad'] == 'Kitap okuma'][0]
+    kontrol('düğme arşive koyar; günler durur', z['arsiv'] and len(z['gunler']) == 2 and s.locator('.arsiv ' + kart).count() == 1
+            and s.locator('.zincir-satiri').count() == 5 and s.inner_text('.arsiv-baslik').strip() == 'Arşiv (1)', s.inner_text('.arsiv-baslik'))
+    t.foto('37-arsiv')
+    t.dokun('.bildirim button', bekle=250)
+    kontrol('bildirimden geri alınır', s.locator('.arsiv .zincir-kart').count() == 0 and s.locator('.zincir-kart').count() == 5)
+    t.dokun(kart + ' [data-eylem="zincir-arsivle"]', bekle=250)
+    s.reload()
+    s.wait_for_timeout(300)
+    t.ekran('zincirler')
+    kontrol('yeniden açılınca arşivde, bölüm kapalı', s.locator('.zincir-kart').count() == 4 and s.inner_text('.arsiv-baslik').strip() == 'Arşiv (1)')
+    t.dokun('.arsiv-baslik', bekle=200)
+    t.dokun('.arsiv .zincir-kart', bekle=300)
+    kontrol('arşivdeki zincir açılır', s.inner_text('.zincir-ad') == 'Kitap okuma' and 'Arşivde.' in s.inner_text('.zincir-alt'))
+    t.dokun('#ust [data-eylem="zincir-menu"]')
+    t.sec('Arşivden çıkar')
+    kontrol('menüden arşivden çıkar, ekranda kalır', s.locator('.zincir-ad').count() == 1 and 'Arşivde.' not in s.inner_text('.zincir-alt'))
+    t.dokun('#ust [data-eylem="zincir-menu"]')
+    t.sec('Arşivle')
+    kontrol('menüden arşivle, listeye döner', s.locator('.zincir-kart').count() >= 4 and s.locator('.zincir-ad').count() == 0 and 'Zincir arşivlendi.' in s.inner_text('.bildirim'))
+    if s.locator('.arsiv').count() == 0:
+        t.dokun('.arsiv-baslik', bekle=200)
+    t.dokun(kart + ' [data-eylem="zincir-cikar"]', bekle=250)
+    kontrol('listeden geri çıkar', s.locator('.zincir-kart').count() == 5 and s.locator('.arsiv .zincir-kart').count() == 0 and not any(x['arsiv'] for x in t.durum()['zincirler']))
+
     print('Rutinin zinciri')
     t.dokun('.zincir-kart:has-text("Hafta içi")', bekle=300)
     kontrol('hafta sonları soluk', s.locator('.tas.disi').count() > 0 and 'disi' in tas(26).get_attribute('class') and 'disi' not in tas(24).get_attribute('class'))

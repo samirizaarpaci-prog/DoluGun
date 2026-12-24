@@ -10,7 +10,7 @@
  *   satir = { id, saat ya da sol, metin, bitti, istisna, not, bosluk, k, r } — tablo satırı
  *   rutin = { id, tur: 'gun'|'hafta'|'ay', ad, gunler: [1..7], bas, bit|null, olusma, zincirsiz,
  *             plan: { ust: [{id, metin}], satirlar: [{id, saat ya da sol, metin, not, bosluk, capa}] } }
- *   zincir = { id, ad, rutin: rutinId|null, gunler: { 'YYYY-MM-DD': 1|2 }, gecmis: [[tarih, öncekiHal]], olusma }
+ *   zincir = { id, ad, rutin: rutinId|null, gunler: { 'YYYY-MM-DD': 1|2 }, gecmis: [[tarih, öncekiHal]], olusma, arsiv }
  *
  * Sol sütun: günlük planda saat: '09:00'; aralıkta '09:00-11:00'; ayrı ayrı saatlerde '09:00,14:00'. Ötekilerde sol, gün
  * aralıklarının listesidir: haftada haftanın günleri ([[1, 5]] = Pazartesi–Cuma, [[1, 1], [5, 5]] = Pazartesi ve Cuma), ayda ayın
@@ -733,11 +733,18 @@
   // ───────────── Zincir (Zinciri Kırma) ─────────────
 
   function yeniZincir(o) {
-    return Object.assign({ id: yeniId(), ad: '', rutin: null, gunler: {}, gecmis: [], olusma: Date.now() }, o || {});
+    return Object.assign({ id: yeniId(), ad: '', rutin: null, gunler: {}, gecmis: [], olusma: Date.now(), arsiv: false }, o || {});
   }
 
   function zincirBul(durum, id) {
     return durum.zincirler.find(z => z.id === id) || null;
+  }
+
+  /** Zinciri arşive koyar ya da arşivden çıkarır; günleri ve rutin bağı aynen kalır. */
+  function zincirArsivle(durum, id, arsivde) {
+    const z = zincirBul(durum, id);
+    if (z) z.arsiv = !!arsivde;
+    return z;
   }
 
   /** Rutini zincirler listesine ekler (yoksa). */
@@ -1207,6 +1214,7 @@
         gunler,
         gecmis: (Array.isArray(z.gecmis) ? z.gecmis : []).filter(x => Array.isArray(x) && TARIH_BICIMI.test(x[0]) && [0, 1, 2].includes(x[1])).slice(-200),
         olusma: +z.olusma || 0,
+        arsiv: !!z.arsiv,
       }));
     }
     for (const r of d.rutinler) if (!r.zincirsiz) rutinZinciri(d, r);
@@ -1242,7 +1250,7 @@
     araliklara, sayilara, yilinGunleri, solKirp, birlestir,
     rutinBul, rutinGecerli, gelenRutinler, kezdenBitis, kezSay, gunlerYazisi, rutinSikligi, rutinAdi, rutinDonemi, rutindenMi,
     birlesikSablon, planiKur, planGetir, rutinleriUygula, rutinKur, rutiniPlandanGuncelle, rutinSil, gunOzeti,
-    yeniZincir, zincirBul, rutinZinciri, zincirAdi, rutinTamam, zincirGunu, zincirAyi, zincirYaz, zincirDokun, zincirGeriAl, zincirSil,
+    yeniZincir, zincirBul, zincirArsivle, rutinZinciri, zincirAdi, rutinTamam, zincirGunu, zincirAyi, zincirYaz, zincirDokun, zincirGeriAl, zincirSil,
     haftaBasi, ayEkle, ayinGunSayisi, ayFarki, haftaYazisi, ayYazisi, yilYazisi,
     gunAdiCoz, ayAdiCoz, gunAraligiCoz, aralikCoz, yilAraligiCoz, gunEtiketi, aralikEtiketi, yilEtiketi,
     haftaSatirAyikla, aySatirAyikla, yilSatirAyikla, gunOzetleri, planKopyasi,

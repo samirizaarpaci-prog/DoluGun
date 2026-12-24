@@ -666,13 +666,19 @@ svg { display: block; }
 .geri-al { flex: none; display: inline-flex; align-items: center; gap: 8px; }
 .geri-al svg { width: 20px; height: 20px; }
 
-.zincir-kart { display: grid; grid-template-columns: calc(var(--satir) * 1.72) minmax(0, 1fr) 24px; align-items: center; column-gap: 12px; width: 100%; height: calc(var(--satir) * 2); text-align: left; }
+.zincir-kart { display: grid; grid-template-columns: calc(var(--satir) * 1.72) minmax(0, 1fr); align-items: center; column-gap: 12px; width: 100%; height: calc(var(--satir) * 2); text-align: left; }
 .zincir-kart > span { display: block; min-width: 0; }
 .zincir-kart .ad, .zincir-kart .bilgi { display: block; height: var(--satir); line-height: var(--satir); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zincir-kart .ad { font-weight: 600; }
 .zincir-kart .bilgi { color: var(--murekkep-2); font-size: 0.86em; }
 .zincir-kart .bilgi svg { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
-.zincir-kart > svg:last-child { width: 20px; height: 20px; color: var(--silik); }
+.zincir-satiri { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; column-gap: 4px; }
+.zincir-satiri > .kucuk-ikon { width: 44px; height: 44px; color: var(--murekkep-2); }
+.arsiv-baslik { display: flex; align-items: center; gap: 10px; width: 100%; height: var(--satir); margin-top: var(--satir); color: var(--murekkep-2); font-weight: 600; text-align: left; }
+.arsiv-baslik span { flex: 1; }
+.arsiv-baslik svg { width: 20px; height: 20px; }
+.arsiv-baslik[aria-expanded='true'] svg:last-child { transform: rotate(90deg); }
+.arsiv .zincir-kart { opacity: 0.66; }
 .mozaik.kucuk { height: calc(var(--satir) * 2 - 5px); background: var(--grenli), var(--kagit); }
 
 /* ───────────── Katman: örtü, yaprak, çekmece, pencere, bildirim ───────────── */

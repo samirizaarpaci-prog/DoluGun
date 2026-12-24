@@ -9,11 +9,19 @@
   const DG = window.DG;
   const MZ = window.MZ;
   const SES = window.SES;
-  const SURUM = '1.0.4';
+  const SURUM = '1.0.5';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
+    {
+      surum: '1.0.5',
+      tarih: '24 Aralık 2026',
+      maddeler: [
+        'Zincirler arşivlenebilir: listede zincirin yanındaki kutu düğmesine dokun ya da zinciri açıp ⋯ menüsünden “Arşivle”yi seç.',
+        'Listenin altındaki “Arşiv”de durur; günleri silinmez. Aynı düğmeyle geri çıkar.',
+      ],
+    },
     {
       surum: '1.0.4',
       tarih: '24 Aralık 2026',
@@ -87,6 +95,7 @@
     ['Yıllık plan', 'Üstte tarihsiz işler, altında on iki ayın takvimi, onun altında tarihli işler. Takvimde ilk günü basılı tutup son güne sürükle; aylar arasında da olur. Ya da “18 Ocak-24 Şubat Proje” yaz. Bir aya dokununca o ayın planı açılır.'],
     ['Rutin', 'Günlük, haftalık ya da aylık planda ⋯ menüsünden “Bu planı rutin yap”: plan seçtiğin günlerde, her hafta ya da her ay kendiliğinden gelir. Aynı güne birden çok rutin gelirse hepsinin işleri yazar. Bir planda yaptığın değişiklik yalnız o planı etkiler; rutini değiştirmek için “Rutini bu plana göre güncelle”yi seç ya da Rutinler’den düzenle.'],
     ['Zinciri Kırma', 'Menüden aç, “Yeni zincir” ile alışkanlığını yaz. Günün taşına bir dokunuş yarısı (soluk renk), iki dokunuş tamamı (tam renk) demektir. Yanlış dokunursan alttaki “Geri al”; eski bir günü değiştirmek için taşı basılı tut. Sağa sola kaydırınca ay değişir.'],
+    ['Arşiv', 'Ara verdiğin ya da bitirdiğin zinciri yanındaki kutu düğmesiyle arşive koy. Listenin altındaki “Arşiv”de günleriyle birlikte durur; istediğinde geri çıkarırsın. Rutinin zinciri arşivdeyken rutin planlara gelmeye devam eder.'],
     ['Rutinin zinciri', 'Her rutin için bir zincir kendiliğinden eklenir. Rutinin o günkü bütün işleri işaretlenince taş dolar, biri bile eksikse boş kalır. Haftalık rutin haftanın, aylık rutin ayın bütün taşlarını doldurur. Zinciri ⋯ menüsünden silersen rutin kalır; rutinin ekranından yeniden ekleyebilirsin.'],
     ['Yapıştırma', 'Not uygulamasından kopyaladığın planı bir satıra yapıştırırsan satırlara bölünür, saatler sola geçer.'],
     ['Yedek', 'Kayıtlar yalnız bu telefonda durur. Telefon değiştirmeden önce Ayarlar’dan yedek dosyası al.'],
@@ -208,6 +217,8 @@
     yukle: cizgi('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/>'),
     bosluk: cizgi('<path d="M4 5.5h16M4 18.5h16M12 8.5v7M9.5 10.5 12 8l2.5 2.5M9.5 13.5 12 16l2.5-2.5"/>'),
     zincir: cizgi('<path d="M10 13.8a4.1 4.1 0 0 0 6 .4l2.7-2.7a4.1 4.1 0 0 0-5.8-5.8l-1.5 1.5"/><path d="M14 10.2a4.1 4.1 0 0 0-6-.4l-2.7 2.7a4.1 4.1 0 0 0 5.8 5.8l1.5-1.5"/>'),
+    arsiv: cizgi('<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5.2 9v9a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V9M10 13h4"/>'),
+    arsivden: cizgi('<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5.2 9v9a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V9M12 17v-5M9.8 14.2 12 12l2.2 2.2"/>'),
     gerial: cizgi('<path d="M8.5 5 4.5 9l4 4"/><path d="M4.5 9h9.7a5.3 5.3 0 0 1 0 10.6H9"/>', 2),
     kalem: cizgi('<path d="M4.5 19.5l1-4L16.2 4.8a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5z"/><path d="M14 7l3 3"/>'),
     guncelle: cizgi('<path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3L19.5 9M19.5 4.5V9H15M19.5 12a7.5 7.5 0 0 1-12.8 5.3L4.5 15M4.5 19.5V15H9"/>'),
@@ -2145,20 +2156,47 @@
     return tam || yarim ? [tam ? tam + ' gün tamam' : '', yarim ? yarim + (tam ? '' : ' gün') + ' yarım' : ''].filter(Boolean).join(', ') : 'henüz boş';
   };
 
+  /** Listedeki bir zincir: dokununca açılır, yanındaki düğme arşive koyar ya da arşivden çıkarır. */
+  function zincirSatiri(z, ay) {
+    const L = DG.zincirAyi(durum, z, ay);
+    const ad = DG.zincirAdi(durum, z);
+    return `<div class="zincir-satiri"><button class="zincir-kart" data-eylem="zincir-ac" data-zincir="${kac(z.id)}">${mozaikSVG(ay, L, true)}<span><span class="ad">${kac(ad)}</span>`
+      + `<span class="bilgi">${z.rutin ? IKON.rutin + 'Rutin · ' : ''}${DG.AYLAR[+ay.slice(5) - 1]}: ${zincirOzeti(L)}</span></span></button>`
+      + `<button class="kucuk-ikon" data-eylem="${z.arsiv ? 'zincir-cikar' : 'zincir-arsivle'}" data-zincir="${kac(z.id)}" aria-label="${kac(ad)}: ${z.arsiv ? 'arşivden çıkar' : 'arşivle'}">${z.arsiv ? IKON.arsivden : IKON.arsiv}</button></div>`;
+  }
+
   function zincirlerHTML() {
     const ay = bugun().slice(0, 7);
+    const acik = durum.zincirler.filter(z => !z.arsiv);
+    const arsivde = durum.zincirler.filter(z => z.arsiv);
     let h = '';
     if (!durum.zincirler.length) {
       h += '<div class="duz soluk">Henüz zincir yok.</div>'
         + '<div class="duz soluk">Her gün yapmak istediğin bir alışkanlık için zincir oluştur. Yaptığın günün taşına dokun; taşlar doldukça zincir uzar.</div>';
+    } else if (!acik.length) {
+      h += '<div class="duz soluk">Bütün zincirler arşivde.</div>';
     }
-    for (const z of durum.zincirler) {
-      const L = DG.zincirAyi(durum, z, ay);
-      h += `<button class="zincir-kart" data-eylem="zincir-ac" data-zincir="${kac(z.id)}">${mozaikSVG(ay, L, true)}<span><span class="ad">${kac(DG.zincirAdi(durum, z))}</span>`
-        + `<span class="bilgi">${z.rutin ? IKON.rutin + 'Rutin · ' : ''}${DG.AYLAR[+ay.slice(5) - 1]}: ${zincirOzeti(L)}</span></span>${IKON.sag}</button>`;
-    }
+    h += acik.map(z => zincirSatiri(z, ay)).join('');
     h += `<div><button class="metin-dugme" data-eylem="zincir-yeni">${IKON.arti}Yeni zincir</button></div>`;
+    h += `<button class="arsiv-baslik" data-eylem="arsiv-ac" aria-expanded="${ui.arsivAcik ? 'true' : 'false'}">${IKON.arsiv}<span>Arşiv${arsivde.length ? ' (' + arsivde.length + ')' : ''}</span>${IKON.sag}</button>`;
+    if (ui.arsivAcik) h += arsivde.length ? `<div class="arsiv">${arsivde.map(z => zincirSatiri(z, ay)).join('')}</div>` : '<div class="duz soluk">Arşivde zincir yok.</div>';
     return h;
+  }
+
+  /** Arşive koyar ya da arşivden çıkarır; bildirimden geri alınır. ciz: değişiklikten sonra ekranı yenileyen iş. */
+  function arsivle(id, arsivde, ciz) {
+    if (!DG.zincirArsivle(durum, id, arsivde)) return;
+    kaydet();
+    titret('kisa');
+    ciz();
+    bildir(arsivde ? 'Zincir arşivlendi.' : 'Zincir arşivden çıkarıldı.', {
+      ad: 'Geri al',
+      fn: () => {
+        DG.zincirArsivle(durum, id, !arsivde);
+        kaydet();
+        yerindeCiz();
+      },
+    });
   }
 
   function zincirHTML() {
@@ -2175,7 +2213,7 @@
         <span class="ay-adi"><span><b>${DG.AYLAR[+ay.slice(5) - 1]}</b> ${ay.slice(0, 4)}</span>${ay === bugun().slice(0, 7) ? '' : '<button class="bugun-dugme" data-eylem="bugune">Bugün</button>'}</span>
         <button class="kucuk-ikon" data-eylem="sonraki" aria-label="Sonraki ay">${IKON.sag}</button></div>
       <div class="mozaik-kap">${mozaikSVG(ay, L)}</div>
-      <div class="zincir-alt"><p><span class="zincir-ozet">${zincirOzeti(L)}</span><small>${not}</small></p>
+      <div class="zincir-alt"><p><span class="zincir-ozet">${zincirOzeti(L)}</span><small>${z.arsiv ? 'Arşivde. ' : ''}${not}</small></p>
         ${r ? `<button class="dugme geri-al" data-eylem="zincir-rutin">${IKON.rutin}Rutini aç</button>` : `<button class="dugme geri-al" data-eylem="zincir-geri"${z.gecmis.length ? '' : ' disabled'}>${IKON.gerial}Geri al</button>`}</div>
     </div>`;
   }
@@ -2285,10 +2323,15 @@
     const r = DG.rutinBul(durum, z.rutin);
     menuAc(DG.zincirAdi(durum, z), [
       r ? ['rutin', IKON.rutin, 'Rutini aç'] : ['ad', IKON.kalem, 'Adını değiştir'],
+      z.arsiv ? ['cikar', IKON.arsivden, 'Arşivden çıkar'] : ['arsivle', IKON.arsiv, 'Arşivle'],
       ['sil', IKON.cop, 'Zinciri sil', r ? 'Rutin silinmez' : '', 'kirmizi'],
     ], async s => {
       if (s === 'rutin') {
         rutinAc(r.id);
+      } else if (s === 'arsivle') {
+        arsivle(z.id, true, () => ekranAc('zincirler'));
+      } else if (s === 'cikar') {
+        arsivle(z.id, false, yerindeCiz);
       } else if (s === 'ad') {
         const ad = await metinSor('Alışkanlığın adı', z.ad, 'Kaydet');
         if (!ad) return;
@@ -2509,6 +2552,9 @@
       case 'tas': tasaDokun(b.dataset.tarih); break;
       case 'zincir-ac': zincirAc(b.dataset.zincir); break;
       case 'zincir-yeni': yeniZincir(); break;
+      case 'zincir-arsivle': arsivle(b.dataset.zincir, true, yerindeCiz); break;
+      case 'zincir-cikar': arsivle(b.dataset.zincir, false, yerindeCiz); break;
+      case 'arsiv-ac': ui.arsivAcik = !ui.arsivAcik; yerindeCiz(); break;
       case 'zincir-geri': zincirGeri(); break;
       case 'zincir-rutin': {
         const z = DG.zincirBul(durum, ui.zincirId);
