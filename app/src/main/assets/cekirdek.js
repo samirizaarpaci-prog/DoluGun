@@ -161,6 +161,22 @@
   }
 
   /**
+   * Sol sütuna elle yazılan saat: '7.45', '745', '9'; aralık '9-11', '9.00 11.00' ya da '09001100'; ayrı saatler '14.00, 20.00'.
+   * Boşsa saat kalkar. Anlaşılmazsa gecerli: false.
+   */
+  function saatSutunuCoz(ham) {
+    const m = String(ham == null ? '' : ham).replace(/[–—]/g, '-').replace(/\s*-\s*/g, '-').trim();
+    if (!m) return { gecerli: true, saat: null };
+    const parcalar = m.split(/\s*;\s*|,\s+|,(?=\d{1,2}[.:]\d{2})/).map(p => {
+      const r = p.match(/^(\d{1,2})(\d{2})(\d{2})(\d{2})$/); // 09001100
+      const [a, b, fazla] = (r ? [r[1] + ':' + r[2], r[3] + ':' + r[4]] : p.split(/-|\s+/)).map(saatCoz);
+      return !a || b === null || fazla !== undefined ? null : b && b !== a ? a + '-' + b : a;
+    });
+    if (parcalar.includes(null)) return { gecerli: false, saat: null };
+    return { gecerli: true, saat: Array.from(new Set(parcalar)).sort().join(',') };
+  }
+
+  /**
    * Yazılan satırı ayırır: başta "7.30" gibi bir saat ya da "9.00-11.00" gibi bir aralık varsa saat sütununa geçer; "//" ile başlayan
    * satır not satırıdır. "3 bardak su" gibi saat olmayan sayılar metinde kalır (saat yalnız "S.DD" ya da "S:DD" biçiminde tanınır).
    */
@@ -1385,7 +1401,7 @@
   const DG = {
     AYLAR, AY_KISA, GUNLER, GUN_KISA, TURLER,
     yeniId, tarihStr, tarihten, gunEkle, haftaGunu, gunFarki, aydakiGunSayisi, kisaTarih, tarihYazisi,
-    saatCoz, dakika, saatAraliklari, araliklardanSaat, saatYazisi, satirAyikla, metniBol,
+    saatCoz, dakika, saatAraliklari, araliklardanSaat, saatYazisi, saatSutunuCoz, satirAyikla, metniBol,
     gorunurMu, bosPlan, yeniIs, yeniSatir, yeniPlanSatiri, isDolu, satirDolu, satirKalir, yapilacak, planDolu,
     solDeger, bagiKopar, ogeSil, ogeGeriKoy, zamanaGoreYerlestir, siraliDiz, sirala,
     araliklara, sayilara, yilinGunleri, solKirp, birlestir,

@@ -559,6 +559,15 @@ esit('bozuk zincir ve saat', [DG.durumuDuzelt({ zincirler: [{ ad: 'X', gunler: {
   esit('widget tiki geri alınır, olmayan iş yok sayılır', [DG.widgetIsi(d, { t: '2026-12-25', a, b: false }), d.gunler['2026-12-25'].satirlar[0].bitti, DG.widgetIsi(d, { t: B, a: 'yok', b: true }), DG.widgetIsi(d, null)], [true, false, false, false]);
 }
 
+// ── Sol sütuna yazılan saat ──
+{
+  const c = m => { const a = DG.saatSutunuCoz(m); return a.gecerli ? a.saat : 'hata'; };
+  esit('sütun: tek saat', ['7.45', '745', '7:45', '7,45', '9', ' 23 ', '', null].map(c), ['07:45', '07:45', '07:45', '07:45', '09:00', '23:00', null, null]);
+  esit('sütun: aralık', ['9-11', '9.00 – 11.30', '9.00 11.00', '09001100', '930-1015', '22-2', '9-9'].map(c), ['09:00-11:00', '09:00-11:30', '09:00-11:00', '09:00-11:00', '09:30-10:15', '22:00-02:00', '09:00']);
+  esit('sütun: ayrı saatler', ['20:00, 14:00', '14.00,20.00', '09:00–11:00, 14:00'].map(c), ['14:00,20:00', '14:00,20:00', '09:00-11:00,14:00']);
+  esit('sütun: anlaşılmayan', ['7.75', '25', 'sabah', '9-', '-9', '9-11-13', '14.00, x'].map(c), Array(7).fill('hata'));
+}
+
 // ── Plan Arşivi ──
 {
   const B = '2026-12-24';
@@ -592,14 +601,22 @@ esit('bozuk zincir ve saat', [DG.durumuDuzelt({ zincirler: [{ ad: 'X', gunler: {
 // ── Zinciri Kırma: her ayın dizilişi başka ──
 {
   const MZ = require('../app/src/main/assets/mozaik.js');
-  // İlk altı taşın yerlerinden parmak izi: aylar birbirine yakın düşmesin, taşlara rahat dokunulsun
   const aylar = Array.from({ length: 12 }, (_, i) => `2026-${i < 9 ? '0' : ''}${i + 1}`);
   const M = aylar.map(ay => MZ.mozaik(ay, DG.ayinGunSayisi(ay), 122));
-  const fark = (a, b) => Math.max(...a.hucreler.slice(0, 28).map((h, i) => Math.hypot(h.x - b.hucreler[i].x, h.y - b.hucreler[i].y)));
+  // Bir ayın taşlarının ötekinde en yakın taşa ortalama uzaklığı: aynı diziliş 0'a yakın çıkar
+  const fark = (a, b) => a.hucreler.reduce((n, h) => n + Math.min(...b.hucreler.map(k => Math.hypot(h.x - k.x, h.y - k.y))), 0) / a.hucreler.length;
   let enAz = Infinity;
   M.forEach((a, i) => M.slice(i + 1).forEach(b => { enAz = Math.min(enAz, fark(a, b)); }));
   esit('mozaik: her ayda gün sayısı kadar taş', M.map(m => m.hucreler.length), aylar.map(DG.ayinGunSayisi));
-  esit('mozaik: iki ay birbirine benzemez, taş dar kalmaz', [enAz > 14, [112, 122, 142].every(boy => [2026, 2027, 2028, 2029].every(yil => aylar.every(ay => MZ.mozaik(yil + ay.slice(4), DG.ayinGunSayisi(yil + ay.slice(4)), boy).enDar > 4.6)))], [true, true]);
+  const hepsi = [112, 122, 142].flatMap(boy => [2026, 2027, 2028, 2029].flatMap(yil => aylar.map(ay => MZ.mozaik(yil + ay.slice(4), DG.ayinGunSayisi(yil + ay.slice(4)), boy))));
+  const kose = (m, x, y) => m.hucreler.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0].gun;
+  esit('mozaik: iki ay birbirine benzemez, taş dar kalmaz', [enAz > 4, hepsi.every(m => m.enDar > 4.6)], [true, true]);
+  esit('mozaik: 1 sol üstte, son gün sağ altta', [hepsi.filter(m => kose(m, 0, 0) !== 1).length, hepsi.filter(m => kose(m, 100, m.boy) !== m.hucreler.length).length], [0, 0]);
+  // Yatayda komşu gibi duran iki taştan soldakinin, alt alta duranlardan üsttekinin sayısı küçüktür.
+  const ters = m => m.hucreler.some(a => m.hucreler.some(b => b.gun < a.gun && Math.hypot(a.x - b.x, a.y - b.y) < 22
+    && ((b.x - a.x > 8 && Math.abs(b.y - a.y) < 3) || (b.y - a.y > 8 && Math.abs(b.x - a.x) < 3))));
+  esit('mozaik: sayılar soldan sağa, yukarıdan aşağıya', hepsi.filter(ters).length, 0);
+  esit('mozaik: ilk sıra 1, 2, 3 diye başlar', hepsi.filter(m => !(m.hucreler[0].x < m.hucreler[1].x && m.hucreler[1].x < m.hucreler[2].x && m.hucreler[2].y < 45)).length, 0);
 }
 
 if (hatalar.length) {

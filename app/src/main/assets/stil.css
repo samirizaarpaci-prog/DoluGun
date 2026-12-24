@@ -276,6 +276,10 @@ svg { display: block; }
   overflow: hidden;
 }
 
+/* Saat yazılırken kutu, uzun yazıda çizginin üstüne doğru büyür. */
+.saat:has(.saat-yazac) { overflow: visible; position: relative; z-index: 2; }
+.saat .saat-yazac { display: block; height: calc(var(--satir) - 2px); line-height: var(--satir); padding: 0 1px; font: inherit; font-variant-numeric: tabular-nums; background: var(--kagit); color: var(--murekkep); text-decoration: none; }
+
 /* Uzun olanlar (saat aralığı, birkaç gün, aylar arası tarih) aynı çizgi aralığına iki üç küçük satır olarak sığar. */
 .saat .sik { display: flex; align-items: center; height: var(--satir); white-space: normal; font-size: 0.8em; line-height: calc(var(--satir) / 3); }
 .saat .sik > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -531,21 +535,11 @@ svg { display: block; }
 
 .takvim-gun.hafta-ici { background: var(--vurgu); border-radius: 0; width: 100%; }
 .secici-ay .takvim-gun { width: 100%; border-radius: 0; }
-.takvim-gun.aralikta, .saat-hucre.aralikta { background: var(--isaret); }
-.secici-ay .takvim-gun.secili, .saat-hucre.secili { background: var(--murekkep); color: var(--kagit); border-radius: 22px; }
-.secici-ay .takvim-gun.sol-uc, .saat-hucre.sol-uc { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.secici-ay .takvim-gun.sag-uc, .saat-hucre.sag-uc { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.takvim-gun.aralikta { background: var(--isaret); }
+.secici-ay .takvim-gun.secili { background: var(--murekkep); color: var(--kagit); border-radius: 22px; }
+.secici-ay .takvim-gun.sol-uc { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.secici-ay .takvim-gun.sag-uc { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
-.saat-izgara { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 2px; margin-top: 12px; }
-.saat-hucre { height: clamp(31px, 4.7vh, 42px); font-size: 0.86em; font-weight: 500; font-variant-numeric: tabular-nums; }
-.saat-hucre.bucuk { font-weight: 400; color: var(--murekkep-2); }
-.saat-hucre.bucuk.secili { color: var(--kagit); }
-.saat-hucre.bucuk.aralikta { color: var(--murekkep); }
-.saat-kutulari { display: grid; grid-template-columns: 1fr 14px 1fr; gap: 10px; align-items: end; }
-.saat-kutulari label span { display: block; font-size: 0.8em; font-weight: 600; color: var(--murekkep-2); margin-bottom: 4px; }
-.saat-kutulari .girdi { text-align: center; font-size: 1.1em; font-variant-numeric: tabular-nums; }
-.saat-kutulari .girdi::placeholder { font-size: 0.82em; color: var(--silik); }
-.saat-kutulari .tire { line-height: 44px; text-align: center; color: var(--murekkep-2); }
 .girdi:disabled { opacity: 0.45; }
 .girdi.hatali { border-color: var(--kirmizi); }
 

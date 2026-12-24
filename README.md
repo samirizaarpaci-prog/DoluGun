@@ -14,9 +14,9 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
   (normal satır olur), basılı tutup menüden "Boşluğu sil" (geri alınabilir), alttaki satırın en başında silme tuşu ya da bir
   satırı sürükleyip boşluğun üstüne bırak (satır boşluğun yerine geçer). Boşluk da basılı tutulup sürüklenerek taşınır.
   Tablonun sonunda kalan boşluklar yazma bitince kendiliğinden silinir.
-- **Saat**: soldaki sütuna dokununca saatler açılır. Parmağını sürükleyince aralık (`09:00–11:00`), tek saate dokununca o saat
-  seçilir; ayrı ayrı dokununca yalnız dokunulanlar (`14:00, 20:00`). Dakika kutulara yazılır (`7.45`, `745`). Satıra `7.30 Nefes` ya da
-  `9.00-11.00 Ders` yazarsan saat kendiliğinden sola geçer. Saat yazmak zorunlu değildir; saatsiz satırlar da sıradadır (noktaları küçüktür).
+- **Saat**: soldaki sütuna dokun ve yaz: `7.45`, `745` ya da `9`. Aralık `9-11`, `9.00 11.00` ya da `09001100`; ayrı saatler `14.00, 20.00`.
+  Enter işin yazısına geçer. Silinirse iş saatsiz kalır. Satıra `7.30 Nefes` ya da `9.00-11.00 Ders` yazarsan saat kendiliğinden sola geçer.
+  Saat yazmak zorunlu değildir; saatsiz satırlar da sıradadır (noktaları küçüktür).
 - **Yapıldı**: kutuya dokununca tik atılır, işin üstü çizilir ve silikleşir. Bir daha dokununca geri alınır.
 - **İstisna**: işin sağındaki kırmızı **[** işaretine dokun ve planın yerine acil çıkan işi yaz. `[İstisna: …]` olarak görünür;
   köşeli parantezler ve "İstisna:" kırmızıdır. Silmek için yazısını temizle.
@@ -35,8 +35,8 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
 
 ## Sürükleyerek seçmek
 
-Saat, haftanın günleri, ayın günleri ve yılın günleri aynı biçimde seçilir: parmağı ilkinden sonuncusuna sürükleyince aradakilerin
-hepsi, tek tek dokununca yalnız dokunulanlar seçilir. Seçili bir güne yeniden dokununca seçimden çıkar. Satırın eski saati ya da günü
+Haftanın günleri, ayın günleri ve yılın günleri aynı biçimde seçilir: parmağı ilkinden sonuncusuna sürükleyince aradakilerin
+hepsi, tek tek dokununca yalnız dokunulanlar seçilir. Seçili bir güne yeniden dokununca seçimden çıkar. Satırın eski günü
 varken yapılan ilk sürükleme onun yerine geçer. Aylık ve yıllık planın takviminde günleri basılı tutup sürükleyince o günlere yeni iş yazılır.
 
 ## Plan Arşivi
@@ -79,7 +79,7 @@ Takvimde ilk günü basılı tutup son güne sürükle; aylar arasında da olur.
 
 Menüden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
 
-- Her ay için ayrı bir voronoi diyagramı vardır; günler taşlardır. On iki ayın dizilişi de farklıdır (petek, eğik, dalga, çiçek, yelpaze…). Her ay tek renkle boyanır: Ocak lacivert, Şubat adaçayı, Mart hardal,
+- Her ay için ayrı bir voronoi diyagramı vardır; günler taşlardır. Taşlar her ay başka, doğal bir dağınıklıkla dizilir; sayılar hep sol üstten başlar, sağ altta biter. Her ay tek renkle boyanır: Ocak lacivert, Şubat adaçayı, Mart hardal,
   Nisan erguvan, Mayıs yaprak yeşili, Haziran kiraz, Temmuz turkuaz, Ağustos kavuniçi, Eylül üzüm moru, Ekim kiremit, Kasım kestane,
   Aralık çam yeşili.
 - Güne bir dokunuş: işin yarısı (%50 opaklık). İki dokunuş: tamamı (%100) ve üst üste konan iki taşın sesi. Dokunulmayan gün gridir.
@@ -165,6 +165,8 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 ## Sürümler
 
+- **1.0.8** (24 Aralık 2026): Zinciri Kırma'da şekilsiz, doğal voronoi dizilişi; sayılar her ay sol üstten başlar. Saat seçme ekranı yerine saat
+  doğrudan sol sütuna yazılır.
 - **1.0.7** (24 Aralık 2026): Plan Arşivi (başlatılana kadar bekleyen plan ve rutinler); Zinciri Kırma'da her aya ayrı voronoi dizilişi.
 - **1.0.6** (24 Aralık 2026): Bildirim zili (zamanında ya da … dk önce), her gün "Gününü kontrol et!" genel bildirimi, bugünün planını gösteren
   ana ekran widget'ı, isteğe bağlı SRA Atölye üyeliği. Yeni izinler: bildirim, alarmlar ve hatırlatıcılar, açılışta çalışma, internet.

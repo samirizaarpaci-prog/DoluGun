@@ -9,17 +9,22 @@
   const DG = window.DG;
   const MZ = window.MZ;
   const SES = window.SES;
-  const SURUM = '1.0.7';
+  const SURUM = '1.0.8';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
     {
+      surum: '1.0.8',
+      tarih: '24 Aralık 2026',
+      maddeler: ['Saat doğrudan yazılır: soldaki sütuna dokun, 7.45 ya da 9-11 yaz. Saat seçme ekranı kalktı.', 'Zinciri Kırma: taşlar her ay başka ve doğal akışında dizilir. Sayılar hep sol üstten başlar, sağ altta biter. Boyadığın günler yerinde.'],
+    },
+    {
       surum: '1.0.7',
       tarih: '24 Aralık 2026',
       maddeler: [
         'Plan Arşivi (sol üstteki menüde): günlük, haftalık, aylık, yıllık plan ya da rutin hazırla. Başlangıç tarihini seçip başlatana kadar orada bekler.',
-        'Zinciri Kırma’da her ayın taşları artık başka dizilir: Ocak petek, Nisan çiçek, Temmuz sarmal, Aralık çam gibi. Boyadığın günler yerinde.',
+        'Zinciri Kırma’da her ayın taşları artık başka dizilir.',
       ],
     },
     {
@@ -101,7 +106,7 @@
 
   const YARDIM = [
     ['Yazmak', 'Satıra dokun ve yaz. Enter bir alt satır açar. Yazmayı bitirmek için boş bir yere dokun ya da geri tuşuna bas.'],
-    ['Saat', 'Soldaki sütuna dokun: saatlerin üzerinde parmağını sürüklersen aralık (09.00–11.00), tek saate dokunursan o saat seçilir. Dakikayı kutuya yazabilirsin. Satıra “7.30 Nefes” ya da “9.00-11.00 Ders” yazarsan saat kendiliğinden sola geçer. Saat yazmak zorunlu değil; işleri sırayla da yazabilirsin.'],
+    ['Saat', 'Soldaki sütuna dokunup saati yaz: 7.45 ya da 745. Aralık için 9-11 ya da 09001100, ayrı saatler için 14.00, 20.00. Silersen iş saatsiz kalır. Satıra “7.30 Nefes” ya da “9.00-11.00 Ders” yazarsan saat kendiliğinden sola geçer. Saat yazmak zorunlu değil; işleri sırayla da yazabilirsin.'],
     ['Yapıldı', 'Kutuya dokun: tik atılır, işin üstü çizilir ve silikleşir. Bir daha dokunursan geri alınır.'],
     ['İstisna', 'İşin sağındaki kırmızı [ işaretine dokun, planın yerine çıkan acil işi yaz. [İstisna: …] olarak görünür. Silmek için yazısını temizle.'],
     ['Saatsiz işler', 'Tablonun üstüne yazdıkların o gün yapılacak, saati ve sırası olmayan işlerdir.'],
@@ -109,7 +114,7 @@
     ['Satır boşluğu', 'Boş satırda Enter’a basınca o satır boşluk olarak kalır, alttaki satırda yazmaya devam edersin. Boşluğu kaldırmak için: içine yaz (dolar), basılı tutup menüden “Boşluğu sil”, alttaki satırın başında silme tuşu ya da bir satırı sürükleyip boşluğun üstüne bırak. Boşluk da basılı tutulup sürüklenebilir.'],
     ['Not satırı', '“//” ile başlayan satır kutusuz not satırı olur; başlık ya da açıklama için.'],
     ['Günler', 'Sağa sola kaydırarak ya da ‹ › ile günler arasında gezersin. Takvimden istediğin güne gidersin.'],
-    ['Sürükleyerek seçmek', 'Saat, gün ve tarih seçerken parmağını ilkinden sonuncusuna sürükle: aradakilerin hepsi seçilir. Tek tek dokunursan yalnız dokundukların seçilir. Seçili bir güne yeniden dokununca seçimden çıkar.'],
+    ['Sürükleyerek seçmek', 'Gün ve tarih seçerken parmağını ilkinden sonuncusuna sürükle: aradakilerin hepsi seçilir. Tek tek dokunursan yalnız dokundukların seçilir. Seçili bir güne yeniden dokununca seçimden çıkar.'],
     ['Haftalık plan', 'Üste günü belirlenmemiş işleri yaz. Tabloda sol sütuna dokunup günleri seç. “Salı-Perşembe Proje”, “Cuma: Temizlik” ya da “Pzt, Cum: Spor” yazınca gün kendiliğinden sola geçer.'],
     ['Aylık plan', 'Üstte ayın takvimi, altında tarihsiz işler, onun altında gün aralıklı işler. Takvimde günleri basılı tutup sürükleyince o günlere iş yazarsın; sol sütundan da seçebilir ya da “18-24 Proje” yazabilirsin. Bir güne dokununca o günün işleri öne çıkar; “Günlük plana git” ile o güne geçersin, geri tuşu aylık plana döndürür.'],
     ['Yıllık plan', 'Üstte tarihsiz işler, altında on iki ayın takvimi, onun altında tarihli işler. Takvimde ilk günü basılı tutup son güne sürükle; aylar arasında da olur. Ya da “18 Ocak-24 Şubat Proje” yaz. Bir aya dokununca o ayın planı açılır.'],
@@ -704,6 +709,10 @@
 
   /** Sol sütun hücresi. Uzun olanlar (saat aralığı, birkaç gün, aylar arası tarih) aynı satıra iki üç küçük satır olarak sığar. */
   function solIc(s, ctx) {
+    const d = duzenBu('satirlar', s.id);
+    if (d && d.alan === 'sol') {
+      return `<input class="yazac saat-yazac" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="40" aria-label="Saat" placeholder="7.45" value="${kac(ctx.sol.yazi(s))}">`;
+    }
     const y = kac(ctx.sol.yazi(s));
     if (!y || !ctx.sol.sik(s)) return y;
     // Gün ile ayın adı ("18 Oca") birbirinden ayrılmaz, satır çizgiden sonra bölünür.
@@ -913,13 +922,16 @@
     if (!o) return;
     if (alan_ === 'istisna' && (ctx.sablon || o.not || o.bitti)) return;
     if (alan_ === 'sol') {
-      if (liste === 'satirlar') solSecici(id);
-      return;
+      if (liste !== 'satirlar') return;
+      if (ctx.tur !== 'gun') {
+        solSecici(id);
+        return;
+      }
     }
     ui.duzen = { liste, id, alan: alan_, el: null };
     ogeYenile(liste, id);
     const el = ogeEl(liste, id);
-    const ed = !el ? null : el.querySelector(alan_ === 'istisna' ? '.i-metin' : '.yazi .yazac');
+    const ed = !el ? null : el.querySelector({ istisna: '.i-metin', sol: '.saat .yazac' }[alan_] || '.yazi .yazac');
     if (!ed) {
       ui.duzen = null;
       return;
@@ -937,6 +949,20 @@
       ed.addEventListener('input', e => metinGirdi(e, ed));
       ed.addEventListener('keydown', e => metinTus(e, ed));
       boyAyarla(ed);
+    } else if (tur === 'sol') {
+      // Uzun yazıda (aralık, birkaç saat) kutu sağa doğru büyür.
+      const genislet = () => { ed.style.width = `max(100%, ${ed.value.length * 0.58 + 0.5}em)`; };
+      ed.addEventListener('input', genislet);
+      ed.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.keyCode !== 13) return;
+        e.preventDefault();
+        // Saatten sonra işin yazısına geçilir; yazı zaten varsa yazma biter.
+        const { liste, id } = ui.duzen || {};
+        const o = id && bul(baglam(), liste, id);
+        if (o && !o.metin.trim()) duzenle(liste, id, 'metin', 'son');
+        else ed.blur();
+      });
+      genislet();
     } else {
       const bitirVeKapat = () => {
         const d = ui.duzen;
@@ -979,6 +1005,8 @@
       const n = ed.value.length;
       const k = konum === 'bas' ? 0 : typeof konum === 'number' ? Math.max(0, Math.min(konum, n)) : n;
       try { ed.setSelectionRange(k, k); } catch (e) { /* olmadı */ }
+    } else if (tur === 'sol') {
+      ed.select(); // yazınca eski saatin yerine geçer
     } else {
       const r = document.createRange();
       r.selectNodeContents(ed);
@@ -1033,6 +1061,21 @@
         silindi = true;
       } else {
         silindi = metniUygula(ctx, d.liste, o, ayik, ayar);
+      }
+    } else if (d.alan === 'sol') {
+      const a = DG.saatSutunuCoz(d.el.value);
+      if (!a.gecerli) {
+        bildir('Saat anlaşılmadı. 7.45 ya da 9-11 gibi yaz.');
+      } else if (!solEsit(a.saat, ctx.sol.deger(o))) {
+        ctx.degistir(() => {
+          ctx.kopar(o);
+          ctx.sol.ata(o, a.saat);
+          if (a.saat) o.bosluk = false;
+        });
+      }
+      if (!doluMu(o, ctx) && !o.bosluk && !(ayar && ayar.bosKalsin)) {
+        ctx.degistir(() => ctx.sil(d.liste, d.id));
+        silindi = true;
       }
     } else {
       const m = d.el.textContent.replace(/\s+/g, ' ').trim();
@@ -1277,9 +1320,7 @@
     const dokun = sira => {
       const yeni = new Set(ayar.sec);
       const varMi = yeni.delete(sira);
-      const aralikta = varMi && (yeni.has(sira - 1) || yeni.has(sira + 1));
-      if (ayar.saat && (varMi ? aralikta : ayar.eski)) yeni.clear();
-      if (!varMi || (ayar.saat && aralikta)) yeni.add(sira);
+      if (!varMi) yeni.add(sira);
       koy(yeni, [sira], false);
     };
     kap.addEventListener('pointerup', birak(false));
@@ -1399,8 +1440,7 @@
     const ctx = baglam();
     const o = bul(ctx, 'satirlar', id);
     if (!o) return;
-    const saat = ctx.tur === 'gun';
-    const S = saat ? null : gunSecici(ctx);
+    const S = gunSecici(ctx);
     const eskiDeger = ctx.sol.deger(o);
     let bitti = false;
     let deger = () => null; // seçimin şimdiki değeri
@@ -1424,9 +1464,9 @@
       ogeYenile('satirlar', id);
       if (!x.metin.trim()) duzenle('satirlar', id, 'metin', 'son');
     };
-    const k = katmanAc('yaprak', `<h2>${saat ? 'Saat kaçta?' : S.baslik}</h2>`
-      + `<p class="aciklama">${saat ? 'Aralık için parmağını sürükle, tek saat için dokun. Dakikayı yukarıya yazabilirsin.' : S.aciklama}</p>`
-      + (saat ? saatSeciciHTML() : S.html)
+    const k = katmanAc('yaprak', `<h2>${S.baslik}</h2>`
+      + `<p class="aciklama">${S.aciklama}</p>`
+      + S.html
       + '<div class="ozet-satiri"><p class="ozet" aria-live="polite"></p><button class="metin-dugme" data-eylem="sec-temizle">Temizle</button></div>'
       + '<div class="dugmeler"><button class="dugme" data-eylem="sec-vazgec">Vazgeç</button><button class="dugme ana" data-eylem="sec-tamam">Tamam</button></div>', (e, el, kayit) => {
       const b = e.target.closest('[data-eylem]');
@@ -1457,10 +1497,6 @@
       k.el.querySelector('[data-eylem="sec-tamam"]').disabled = !gecerli || !(dolu || eskiDeger);
       k.el.querySelector('[data-eylem="sec-temizle"]').hidden = !dolu;
     };
-    if (saat) {
-      ({ deger, temizle } = saatSeciciBagla(k.el, eskiDeger, yenile));
-      return;
-    }
     const izgara = k.el.querySelector('.secici-izgara, .takvim-izgara, .yil-izgara');
     const sec = S.oku(eskiDeger);
     deger = () => (sec.size ? S.yaz(sec) : null);
@@ -1474,102 +1510,6 @@
     };
     surukleSecim(izgara, { sec, eski: !!eskiDeger, degisti: goster, balon: S.balon });
     goster();
-  }
-
-  /** Saat seçici: yarım saatlik hücreler ve dakikası dakikasına yazmak için iki kutu. */
-  function saatSeciciHTML() {
-    let h = '<div class="saat-kutulari"><label><span>Başlangıç</span><input class="girdi" data-s="bas" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="7.45"></label>'
-      + '<span class="tire">–</span><label><span>Bitiş</span><input class="girdi" data-s="bit" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="isteğe bağlı"></label></div><div class="saat-izgara">';
-    for (let i = 0; i < 48; i++) h += `<button class="saat-hucre${i % 2 ? ' bucuk' : ''}" data-sira="${i}" aria-pressed="false">${i < 20 ? '0' : ''}${i >> 1}:${i % 2 ? '30' : '00'}</button>`;
-    return h + '</div>';
-  }
-
-  /**
-   * Hücreler yarım saattir; yazılan tam dakikalar (7.45) hücresinin yanında ayrıca tutulur, hücreye yeniden dokunulunca silinir.
-   * { deger(): seçimin değeri, temizle() } döner.
-   */
-  function saatSeciciBagla(el, deger, yenile) {
-    const izgara = el.querySelector('.saat-izgara');
-    const kutu = { bas: el.querySelector('[data-s="bas"]'), bit: el.querySelector('[data-s="bit"]') };
-    const sec = new Set();
-    const baslar = new Map(); // hücre → başlangıcın tam dakikası
-    const bitisler = new Map();
-    let gecerli = true;
-    const oku = L => {
-      sec.clear();
-      baslar.clear();
-      bitisler.clear();
-      for (const [a, b] of L) {
-        const h1 = Math.floor(a / 30);
-        const h2 = Math.min(47, Math.floor(b / 30));
-        for (let h = h1; h <= h2; h++) sec.add(h);
-        baslar.set(h1, a);
-        bitisler.set(h2, b);
-      }
-    };
-    const araliklar = () => DG.araliklara(Array.from(sec)).map(([a, b]) => {
-      const bas = baslar.has(a) ? baslar.get(a) : a * 30;
-      return [bas, Math.max(bas, bitisler.has(b) ? bitisler.get(b) : b * 30)];
-    });
-    const ozet = L => {
-      if (!L.length) return 'Saat seçilmedi.';
-      const dk = L.length === 1 ? L[0][1] - L[0][0] : 0;
-      const sure = dk ? ` (${[dk >= 60 ? Math.floor(dk / 60) + ' saat' : '', dk % 60 ? dk % 60 + ' dk' : ''].filter(Boolean).join(' ')})` : '';
-      return birlestirVe(DG.saatYazisi(DG.araliklardanSaat(L)).split(', ')).replace(/–/g, ' – ') + sure;
-    };
-    const goster = yazan => {
-      const L = araliklar();
-      secimiBoya(izgara, sec);
-      const tek = L.length === 1 ? DG.araliklardanSaat(L).split('-') : [];
-      if (yazan !== 'bas') kutu.bas.value = tek[0] || '';
-      if (yazan !== 'bit') kutu.bit.value = tek[1] || '';
-      if (!yazan) gecerli = true;
-      for (const x of Object.values(kutu)) {
-        x.disabled = L.length > 1;
-        if (!yazan) x.classList.remove('hatali');
-      }
-      yenile(gecerli ? ozet(L) : 'Saati 7.45 ya da 745 gibi yaz.', L.length > 0, gecerli);
-    };
-    const yazildi = e => {
-      const ad = e.target.dataset.s;
-      if (!ad) return;
-      const a = DG.saatCoz(kutu.bas.value);
-      const b = DG.saatCoz(kutu.bit.value);
-      const hata = { bas: !a && !!(kutu.bas.value.trim() || kutu.bit.value.trim()), bit: !b && !!kutu.bit.value.trim() };
-      for (const x of ['bas', 'bit']) kutu[x].classList.toggle('hatali', hata[x]);
-      gecerli = !hata.bas && !hata.bit;
-      if (gecerli) oku(a ? DG.saatAraliklari(b && b !== a ? a + '-' + b : a) : []);
-      goster(ad);
-    };
-    el.addEventListener('input', yazildi);
-    // Yazma bitince kutu "745" yerine "07:45" göstersin.
-    el.addEventListener('focusout', e => { if (e.target.dataset.s && gecerli) goster(); });
-    el.addEventListener('keydown', e => {
-      if (!e.target.dataset.s || (e.key !== 'Enter' && e.keyCode !== 13)) return;
-      e.preventDefault();
-      if (gecerli && sec.size) el.querySelector('[data-eylem="sec-tamam"]').click();
-    });
-    surukleSecim(izgara, {
-      sec,
-      eski: !!deger,
-      saat: true,
-      degisti: dokunulan => {
-        for (const h of dokunulan) {
-          baslar.delete(h);
-          bitisler.delete(h);
-        }
-        goster();
-      },
-    });
-    oku(DG.saatAraliklari(deger));
-    goster();
-    return {
-      deger: () => DG.araliklardanSaat(araliklar()),
-      temizle: () => {
-        oku([]);
-        goster();
-      },
-    };
   }
 
   function yeniOge(liste, alan_) {
@@ -3539,6 +3479,7 @@
 
   /** Uygulama arka plana geçerken: yazılmakta olan kaydedilir, widget ve bildirimler hemen güncellenir. */
   window.doluGunArkaPlan = function () {
+    if (ui.duzen && ui.duzen.alan === 'sol') bitir();
     taslakKaydet();
     telefonaGonder(true);
   };
