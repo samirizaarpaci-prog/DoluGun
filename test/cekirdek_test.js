@@ -559,6 +559,49 @@ esit('bozuk zincir ve saat', [DG.durumuDuzelt({ zincirler: [{ ad: 'X', gunler: {
   esit('widget tiki geri alınır, olmayan iş yok sayılır', [DG.widgetIsi(d, { t: '2026-12-25', a, b: false }), d.gunler['2026-12-25'].satirlar[0].bitti, DG.widgetIsi(d, { t: B, a: 'yok', b: true }), DG.widgetIsi(d, null)], [true, false, false, false]);
 }
 
+// ── Plan Arşivi ──
+{
+  const B = '2026-12-24';
+  const d = DG.yeniDurum();
+  d.gunler[B] = Object.assign(DG.bosPlan(), { satirlar: [DG.yeniSatir({ saat: '08:00', metin: 'Eski sabah' }), DG.yeniSatir({ saat: '20:00', metin: 'Eski akşam' })] });
+  const ekle = (o, satirlar, ust) => {
+    const a = DG.yeniTaslak(o);
+    a.plan = { ust: (ust || []).map(metin => ({ id: DG.yeniId(), metin })), satirlar: satirlar.map(s => Object.assign({ id: DG.yeniId(), metin: '', not: false, bosluk: false }, s)) };
+    d.arsiv.push(a);
+    return a;
+  };
+  const p = ekle({ tur: 'gun', ad: 'Sınav günü' }, [{ saat: '09:00', metin: 'Tekrar', zil: 10 }], ['Kalem al']);
+  const r = ekle({ tur: 'gun', rutin: true, gunler: [6] }, [{ saat: '10:00', metin: 'Koşu', zil: 0 }]);
+  const y = ekle({ tur: 'yil' }, [{ sol: [[229, 301]], metin: 'Kurs' }]);
+  const bos = ekle({ tur: 'hafta', rutin: true }, []);
+  esit('arşiv: yılın rutini olmaz, adlar', [DG.yeniTaslak({ tur: 'yil', rutin: true }).rutin, d.arsiv.map(DG.taslakAdi)], [false, ['Sınav günü', 'Günlük rutin', 'Yıllık plan', 'Haftalık rutin']]);
+  esit('arşiv: başlamadan planlara, bildirime, rutine karışmaz', [DG.telefonOzeti(d, B + 'T00:00', 31).bildirimler.length, d.rutinler.length, d.zincirler.length, d.gunler[B].satirlar.length], [0, 0, 0, 2]);
+  esit('arşiv: kayıttan aynen okunur', (L => L.map(a => [a.id, a.tur, a.rutin, a.ad, a.gunler, a.plan.ust, a.plan.satirlar.map(s => [s.id, s.metin, s.saat, s.sol, s.zil])]))(DG.durumuDuzelt(JSON.parse(JSON.stringify(d))).arsiv),
+    d.arsiv.map(a => [a.id, a.tur, a.rutin, a.ad, a.gunler, a.plan.ust, a.plan.satirlar.map(s => [s.id, s.metin, s.saat, s.sol, s.zil])]));
+  esit('arşiv: eski kayıtta boş, bozuk kayıt atılır', [DG.durumuDuzelt({ surum: 2 }).arsiv, DG.durumuDuzelt({ arsiv: [null, 5, { tur: 'x' }] }).arsiv.map(a => a.tur)], [[], ['gun']]);
+  esit('arşiv: boş taslak başlamaz', [DG.taslakBaslat(d, bos.id, { bas: '2026-12-21' }, B), d.arsiv.length], [null, 4]);
+  DG.taslakBaslat(d, p.id, { bas: B }, B);
+  esit('arşiv: plan dolu güne araya girer, zili gelir, arşivden çıkar', [d.gunler[B].satirlar.map(s => s.metin), d.gunler[B].ust.map(o => o.metin), d.gunler[B].satirlar[1].zil, DG.taslakBul(d, p.id)], [['Eski sabah', 'Tekrar', 'Eski akşam'], ['Kalem al'], 10, null]);
+  const { rutin } = DG.taslakBaslat(d, r.id, { bas: '2027-01-01', bit: null }, B);
+  const gun = t => DG.planGetir(d, 'gun', t).plan.satirlar.map(s => s.metin);
+  esit('arşiv: rutin seçilen tarihten başlar, zinciri olur', [gun('2026-12-26'), gun('2027-01-02'), gun('2027-01-03'), d.zincirler.map(z => z.rutin === rutin.id)], [[], ['Koşu'], [], [true]]);
+  DG.taslakBaslat(d, y.id, { bas: '2027' }, B);
+  esit('arşiv: 29 Şubat artık olmayan yılda 28 olur', d.yillar['2027'].satirlar.map(s => s.sol), [[[228, 301]]]);
+}
+
+// ── Zinciri Kırma: her ayın dizilişi başka ──
+{
+  const MZ = require('../app/src/main/assets/mozaik.js');
+  // İlk altı taşın yerlerinden parmak izi: aylar birbirine yakın düşmesin, taşlara rahat dokunulsun
+  const aylar = Array.from({ length: 12 }, (_, i) => `2026-${i < 9 ? '0' : ''}${i + 1}`);
+  const M = aylar.map(ay => MZ.mozaik(ay, DG.ayinGunSayisi(ay), 122));
+  const fark = (a, b) => Math.max(...a.hucreler.slice(0, 28).map((h, i) => Math.hypot(h.x - b.hucreler[i].x, h.y - b.hucreler[i].y)));
+  let enAz = Infinity;
+  M.forEach((a, i) => M.slice(i + 1).forEach(b => { enAz = Math.min(enAz, fark(a, b)); }));
+  esit('mozaik: her ayda gün sayısı kadar taş', M.map(m => m.hucreler.length), aylar.map(DG.ayinGunSayisi));
+  esit('mozaik: iki ay birbirine benzemez, taş dar kalmaz', [enAz > 14, [112, 122, 142].every(boy => [2026, 2027, 2028, 2029].every(yil => aylar.every(ay => MZ.mozaik(yil + ay.slice(4), DG.ayinGunSayisi(yil + ay.slice(4)), boy).enDar > 4.6)))], [true, true]);
+}
+
 if (hatalar.length) {
   console.log(hatalar.map(h => 'HATA  ' + h).join('\n'));
   console.log(`${gecen} geçti, ${hatalar.length} hata`);

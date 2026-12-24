@@ -4,13 +4,15 @@
  *
  * Kayıt düzeni (telefonda localStorage "dolugun"):
  *   durum = { surum, gunler: { 'YYYY-MM-DD': plan }, haftalar: { pazartesi: plan }, aylar: { 'YYYY-MM': plan }, yillar: { 'YYYY': plan },
- *             rutinler: [rutin], zincirler: [zincir], ayarlar, gorulenSurum }
+ *             rutinler: [rutin], zincirler: [zincir], arsiv: [taslak], ayarlar, gorulenSurum }
  *   plan  = { ust: [is], satirlar: [satir], rutinler: [rutinId], gizli: [rutinOgeId], rutinsiz }
  *   is    = { id, metin, bitti, k, r }                              — tablonun üstündeki saatsiz (günsüz, tarihsiz), sırasız işler
  *   satir = { id, saat ya da sol, metin, bitti, istisna, not, bosluk, k, r, zil, zilOzel } — tablo satırı
  *   rutin = { id, tur: 'gun'|'hafta'|'ay', ad, gunler: [1..7], bas, bit|null, olusma, zincirsiz,
  *             plan: { ust: [{id, metin}], satirlar: [{id, saat ya da sol, metin, not, bosluk, capa, zil}] } }
  *   zincir = { id, ad, rutin: rutinId|null, gunler: { 'YYYY-MM-DD': 1|2 }, gecmis: [[tarih, öncekiHal]], olusma, arsiv }
+ *   taslak = { id, tur: 'gun'|'hafta'|'ay'|'yil', rutin: true|false, ad, gunler, olusma, plan: rutinin planı gibi } — Plan Arşivi:
+ *             başlangıç tarihi seçilip başlatılana kadar hiçbir plana yazılmaz, bildirimi gelmez
  *
  * Sol sütun: günlük planda saat: '09:00'; aralıkta '09:00-11:00'; ayrı ayrı saatlerde '09:00,14:00'. Ötekilerde sol, gün
  * aralıklarının listesidir: haftada haftanın günleri ([[1, 5]] = Pazartesi–Cuma, [[1, 1], [5, 5]] = Pazartesi ve Cuma), ayda ayın
@@ -748,6 +750,54 @@
     return { toplam, biten };
   }
 
+  // ───────────── Plan Arşivi ─────────────
+
+  /** Arşivde duran, başlatılmamış plan ya da rutin. Yıllık planın rutini olmaz. */
+  function yeniTaslak(o) {
+    const tur = TURLER[o.tur] ? o.tur : 'gun';
+    const gunler = (Array.isArray(o.gunler) ? o.gunler : []).map(Number).filter(g => g >= 1 && g <= 7);
+    return {
+      id: yeniId(),
+      tur,
+      rutin: !!o.rutin && tur !== 'yil',
+      ad: (o.ad || '').trim(),
+      gunler: gunler.length ? Array.from(new Set(gunler)).sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7],
+      olusma: Date.now(),
+      plan: { ust: [], satirlar: [] },
+    };
+  }
+
+  const taslakBul = (durum, id) => durum.arsiv.find(a => a.id === id) || null;
+  const taslakTuru = a => ({ gun: 'Günlük', hafta: 'Haftalık', ay: 'Aylık', yil: 'Yıllık' })[a.tur] + (a.rutin ? ' rutin' : ' plan');
+  const taslakAdi = a => (a.ad && a.ad.trim()) || taslakTuru(a);
+
+  function taslakSil(durum, id) {
+    durum.arsiv = durum.arsiv.filter(a => a.id !== id);
+  }
+
+  /**
+   * Taslağı başlatır ve arşivden çıkarır. ayar: { bas, bit } — dönemler. Rutinse rutin kurulur ve döner. Planse bas dönemine yazılır;
+   * orada plan varsa silinmez, işler araya (saatine, gününe göre) girer.
+   */
+  function taslakBaslat(durum, id, ayar, bugun) {
+    const a = taslakBul(durum, id);
+    if (!a || !planDolu(a.plan)) return null;
+    let r = null;
+    if (a.rutin) {
+      r = rutinKur(durum, { tur: a.tur, ad: a.ad, gunler: a.gunler, bas: ayar.bas, bit: ayar.bit }, null, bugun);
+      r.plan = { ust: a.plan.ust.filter(isDolu), satirlar: a.plan.satirlar.filter(satirKalir) };
+      rutinleriUygula(durum, bugun);
+    } else {
+      const { plan } = planGetir(durum, a.tur, ayar.bas);
+      const yeni = planKopyasi(a.plan, a.tur, ayar.bas);
+      plan.ust = plan.ust.filter(isDolu).concat(yeni.ust);
+      plan.satirlar = zamanaGoreYerlestir(plan.satirlar.filter(satirKalir), yeni.satirlar, s => solDeger(a.tur, s));
+      depo(durum, a.tur)[ayar.bas] = plan;
+    }
+    taslakSil(durum, id);
+    return { rutin: r };
+  }
+
   // ───────────── Bildirimler ve ana ekran widget'ı ─────────────
 
   /** Bildirimin ne zaman geleceği: 'Zamanında', '10 dk önce'. */
@@ -1183,7 +1233,7 @@
 
   function yeniDurum() {
     return {
-      surum: 2, gunler: {}, haftalar: {}, aylar: {}, yillar: {}, rutinler: [], zincirler: [],
+      surum: 2, gunler: {}, haftalar: {}, aylar: {}, yillar: {}, rutinler: [], zincirler: [], arsiv: [],
       ayarlar: { tema: 'acik', boyut: 'orta', ses: true, genel: { acik: false, saat: '08:00' } }, gorulenSurum: null,
     };
   }
@@ -1303,6 +1353,11 @@
       }));
     }
     for (const r of d.rutinler) if (!r.zincirsiz) rutinZinciri(d, r);
+    for (const x of Array.isArray(o.arsiv) ? o.arsiv : []) {
+      if (!nesneMi(x)) continue;
+      const a = yeniTaslak({ tur: x.tur, rutin: x.rutin, ad: yazi(x.ad, 80), gunler: x.gunler });
+      d.arsiv.push(Object.assign(a, { id: yazi(x.id, 80) || a.id, olusma: +x.olusma || 0, plan: planDuzelt(x.plan, a.tur, a.tur === 'yil' ? '2028' : null, true) })); // 2028: artık yıl, 29 Şubat kaybolmasın
+    }
     const a = o.ayarlar || {};
     if (a.tema === 'koyu') d.ayarlar.tema = 'koyu';
     if (['kucuk', 'orta', 'buyuk', 'cokbuyuk'].includes(a.boyut)) d.ayarlar.boyut = a.boyut;
@@ -1335,6 +1390,7 @@
     solDeger, bagiKopar, ogeSil, ogeGeriKoy, zamanaGoreYerlestir, siraliDiz, sirala,
     araliklara, sayilara, yilinGunleri, solKirp, birlestir,
     rutinBul, rutinGecerli, gelenRutinler, kezdenBitis, kezSay, gunlerYazisi, rutinSikligi, rutinAdi, rutinDonemi, rutindenMi,
+    yeniTaslak, taslakBul, taslakTuru, taslakAdi, taslakSil, taslakBaslat,
     zilOlur, zilYazisi, satirBildirimleri, telefonOzeti, widgetIsi,
     birlesikSablon, planiKur, planGetir, rutinleriUygula, rutinKur, rutiniPlandanGuncelle, rutinSil, gunOzeti,
     yeniZincir, zincirBul, zincirArsivle, rutinZinciri, zincirAdi, rutinTamam, zincirGunu, zincirAyi, zincirYaz, zincirDokun, zincirGeriAl, zincirSil,

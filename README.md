@@ -39,6 +39,12 @@ Saat, haftanın günleri, ayın günleri ve yılın günleri aynı biçimde seç
 hepsi, tek tek dokununca yalnız dokunulanlar seçilir. Seçili bir güne yeniden dokununca seçimden çıkar. Satırın eski saati ya da günü
 varken yapılan ilk sürükleme onun yerine geçer. Aylık ve yıllık planın takviminde günleri basılı tutup sürükleyince o günlere yeni iş yazılır.
 
+## Plan Arşivi
+
+Sol üstteki menüden açılır. Günlük, haftalık, aylık, yıllık plan ya da günlük, haftalık, aylık rutin burada önceden hazırlanır. **Başlat**'a
+dokunup başlangıç tarihi seçilene kadar arşivde bekler: hiçbir plana yazılmaz, bildirimi gelmez, zincir olmaz. Başlayınca arşivden çıkar; plan
+seçilen güne (haftaya, aya, yıla) yazılır, rutin Rutinler'e geçer. O dönemde plan varsa silinmez, işler birlikte yazılır.
+
 ## Rutin
 
 Günlük, haftalık ya da aylık planda ⋯ menüsünden **Bu planı rutin yap**:
@@ -73,7 +79,7 @@ Takvimde ilk günü basılı tutup son güne sürükle; aylar arasında da olur.
 
 Menüden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
 
-- Her ay için ayrı bir voronoi diyagramı vardır; günler taşlardır. Her ay tek renkle boyanır: Ocak lacivert, Şubat adaçayı, Mart hardal,
+- Her ay için ayrı bir voronoi diyagramı vardır; günler taşlardır. On iki ayın dizilişi de farklıdır (petek, eğik, dalga, çiçek, yelpaze…). Her ay tek renkle boyanır: Ocak lacivert, Şubat adaçayı, Mart hardal,
   Nisan erguvan, Mayıs yaprak yeşili, Haziran kiraz, Temmuz turkuaz, Ağustos kavuniçi, Eylül üzüm moru, Ekim kiremit, Kasım kestane,
   Aralık çam yeşili.
 - Güne bir dokunuş: işin yarısı (%50 opaklık). İki dokunuş: tamamı (%100) ve üst üste konan iki taşın sesi. Dokunulmayan gün gridir.
@@ -159,6 +165,7 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 ## Sürümler
 
+- **1.0.7** (24 Aralık 2026): Plan Arşivi (başlatılana kadar bekleyen plan ve rutinler); Zinciri Kırma'da her aya ayrı voronoi dizilişi.
 - **1.0.6** (24 Aralık 2026): Bildirim zili (zamanında ya da … dk önce), her gün "Gününü kontrol et!" genel bildirimi, bugünün planını gösteren
   ana ekran widget'ı, isteğe bağlı SRA Atölye üyeliği. Yeni izinler: bildirim, alarmlar ve hatırlatıcılar, açılışta çalışma, internet.
 - **1.0.5** (24 Aralık 2026): Zincirler için arşiv: listede arşivleme düğmesi, ⋯ menüsünde “Arşivle”, listenin altında “Arşiv” bölümü.

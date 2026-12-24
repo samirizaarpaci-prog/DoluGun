@@ -9,11 +9,19 @@
   const DG = window.DG;
   const MZ = window.MZ;
   const SES = window.SES;
-  const SURUM = '1.0.6';
+  const SURUM = '1.0.7';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
+    {
+      surum: '1.0.7',
+      tarih: '24 Aralık 2026',
+      maddeler: [
+        'Plan Arşivi (sol üstteki menüde): günlük, haftalık, aylık, yıllık plan ya da rutin hazırla. Başlangıç tarihini seçip başlatana kadar orada bekler.',
+        'Zinciri Kırma’da her ayın taşları artık başka dizilir: Ocak petek, Nisan çiçek, Temmuz sarmal, Aralık çam gibi. Boyadığın günler yerinde.',
+      ],
+    },
     {
       surum: '1.0.6',
       tarih: '24 Aralık 2026',
@@ -112,6 +120,7 @@
     ['Rutin', 'Günlük, haftalık ya da aylık planda ⋯ menüsünden “Bu planı rutin yap”: plan seçtiğin günlerde, her hafta ya da her ay kendiliğinden gelir. Aynı güne birden çok rutin gelirse hepsinin işleri yazar. Bir planda yaptığın değişiklik yalnız o planı etkiler; rutini değiştirmek için “Rutini bu plana göre güncelle”yi seç ya da Rutinler’den düzenle.'],
     ['Zinciri Kırma', 'Menüden aç, “Yeni zincir” ile alışkanlığını yaz. Günün taşına bir dokunuş yarısı (soluk renk), iki dokunuş tamamı (tam renk) demektir. Yanlış dokunursan alttaki “Geri al”; eski bir günü değiştirmek için taşı basılı tut. Sağa sola kaydırınca ay değişir.'],
     ['Arşiv', 'Ara verdiğin ya da bitirdiğin zinciri yanındaki kutu düğmesiyle arşive koy. Listenin altındaki “Arşiv”de günleriyle birlikte durur; istediğinde geri çıkarırsın. Rutinin zinciri arşivdeyken rutin planlara gelmeye devam eder.'],
+    ['Plan Arşivi', 'Plan ya da rutini önceden hazırlayıp sakla. “Başlat”a dokunup başlangıç tarihini seçince planlarına geçer ve arşivden çıkar; o zamana kadar hiçbir güne yazılmaz, bildirimi gelmez. O günde plan varsa silinmez, işler birlikte yazılır.'],
     ['Rutinin zinciri', 'Her rutin için bir zincir kendiliğinden eklenir. Rutinin o günkü bütün işleri işaretlenince taş dolar, biri bile eksikse boş kalır. Haftalık rutin haftanın, aylık rutin ayın bütün taşlarını doldurur. Zinciri ⋯ menüsünden silersen rutin kalır; rutinin ekranından yeniden ekleyebilirsin.'],
     ['Yapıştırma', 'Not uygulamasından kopyaladığın planı bir satıra yapıştırırsan satırlara bölünür, saatler sola geçer.'],
     ['Yedek', 'Kayıtlar yalnız bu telefonda durur. Telefon değiştirmeden önce Ayarlar’dan yedek dosyası al.'],
@@ -215,6 +224,7 @@
     donusler: [], // geri tuşunun döneceği ekranlar (yıldan aya, aydan güne, zincirden plana gidilince)
     rutinSurumu: 0,
     rutinId: null,
+    taslakId: null,
     zincirId: null,
     zincirAy: bugun().slice(0, 7), // zincirde görünen ay
     takvimAy: null,
@@ -373,10 +383,14 @@
   /** Satır boş mu: ne yazısı ne sol sütunu var. */
   const doluMu = (o, ctx) => !!((o.metin && o.metin.trim()) || ctx.sol.deger(o));
 
-  /** Düzenlenen planın bağlamı: günlük, haftalık, aylık, yıllık plan ya da rutinin planı (sablon). */
+  /** Düzenlenen planın bağlamı: günlük, haftalık, aylık, yıllık plan; rutinin ya da arşivdeki taslağın planı (sablon). */
+  const ARTIK_YIL = '2028'; // yılı belli olmayan taslakta 29 Şubat da seçilebilsin; başlatılınca o yıla uydurulur
+  /** Ekranda düzenlenen rutin ya da Plan Arşivi'ndeki taslak. */
+  const sablonum = () => (ui.ekran === 'rutin' ? DG.rutinBul(durum, ui.rutinId) : ui.ekran === 'taslak' ? DG.taslakBul(durum, ui.taslakId) : null);
   function baglam() {
-    if (ui.ekran === 'rutin') {
-      const r = DG.rutinBul(durum, ui.rutinId);
+    if (ui.ekran === 'rutin' || ui.ekran === 'taslak') {
+      const taslak = ui.ekran === 'taslak';
+      const r = sablonum();
       const plan = r ? r.plan : { ust: [], satirlar: [] };
       const tur = r ? r.tur : 'gun';
       return {
@@ -384,11 +398,12 @@
         donem: null,
         sablon: true,
         plan,
-        rutinler: r ? [r] : [],
-        sol: SOL[tur](null),
+        rutinler: r && !taslak ? [r] : [],
+        sol: SOL[tur](tur === 'yil' ? ARTIK_YIL : null),
         degistir(fn) {
           fn();
-          rutinlerDegisti();
+          if (taslak) kaydet();
+          else rutinlerDegisti();
         },
         kopar() {},
         sil(liste, id) {
@@ -458,7 +473,7 @@
       return;
     }
     const basliklar = {
-      rutinler: 'Rutinler', rutin: 'Rutin', zincirler: 'Zinciri Kırma', zincir: 'Zinciri Kırma', ayarlar: 'Ayarlar', yenilikler: 'Yenilikler', yardim: 'Nasıl kullanılır?', hesap: 'Hesabım',
+      rutinler: 'Rutinler', rutin: 'Rutin', arsiv: 'Plan Arşivi', taslak: 'Plan Arşivi', zincirler: 'Zinciri Kırma', zincir: 'Zinciri Kırma', ayarlar: 'Ayarlar', yenilikler: 'Yenilikler', yardim: 'Nasıl kullanılır?', hesap: 'Hesabım',
     };
     el.innerHTML = `<button class="ikon" data-eylem="geri" aria-label="Geri">${IKON.geri}</button><h1 class="kucuk">${kac(basliklar[ui.ekran] || '')}</h1>`
       + (ui.ekran === 'zincir' ? `<button class="ikon" data-eylem="zincir-menu" aria-label="Menü">${IKON.daha}</button>` : '<span></span>');
@@ -468,10 +483,10 @@
     const a = alan();
     document.body.dataset.ekran = ui.ekran;
     const ekranlar = {
-      gun: gunHTML, hafta: haftaHTML, ay: ayHTML, yil: yilHTML, rutinler: rutinlerHTML, rutin: rutinHTML,
+      gun: gunHTML, hafta: haftaHTML, ay: ayHTML, yil: yilHTML, rutinler: rutinlerHTML, rutin: rutinHTML, arsiv: arsivHTML, taslak: taslakHTML,
       zincirler: zincirlerHTML, zincir: zincirHTML, ayarlar: ayarlarHTML, yenilikler: yeniliklerHTML, yardim: yardimHTML, hesap: hesapHTML,
     };
-    const r = ui.ekran === 'rutin' ? DG.rutinBul(durum, ui.rutinId) : null;
+    const r = sablonum();
     const tur = r ? r.tur : ui.ekran;
     const sinif = ['hafta', 'ay', 'yil'].includes(tur) ? ' tur-' + tur : tur === 'zincir' || tur === 'hesap' ? ' duz-kagit' : '';
     a.innerHTML = `<div class="kagit${sinif}${anim ? ' ' + anim : ''}">${(ekranlar[ui.ekran] || gunHTML)()}</div>`;
@@ -555,14 +570,14 @@
    * Yılın on iki ayı bir arada. Hücreler yılın kaçıncı günü olduğunu taşır (data-sira). isaret(gün): hücrenin sınıfları;
    * ad(ay): ay adının düğmesi. Yıllık planda ve yıllık planın tarih seçicisinde kullanılır.
    */
-  function yilIzgarasi(yil, isaret, ayDugme) {
+  function yilIzgarasi(yil, isaret, ayDugme, yilsiz) {
     const gunler = DG.yilinGunleri(yil);
     let sira = 0;
     let h = '<div class="yil-izgara">';
     for (let a = 1; a <= 12; a++) {
       const ay = yil + '-' + (a < 10 ? '0' : '') + a;
       h += `<div class="yil-ay"${ayDugme ? ` data-eylem="yil-ay" data-ay="${ay}"` : ''}><b>${DG.AYLAR[a - 1]}</b><div class="yil-gunler">`;
-      for (let i = 1; i < DG.haftaGunu(ay + '-01'); i++) h += '<span></span>';
+      for (let i = 1; !yilsiz && i < DG.haftaGunu(ay + '-01'); i++) h += '<span></span>';
       for (; sira < gunler.length && Math.floor(gunler[sira] / 100) === a; sira++) {
         h += `<i class="yil-gun ${isaret(sira, gunler[sira])}" data-sira="${sira}">${gunler[sira] % 100}</i>`;
       }
@@ -1361,16 +1376,17 @@
         ozet: sec => aralikYazisi(DG.araliklara(Array.from(sec)), String) + ad + gunSayisiEki(sec.size),
       };
     }
-    const gunler = DG.yilinGunleri(t);
+    const yil = t || ARTIK_YIL;
+    const gunler = DG.yilinGunleri(yil);
     const yaz = sec => DG.araliklara(Array.from(sec)).map(([a, b]) => [gunler[a], gunler[b]]);
     const ad = i => gunler[i] % 100 + ' ' + DG.AYLAR[Math.floor(gunler[i] / 100) - 1];
     return {
       baslik: 'Hangi tarihler?',
       aciklama: 'Parmağını ilk günden son güne sürükle; aylar arasında da olur. Ayrı ayrı günler için tek tek dokun.',
-      html: yilIzgarasi(t, () => ''),
+      html: yilIzgarasi(yil, () => '', false, !t),
       oku: v => new Set((v || []).flatMap(([a, b]) => gunler.map((g, i) => (g >= a && g <= b ? i : -1)).filter(i => i >= 0))),
       yaz,
-      ozet: sec => birlestirVe(yaz(sec).map(x => DG.yilEtiketi([x], t, true))) + gunSayisiEki(sec.size),
+      ozet: sec => birlestirVe(yaz(sec).map(x => DG.yilEtiketi([x], yil, true))) + gunSayisiEki(sec.size),
       balon: (a, b) => (a === b ? ad(a) : ad(Math.min(a, b)) + ' – ' + ad(Math.max(a, b))),
     };
   }
@@ -2057,6 +2073,7 @@
       + '<div class="cekmece-bolum"></div>'
       + oge('zincirler', IKON.zincir, 'Zinciri Kırma', '', 'zincir')
       + oge('rutinler', IKON.rutin, 'Rutinler', '', 'rutin')
+      + oge('arsiv', IKON.arsiv, 'Plan Arşivi', '', 'taslak')
       + '<div class="cekmece-bolum"></div>'
       + oge('ayarlar', IKON.ayar, 'Ayarlar')
       + oge('yenilikler', IKON.yildiz, 'Yenilikler', yeniSurumVar() ? '<i class="yeni-nokta"></i>' : '')
@@ -2160,7 +2177,8 @@
         if (!gunler.length) bildir('En az bir gün seçili kalmalı.');
         else if (gunler.join() !== r.gunler.join()) {
           r.gunler = gunler;
-          rutinlerDegisti();
+          if (ui.ekran === 'taslak') kaydet();
+          else rutinlerDegisti();
         }
         yerindeCiz();
       },
@@ -2173,11 +2191,12 @@
    */
   function rutinYaprak(ayar) {
     const r = ayar.rutin || null;
+    const taslaktan = ayar.taslak || null;
     const gune = t => (t + '-01').slice(0, 10); // dönemin ilk günü (tarih kutusu için)
     const f = {
-      ad: '',
-      tur: r ? r.tur : ayar.tur || 'gun',
-      gunler: new Set(r ? r.gunler : [1, 2, 3, 4, 5, 6, 7]),
+      ad: taslaktan ? taslaktan.ad : '',
+      tur: (r || taslaktan || ayar).tur || 'gun',
+      gunler: new Set(r || taslaktan ? (r || taslaktan).gunler : [1, 2, 3, 4, 5, 6, 7]),
       bas: gune(r ? r.bas : ayar.kaynak || bugun()),
       bitis: r && r.bit ? 'tarih' : 'surekli',
       bit: null,
@@ -2207,7 +2226,7 @@
     const basla = { gun: 'Başlangıç', hafta: 'Hangi haftadan başlasın?', ay: 'Hangi aydan başlasın?' };
     const ciz_ = el => {
       const kaynakli = yeni && ayar.kaynak;
-      el.querySelector('.form').innerHTML = (yeni
+      el.querySelector('.form').innerHTML = (taslaktan ? `<h2>Ne zaman başlasın?</h2><p class="aciklama">“${kac(DG.taslakAdi(taslaktan))}” başlayınca Plan Arşivi’nden Rutinler’e geçer.</p>` : yeni
         ? `<h2>${kaynakli ? 'Bu planı rutin yap' : 'Yeni rutin'}</h2><p class="aciklama">${{ gun: 'Seçtiğin günlerde', hafta: 'Her hafta', ay: 'Her ay' }[f.tur]} bu plan kendiliğinden gelir. Bir planda yaptığın değişiklik yalnız o planı etkiler.</p>`
           + (kaynakli ? '' : bolumlu('rtur', [['gun', 'Günlük'], ['hafta', 'Haftalık'], ['ay', 'Aylık']], f.tur))
           + `<label class="alan-etiketi" for="r-ad">Adı (isteğe bağlı)</label><input class="girdi" id="r-ad" data-f="ad" maxlength="60" placeholder="${kac(DG.rutinAdi(Object.assign(taslak(), { ad: '' })))}" value="${kac(f.ad)}">`
@@ -2220,7 +2239,7 @@
         + (f.bitis === 'tarih' ? `<div class="bitis-ayari"><input class="girdi" type="date" data-f="bit" min="${f.bas}" value="${f.bit}"></div>` : '')
         + (f.bitis === 'kez' ? `<div class="bitis-ayari"><input class="girdi dar" type="number" inputmode="numeric" min="1" max="999" data-f="kez" value="${kezSayisi()}"><span>${{ gun: 'kez', hafta: 'hafta', ay: 'ay' }[f.tur]} gelsin</span></div>` : '')
         + '<p class="ozet"></p>'
-        + `<div class="dugmeler"><button class="dugme" data-eylem="vazgec">Vazgeç</button><button class="dugme ana" data-eylem="kaydet">${yeni ? 'Rutin yap' : 'Kaydet'}</button></div>`;
+        + `<div class="dugmeler"><button class="dugme" data-eylem="vazgec">Vazgeç</button><button class="dugme ana" data-eylem="kaydet">${taslaktan ? 'Başlat' : yeni ? 'Rutin yap' : 'Kaydet'}</button></div>`;
       const cipler = el.querySelector('.gun-cipleri');
       if (cipler) {
         surukleSecim(cipler, { sec: f.gunler, degisti: () => yenile(el) });
@@ -2270,6 +2289,10 @@
   }
 
   function rutinKaydet(t, ayar) {
+    if (ayar.taslak) {
+      taslakBasladi(ayar.taslak, t.bas, t.bit);
+      return;
+    }
     if (ayar.rutin) {
       Object.assign(ayar.rutin, { bas: t.bas, bit: t.bit });
       rutinlerDegisti();
@@ -2305,6 +2328,132 @@
     kaydet();
     ekranAc('rutinler');
     bildir('Rutin silindi.');
+  }
+
+  // ───────────── Plan Arşivi ─────────────
+
+  function arsivHTML() {
+    let h = '';
+    if (!durum.arsiv.length) {
+      h += '<div class="duz soluk">Arşivin boş.</div>'
+        + '<div class="duz soluk">Planını ya da rutinini önceden hazırla, burada dursun. Başlangıç tarihini seçip başlatınca planlarına geçer.</div>';
+    }
+    for (const a of durum.arsiv.slice().sort((x, y) => y.olusma - x.olusma)) {
+      const satir = a.plan.satirlar.filter(DG.satirDolu).length + a.plan.ust.filter(DG.isDolu).length;
+      const bilgi = [DG.taslakTuru(a), a.rutin && a.tur === 'gun' ? DG.gunlerYazisi(a.gunler) : '', satir ? satir + ' satır' : 'henüz boş'].filter(Boolean).join(' · ');
+      h += `<button class="rutin-kart" data-eylem="taslak-ac" data-taslak="${kac(a.id)}"><span><span class="ad">${kac(DG.taslakAdi(a))}</span><span class="bilgi">${kac(bilgi)}</span></span>${IKON.sag}</button>`;
+    }
+    return h + `<div><button class="metin-dugme" data-eylem="taslak-yeni">${IKON.arti}Yeni plan ya da rutin</button></div>`;
+  }
+
+  function taslakAc(id) {
+    ui.taslakId = id;
+    ekranAc('taslak');
+  }
+
+  function taslakYeni() {
+    menuAc('Ne hazırlayalım?', [
+      ['gun', IKON.gun, 'Günlük plan'], ['hafta', IKON.hafta, 'Haftalık plan'], ['ay', IKON.ay, 'Aylık plan'], ['yil', IKON.yil, 'Yıllık plan'],
+      ['gun/rutin', IKON.rutin, 'Günlük rutin', 'Seçtiğin günlerde gelir'], ['hafta/rutin', IKON.rutin, 'Haftalık rutin', 'Her hafta gelir'], ['ay/rutin', IKON.rutin, 'Aylık rutin', 'Her ay gelir'],
+    ], s => {
+      const [tur, rutin] = s.split('/');
+      const a = DG.yeniTaslak({ tur, rutin: !!rutin });
+      durum.arsiv.push(a);
+      kaydet();
+      taslakAc(a.id);
+    });
+  }
+
+  function taslakHTML() {
+    const a = sablonum();
+    if (!a) return '<div class="duz soluk">Bu plan artık arşivde değil.</div>';
+    let h = `<input class="ad-girdisi" data-alan="rutin-ad" maxlength="60" enterkeyhint="done" placeholder="${kac(DG.taslakTuru(a))} (ad ver)" value="${kac(a.ad)}">`;
+    if (a.rutin && a.tur === 'gun') h += `<div class="secim-satiri gunler">${gunCipleri()}</div>`;
+    h += `<div class="duz soluk">${DG.taslakTuru(a)} · henüz başlamadı</div>`;
+    h += planHTML(baglam());
+    h += '<div class="bosluk"></div>'
+      + '<button class="dugme ana genis" data-eylem="taslak-baslat">Başlat</button>'
+      + '<div class="bosluk"></div>'
+      + `<div><button class="metin-dugme" data-eylem="rutin-sirala">${IKON.sirala}${SOZ[a.tur].sirala}</button></div>`
+      + `<div><button class="metin-dugme kirmizi" data-eylem="taslak-sil">${IKON.cop}Arşivden sil</button></div>`;
+    return h;
+  }
+
+  function taslakBaslatSor() {
+    bitir();
+    const a = sablonum();
+    if (!a) return;
+    if (!DG.planDolu(a.plan)) {
+      bildir('Önce planını yaz.');
+      return;
+    }
+    if (a.rutin) {
+      rutinYaprak({ taslak: a });
+      return;
+    }
+    const b = bugun();
+    let tarih = b;
+    const soru = { gun: 'Hangi gün başlasın?', hafta: 'Hangi hafta başlasın?', ay: 'Hangi ay başlasın?', yil: 'Hangi yıl başlasın?' }[a.tur];
+    const t = () => DG.TURLER[a.tur].donem(tarih);
+    // Yılda gün aranmasın diye bu yıldan başlayarak birkaç yıl düğme olarak gelir.
+    const yillar = Array.from({ length: 4 }, (_, i) => String(+b.slice(0, 4) + i));
+    const k = katmanAc('yaprak', `<h2>${soru}</h2><p class="aciklama">“${kac(DG.taslakAdi(a))}” başlayınca Plan Arşivi’nden çıkar, planlarına geçer.</p>`
+      + (a.tur === 'yil' ? `<div class="dakika-hazir">${yillar.map(y => `<button class="cip" data-yil="${y}">${y}</button>`).join('')}</div>`
+        : `<input class="girdi" type="date" aria-label="Başlangıç tarihi" min="${b}" value="${b}">`)
+      + '<p class="ozet"></p><div class="dugmeler"><button class="dugme" data-eylem="vazgec">Vazgeç</button><button class="dugme ana" data-eylem="baslat">Başlat</button></div>', (e, el, kayit) => {
+      const d = e.target.closest('button');
+      if (!d) return;
+      if (d.dataset.yil) {
+        tarih = d.dataset.yil === b.slice(0, 4) ? b : d.dataset.yil + '-01-01';
+        yenile();
+      } else {
+        katmanKapat(kayit);
+        if (d.dataset.eylem === 'baslat') taslakBasladi(a, t(), null);
+      }
+    });
+    const yenile = () => {
+      const dolu = DG.planDolu(DG.planGetir(durum, a.tur, t()).plan);
+      k.el.querySelector('.ozet').textContent = `${donemAdi(a.tur, t())} planına yazılır.` + (dolu ? ' Orada plan var; silinmez, işler birlikte yazılır.' : '');
+      for (const d of k.el.querySelectorAll('[data-yil]')) d.classList.toggle('secili', d.dataset.yil === t());
+    };
+    k.el.addEventListener('input', e => {
+      const gecerli = /^\d{4}-\d{2}-\d{2}$/.test(e.target.value) && e.target.value >= b;
+      k.el.querySelector('[data-eylem="baslat"]').disabled = !gecerli;
+      if (gecerli) {
+        tarih = e.target.value;
+        yenile();
+      } else k.el.querySelector('.ozet').textContent = 'Bugünü ya da sonraki bir günü seç.';
+    });
+    yenile();
+  }
+
+  function taslakBasladi(a, bas, bit) {
+    const s = DG.taslakBaslat(durum, a.id, { bas, bit }, bugun());
+    if (!s) return;
+    ui.rutinSurumu++;
+    ui.sanal = null;
+    ui.donusler = [];
+    kaydet();
+    if (s.rutin) {
+      rutinAc(s.rutin.id);
+      bildir(`Rutin başlatıldı: ${DG.rutinDonemi(s.rutin, bugun())}. Zinciri Kırma’ya da eklendi.`);
+      return;
+    }
+    ui[a.tur === 'gun' ? 'tarih' : a.tur] = bas;
+    ui.aySecili = null;
+    ekranAc(a.tur);
+    bildir('Plan başlatıldı.');
+  }
+
+  async function taslakSilSor() {
+    bitir();
+    const a = sablonum();
+    if (!a) return;
+    if (DG.planDolu(a.plan) && !await sor('Arşivden silinsin mi?', `“${DG.taslakAdi(a)}” silinir.`, 'Sil', true)) return;
+    DG.taslakSil(durum, a.id);
+    kaydet();
+    ekranAc('arsiv');
+    bildir('Silindi.', { ad: 'Geri al', fn: () => { durum.arsiv.push(a); kaydet(); yerindeCiz(); } });
   }
 
   // ───────────── Zinciri Kırma ─────────────
@@ -2910,7 +3059,7 @@
     }
     const say = (d, ad) => (Object.keys(d).length ? [`${Object.keys(d).length} ${ad}`] : []);
     const planlar = say(yeni.gunler, 'gün').concat(say(yeni.haftalar, 'hafta'), say(yeni.aylar, 'ay'), say(yeni.yillar, 'yıl')).join(', ') || 'boş';
-    if (!await sor('Yedek yüklensin mi?', `Yedekte ${planlar} planı, ${yeni.rutinler.length} rutin ve ${yeni.zincirler.length} zincir var. Şimdiki kayıtların yerine geçer; şimdiki kayıtlar silinir.`, 'Yükle', true)) return;
+    if (!await sor('Yedek yüklensin mi?', `Yedekte ${planlar} planı, ${yeni.rutinler.length} rutin, ${yeni.zincirler.length} zincir${yeni.arsiv.length ? ` ve arşivde ${yeni.arsiv.length} plan` : ''} var. Şimdiki kayıtların yerine geçer; şimdiki kayıtlar silinir.`, 'Yükle', true)) return;
     yeni.gorulenSurum = durum.gorulenSurum;
     durum = yeni;
     ui.sanal = null;
@@ -3011,6 +3160,10 @@
         break;
       }
       case 'rutin-sil': rutinSilSor(); break;
+      case 'taslak-ac': taslakAc(b.dataset.taslak); break;
+      case 'taslak-yeni': taslakYeni(); break;
+      case 'taslak-baslat': taslakBaslatSor(); break;
+      case 'taslak-sil': taslakSilSor(); break;
       case 'tema': durum.ayarlar.tema = b.dataset.deger; gorunumUygula(); kaydet(); yerindeCiz(); break;
       case 'boyut': durum.ayarlar.boyut = b.dataset.deger; gorunumUygula(); kaydet(); yerindeCiz(); break;
       case 'ses': {
@@ -3341,6 +3494,10 @@
       ekranAc(ui.ekran + 'ler');
       return true;
     }
+    if (ui.ekran === 'taslak') {
+      ekranAc('arsiv');
+      return true;
+    }
     if (ui.ekran !== 'gun') {
       ekranAc('gun');
       return true;
@@ -3415,7 +3572,7 @@
     });
     a.addEventListener('input', e => {
       if (e.target.dataset.alan === 'rutin-ad') {
-        const r = DG.rutinBul(durum, ui.rutinId);
+        const r = sablonum();
         if (r) {
           r.ad = e.target.value.slice(0, 60);
           kaydet();
