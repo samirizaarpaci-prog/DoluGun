@@ -191,7 +191,8 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 
 - Android: `deneme` dalına yüklenince GitHub uygulamayı emülatöre kurar; görünümleri, klavyeyi, sayfa çevirmeyi, bildirimleri, widget'ı ve
   üyelik bağlantısını dener
-  (`test/emulator.py`). Android 11 ve 14'te dener; ekran görüntüleri `deneme-ekran-30` ve `deneme-ekran-34` dallarına konur.
+  (`test/emulator.py`). Android 11 ve 16'da dener; ekran görüntüleri `deneme-ekran-30` ve `deneme-ekran-36` dallarına konur. Yükleme iletisinde `[hızlı]` varsa
+  yalnız görünüm denenir.
 
 ## Sürümler
 

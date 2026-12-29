@@ -304,7 +304,7 @@ def main():
     kontrol('Modern lacivertte saat açık renk', saat_rengi('00i-modern', serit) == 'açık')
     kabuk('settings put global animator_duration_scale 0')
     kabuk(f'am force-stop {P}')
-    adb('shell', f'am start -n {P}/.MainActivity; sleep 0.25; screencap -p /sdcard/acilis.png')
+    adb('shell', f'am start -n {P}/.MainActivity; sleep 0.7; screencap -p /sdcard/acilis.png')
     adb('pull', '/sdcard/acilis.png', 'ekran/00j-acilis.png')
     ac()
     s = Sayfa()
