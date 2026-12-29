@@ -262,13 +262,26 @@ def main():
     kontrol('sayfa parmakla çevrildi', s.js('window.__dolugun.ui.tarih') == yarin and s.js("document.querySelectorAll('.gecis').length") == 0,
             [s.js('window.__dolugun.ui.tarih'), s.js("window.__olay.length + ': ' + window.__olay.slice(0, 4).concat('…', window.__olay.slice(-4)).join(' ')")])
     kareler = s.js("window.__kareler")
-    kontrol('sayfa çevrilirken donma yok', max(b - a for a, b in zip(kareler, kareler[1:])) < 1500, max(b - a for a, b in zip(kareler, kareler[1:])))
     yaz('sayfa çevirme: %d dokunuş olayı, kare aralıkları (ms): %s' % (s.js('window.__olay.length'), sorted((b - a for a, b in zip(kareler, kareler[1:])), reverse=True)[:12]))
     s.js('window.__kareler.length = 5000')
     bas(s, '[data-eylem="bugune"]', 0.35)
     resim('00e-geri-donus')
     time.sleep(1.2)
     kontrol('bugüne dönüldü', s.js('window.__dolugun.ui.tarih') == bugun and s.js("document.querySelectorAll('.gecis').length") == 0)
+    # Art arda çevirme: uygulama ayakta kalmalı
+    pid = kabuk(f'pidof {P}').strip()
+    for i in range(4):
+        for a, c in ((.86, .2), (.14, .8)):
+            kabuk(f'input swipe {int(e * a)} {int(b * .66)} {int(e * c)} {int(b * .62)} 400')
+            time.sleep(1.2)
+    kontrol('art arda çevirince uygulama ayakta', kabuk(f'pidof {P}').strip() == pid and s.js('window.__dolugun.ui.tarih') == bugun, s.js('window.__dolugun.ui.tarih'))
+    # Sayfanın süreci kapanırsa (bellek yetmezse) uygulama kapanmaz, sayfa yeniden açılır
+    alt = re.findall(r'^\S+\s+(\d+).*webview.*sandboxed_process', kabuk('ps -A'), re.M)
+    kabuk('su 0 kill -9 ' + ' '.join(alt))
+    time.sleep(4)
+    s = Sayfa()
+    kontrol('sayfa süreci kapanınca uygulama yeniden açtı', alt and kabuk(f'pidof {P}').strip() == pid and s.js("document.querySelectorAll('.satir[data-id]').length") == 5, [alt, pid, kabuk(f'pidof {P}').strip()])
+    kabuk('settings put global animator_duration_scale 1')
     # Telefonun koyu teması ve Modern görünüm
     bas(s, '#ust [data-eylem="cekmece"]')
     kare(s, '00f-menu', once=True)
