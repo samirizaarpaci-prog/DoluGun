@@ -3464,11 +3464,6 @@
   }
 
   function alanTikla(e) {
-    if (performance.now() < yutSonu) {
-      yutSonu = 0;
-      e.preventDefault();
-      return;
-    }
     if (e.target.closest('.yazac, .i-metin[contenteditable], .ad-girdisi')) return;
     const b = e.target.closest('[data-eylem]');
     if (!b || !alan().contains(b)) {
@@ -4008,6 +4003,13 @@
     mozaikHazirla([bugun().slice(0, 7)]);
 
     const a = alan();
+    // Basılı tutma ve sürüklemenin ardından gelen tıklama yutulur; o anda parmağın altında açılan pencereye de gitmez.
+    document.addEventListener('click', e => {
+      if (performance.now() >= yutSonu) return;
+      yutSonu = 0;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
     a.addEventListener('click', alanTikla);
     document.addEventListener('pointerdown', e => { sonDokunus = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
     a.addEventListener('scroll', kaydi, { passive: true });

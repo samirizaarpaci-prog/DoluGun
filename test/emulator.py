@@ -297,6 +297,10 @@ def main():
     time.sleep(3)
     s = Sayfa()
 
+    if os.environ.get('HIZLI'):  # yalnız görünüm denenir (yükleme iletisinde [hızlı] varsa)
+        kayitlar()
+        return
+
     # Zil ve izin
     s.js("""document.querySelector('.satir[data-id="a2"] .zil').click()""")
     time.sleep(2)
@@ -423,6 +427,14 @@ def main():
         f.write('\n'.join(x for x in kabuk('logcat -d').split('\n') if 'dolugun' in x.lower() or 'chromium' in x)[-200000:])
 
 
+def kayitlar():
+    """Sorun çıkarsa nedeni burada: çökme kaydı, uygulamanın kapanma nedenleri, uygulamayla ilgili satırlar."""
+    with open('ekran/cokme.txt', 'w') as f:
+        f.write(kabuk('logcat -d -b crash') + '\n\n' + kabuk(f'dumpsys activity exit-info {P}'))
+    with open('ekran/log.txt', 'w') as f:
+        f.write('\n'.join(x for x in kabuk('logcat -d').split('\n') if re.search(r'(?i)dolugun|chromium|cr_|DEBUG|libc|lowmemory|lmkd|RenderThread|hwui|GraphicsEnv|am_kill|am_proc', x))[-400000:])
+
+
 try:
     main()
 except Exception as e:
@@ -430,5 +442,6 @@ except Exception as e:
     yaz('HATA  deneme yarıda kaldı: ' + traceback.format_exc())
     hatalar.append(str(e))
     resim('99-son')
+    kayitlar()
 yaz('SONUÇ: ' + ('GEÇTİ' if not hatalar else 'BAŞARISIZ: ' + ', '.join(hatalar)))
 sys.exit(1 if hatalar else 0)

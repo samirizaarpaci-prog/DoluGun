@@ -24,6 +24,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -217,8 +218,21 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
+        web.setDefaultFocusHighlightEnabled(false); // klavye bağlıyken telefon bütün sayfayı karartmasın
         web.addJavascriptInterface(new Kopru(), "DoluGunAndroid");
         web.setWebViewClient(new WebViewClient() {
+            /** Sayfanın süreci kapandı (bellek yetmedi): uygulama kapanmaz, sayfa yeniden açılır. Kayıtlar durur. */
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail ayrinti) {
+                if (view == web) {
+                    kok.removeView(web);
+                    web.destroy();
+                    web = null;
+                    recreate();
+                }
+                return true;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest istek) {
                 Uri u = istek.getUrl();

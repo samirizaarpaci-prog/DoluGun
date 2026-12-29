@@ -48,6 +48,8 @@ jobs:
 
       - name: Emülatörde dene
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          HIZLI: ${{ contains(github.event.head_commit.message, '[hızlı]') && '1' || '' }}
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
