@@ -5,6 +5,25 @@
 Sayfa bir defter sayfası gibidir: solda saatler, saatlerin hemen sağından aşağı inen siyah bir çizgi ve çizginin
 sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazılar kâğıdın çizgilerine oturur.
 
+## Ekranlar
+
+- Altta beş sekme: **Gün, Hafta, Ay, Yıl, Zincir**. Açık sekmeye bir daha dokununca bugüne dönülür. Yazarken sekmeler çekilir.
+- **Zincir** sekmesinin üstünde "Zincirler | Rutinler": rutinler ve rutinle ilgili her şey buradadır.
+- Sol üstteki menü: bu haftanın günleri (dolan gün renklenir), Plan Arşivi, Ayarlar, Yenilikler, Nasıl kullanılır?
+
+## Görünüm
+
+Ayarlar → Görünüm. İki görünüm vardır; ikisi de aynı sayfayı çizer, yalnız kılığı değişir.
+
+- **Doğal** (ilk açılışta): açık defter bir masanın üstünde durur. On iki masa: açık meşe, koyu ceviz, beyaz huş, zeytin ağacı, rahle, maun,
+  bahçe, hasır, keten, mermer, traverten, kayrak. Gündüz (pencereden gelen ışık), gece (koyu kâğıt, lamba ışığı) ya da telefona göre.
+- **Modern**: lacivert, beyaz ya da telefona göre; sade kartlar, turkuaz vurgu.
+- **Sayfa çevirme**: sağa sola kaydırınca sayfa parmakla birlikte çevrilir (Doğal'da kâğıt kıvrılır, Modern'de yan yana kayar). Yeterince
+  çekilmeden bırakılırsa geri döner. Menü ve alttan açılan pencereler de sürüklenerek kapanır.
+- **Dolu gün**: sayfadaki bütün kutular işaretlenince "Dolu gün" (Dolu hafta, ay, yıl) damgası vurulur.
+- Günlük planda vakti gelen işin saati renklenir ve noktası işaretlenir.
+- Telefonda animasyonlar kapalıysa (erişilebilirlik ayarı) geçişler animasyonsuz olur.
+
 ## Nasıl kullanılır
 
 - **Yazmak**: satıra dokun ve yaz. Enter bir alt satır açar. Yazmayı bitirmek için boş bir yere dokun ya da geri tuşuna bas.
@@ -26,7 +45,7 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
 - **Sıra**: satırı basılı tutup sürükle. Basılı tutup bırakırsan ya da satırın noktasına dokunursan satır menüsü açılır:
   üstüne/altına satır, not satırı, istisna, saatsiz işlere taşıma, silme (silineni geri alabilirsin).
 - **Not satırı**: `//` ile başlayan satır kutusuz not satırı olur; başlık ya da açıklama için.
-- **Günler**: sağa sola kaydırarak, ‹ › düğmeleriyle ya da takvimden (üstteki takvim simgesi) günler arasında gezilir.
+- **Günler**: sayfayı parmakla çevirerek, ‹ › düğmeleriyle ya da takvimden (üstteki takvim simgesi) günler arasında gezilir.
   Takvimde nokta o günde plan olduğunu, tik hepsinin bittiğini gösterir.
 - **Gün menüsü** (⋯): bu planı rutin yap, saate göre sırala, başka bir günün planını getir, tamamını kopyala, kopyalananı yapıştır, bu günü boşalt.
 - **Tamamını kopyala / Kopyalananı yapıştır**: her planın, rutinin ve Plan Arşivi'ndeki planın ⋯ menüsünde. Başka güne, başka tür plana ya da
@@ -34,7 +53,8 @@ sağında onay kutulu işler. Tablonun etrafı kapalı bir kutu değildir; yazı
   yazı da yapıştırılabilir. İşaretler ve istisnalar kopyalanmaz.
 - **Yapıştırma**: not uygulamasından kopyalanan plan bir satıra yapıştırılınca satırlara bölünür, saatler sola geçer;
   aradaki boş satırlar satır boşluğu olur.
-- **Ayarlar**: hesap, genel bildirim ve saati, widget ekleme, açık ya da koyu kâğıt, yazı boyutu (ilk açılışta telefonun yazı boyutuna göre seçilir), yedek dosyası.
+- **Ayarlar**: hesap, görünüm (Doğal, Modern; masa; gündüz, gece), yazı boyutu (ilk açılışta telefonun yazı boyutuna göre seçilir), genel bildirim
+  ve saati, taş sesi, widget ekleme, yedek dosyası.
 
 ## Sürükleyerek seçmek
 
@@ -46,7 +66,7 @@ varken yapılan ilk sürükleme onun yerine geçer. Aylık ve yıllık planın t
 
 Sol üstteki menüden açılır. Günlük, haftalık, aylık, yıllık plan ya da günlük, haftalık, aylık rutin burada önceden hazırlanır. **Başlat**'a
 dokunup başlangıç tarihi seçilene kadar arşivde bekler: hiçbir plana yazılmaz, bildirimi gelmez, zincir olmaz. Başlayınca arşivden çıkar; plan
-seçilen güne (haftaya, aya, yıla) yazılır, rutin Rutinler'e geçer. O dönemde plan varsa silinmez, işler birlikte yazılır.
+seçilen güne (haftaya, aya, yıla) yazılır, rutin Zincir sekmesindeki Rutinler'e geçer. O dönemde plan varsa silinmez, işler birlikte yazılır.
 
 ## Rutin
 
@@ -80,8 +100,10 @@ Takvimde ilk günü basılı tutup son güne sürükle; aylar arasında da olur.
 
 ## Zinciri Kırma
 
-Menüden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
+Alttaki Zincir sekmesinden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
 
+- **Sıra:** listede zincir basılı tutulup sürüklenerek istenen yere bırakılır (arşivdekiler kendi aralarında). Sürüklemeden bırakılırsa
+  menüsü açılır: ad değiştirme, arşivleme, silme.
 - Her ay için ayrı bir voronoi diyagramı vardır; günler taşlardır. Taşlar her ay başka, doğal bir dağınıklıkla dizilir; sayılar hep sol üstten başlar, sağ altta biter. Her ay tek renkle boyanır: Ocak lacivert, Şubat adaçayı, Mart hardal,
   Nisan erguvan, Mayıs yaprak yeşili, Haziran kiraz, Temmuz turkuaz, Ağustos kavuniçi, Eylül üzüm moru, Ekim kiremit, Kasım kestane,
   Aralık çam yeşili.
@@ -107,7 +129,7 @@ Menüden açılır; zincirler liste halinde gelir, üzerine dokununca açılır.
 ## Widget
 
 Ana ekranda bugünün planı: saatler, siyah çizgi, onay kutuları. Kutuya dokununca iş işaretlenir (uygulamaya da geçer), başlığa ya da yazıya
-dokununca uygulama açılır. Eklemek için Ayarlar → "Ana ekrana widget ekle". Boyu değiştirilebilir, uygulamanın kâğıt rengine uyar.
+dokununca uygulama açılır. Eklemek için Ayarlar → "Ana ekrana widget ekle". Boyu değiştirilebilir; uygulamada seçilen görünüme ve ışığa uyar.
 Sayfa her değişiklikte telefona 31 günlük bir özet verir (`telefonOzeti`); widget ve bildirimler bundan çalışır. Widget'ta atılan tik
 bekleme listesine yazılır, sayfa açılınca kayda geçirir (`widgetIsi`).
 
@@ -140,11 +162,14 @@ yalnız isteğe bağlı üyelik için kullanılır. Telefon değiştirmeden önc
 | `app/src/main/assets/ses.js` | Üst üste konan iki taşın sesi (hesapla üretilir) |
 | `app/src/main/assets/hesap.js` | Üyelik: Firebase istekleri, oturum, üye kaydı |
 | `app/src/main/assets/uygulama.js` | Ekranlar ve dokunuşlar; **Yenilikler** listesi bu dosyanın başındadır |
-| `app/src/main/assets/stil.css` | Görünüm: çizgili kâğıt, siyah çizgi, onay kutuları, kırmızı istisna |
-| `app/src/main/assets/yazi.css` | Gömülü yazı tipleri (DM Sans, Gelasio) |
+| `app/src/main/assets/hareket.js` | Animasyonlar: sayfa çevirme, geçişler, sürükleyip bırakma, görünümün yayılması |
+| `app/src/main/assets/stil.css` | Bütün görünümlerde ortak yerleşim |
+| `app/src/main/assets/dogal.css`, `modern.css` | Doğal ve Modern görünüm: renkler, yazı tipleri, kâğıt, masa, damga |
+| `app/src/main/assets/doku/` | Doğal görünümün resimleri: masalar, kâğıt, gün ışığı, kumaş; ayarlardaki küçük resimler |
+| `app/src/main/assets/yazi.css` | Gömülü yazı tipleri (Alegreya, Alegreya Sans, Caveat, DM Sans) |
 | `app/src/main/java/…/MainActivity.java` | Android kabuğu: tam ekran, geri tuşu, sistem çubukları, titreşim, yedek dosyası, izinler |
 | `…/Hatirlatici.java`, `Alici.java` | Bildirimler ve alarmları |
-| `…/PlanWidget.java`, `PlanWidgetServisi.java` | Ana ekran widget'ı |
+| `…/PlanWidget.java`, `PlanWidgetServisi.java`, `Renkler.java` | Ana ekran widget'ı ve renkleri |
 | `…/Veri.java`, `Ag.java` | Sayfanın verdiği özet; üyelik istekleri |
 | `site/dolugun/` | Gizlilik politikası ve hesap silme sayfası |
 | `app/src/main/res/` | Simge ve renkler |
@@ -152,7 +177,8 @@ yalnız isteğe bağlı üyelik için kullanılır. Telefon değiştirmeden önc
 | `keys/` | Deneme imza anahtarı |
 | `test/` | Denemeler |
 
-Yazı tipleri: DM Sans ve Gelasio (SIL Açık Yazı Tipi Lisansı 1.1, `app/src/main/assets/yazi/`).
+Yazı tipleri: Alegreya, Alegreya Sans, Caveat ve DM Sans (SIL Açık Yazı Tipi Lisansı 1.1, `app/src/main/assets/yazi/`). Doğal görünümün masa
+ve kâğıt dokuları SRA Atölye'nin Bilgi Odası uygulamasından alınmıştır.
 
 ## Derleme ve denemeler
 
@@ -163,11 +189,16 @@ Sürüm numarası derleme sırasından gelir (1.0.N). Derleme hata verirse kayd�
 - Ekranlar: `python3 test/ekran_test.py /tmp/dolugun-ekran` (Playwright ile telefon boyutunda açar; fareyle ve dokunmatik ekran taklidiyle
   yazar, işaretler, sürükler, kaydırır, rutin kurar; ekran görüntüsü alır)
 
-- Android: `deneme` dalına yüklenince GitHub uygulamayı emülatöre kurar; bildirimleri, widget'ı ve üyelik bağlantısını dener
+- Android: `deneme` dalına yüklenince GitHub uygulamayı emülatöre kurar; görünümleri, klavyeyi, sayfa çevirmeyi, bildirimleri, widget'ı ve
+  üyelik bağlantısını dener
   (`test/emulator.py`). Android 11 ve 14'te dener; ekran görüntüleri `deneme-ekran-30` ve `deneme-ekran-34` dallarına konur.
 
 ## Sürümler
 
+- **1.0.10** (30 Aralık 2026): Yeni arayüz: Doğal (masanın üstünde açık defter, on iki masa, gündüz ve gece) ve Modern (lacivert, beyaz)
+  görünümler; telefonun koyu temasına uyma; altta sekmeler; rutinlerin Zinciri Kırma'nın içine taşınması; parmakla sayfa çevirme ve öteki
+  animasyonlar; sürüklenerek kapanan menü ve pencereler; zincirleri sürükleyerek sıralama; "Dolu gün" damgası ve menüde haftanın günleri;
+  vakti gelen işin işareti; widget'ın görünüme uyması. Sayfa artık telefonun üst ve alt çubuklarının altına da çizilir.
 - **1.0.9** (24 Aralık 2026): Planın, rutinin ve Plan Arşivi'ndeki planın tamamını kopyalama ve yapıştırma.
 - **1.0.8** (24 Aralık 2026): Zinciri Kırma'da şekilsiz, doğal voronoi dizilişi; sayılar her ay sol üstten başlar. Saat seçme ekranı yerine saat
   doğrudan sol sütuna yazılır.

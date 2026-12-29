@@ -9,11 +9,26 @@
   const DG = window.DG;
   const MZ = window.MZ;
   const SES = window.SES;
-  const SURUM = '1.0.9';
+  const SURUM = '1.0.10';
   const ANAHTAR = 'dolugun';
   const android = window.DoluGunAndroid || null;
 
   const YENILIKLER = [
+    {
+      surum: '1.0.10',
+      tarih: '30 Aralık 2026',
+      maddeler: [
+        'İki görünüm: Doğal ve Modern (Ayarlar → Görünüm). Doğal’da defterin bir masanın üstünde durur; on iki masadan birini, gündüzü ya da geceyi seç. Modern lacivert ya da beyazdır.',
+        '“Telefona göre” seçilirse telefonun koyu temaya geçince uygulama da geçer.',
+        'Sayfalar parmağınla kitap gibi çevrilir. Menü ve alttan açılan pencereler sürüklenerek kapanır.',
+        'Gün, Hafta, Ay, Yıl ve Zincir artık altta. Açık olana bir daha dokununca bugüne dönersin.',
+        'Rutinler, Zinciri Kırma’nın içine taşındı: üstteki “Zincirler | Rutinler”den geç.',
+        'Zincirlerin sırası değişir: zinciri basılı tutup sürükle.',
+        'Bütün işlerin bitince sayfaya “Dolu gün” damgası vurulur. Sol üstteki menüde bu haftanın dolu günleri görünür.',
+        'Günlük planda vakti gelen iş işaretlidir.',
+        'Widget da seçtiğin görünüme uyar.',
+      ],
+    },
     {
       surum: '1.0.9',
       tarih: '24 Aralık 2026',
@@ -121,7 +136,9 @@
     ['Sıra', 'Satırı basılı tutup sürükle. Basılı tutup bırakırsan ya da noktasına dokunursan satır menüsü açılır: araya satır, not satırı, taşıma, silme.'],
     ['Satır boşluğu', 'Boş satırda Enter’a basınca o satır boşluk olarak kalır, alttaki satırda yazmaya devam edersin. Boşluğu kaldırmak için: içine yaz (dolar), basılı tutup menüden “Boşluğu sil”, alttaki satırın başında silme tuşu ya da bir satırı sürükleyip boşluğun üstüne bırak. Boşluk da basılı tutulup sürüklenebilir.'],
     ['Not satırı', '“//” ile başlayan satır kutusuz not satırı olur; başlık ya da açıklama için.'],
-    ['Günler', 'Sağa sola kaydırarak ya da ‹ › ile günler arasında gezersin. Takvimden istediğin güne gidersin.'],
+    ['Günler', 'Sayfayı parmağınla sola ya da sağa çevir; ‹ › düğmeleri de aynı işi görür. Takvimden istediğin güne gidersin. Alttaki açık sekmeye bir daha dokununca bugüne dönersin.'],
+    ['Dolu gün', 'Sayfadaki bütün kutular işaretlenince “Dolu gün” damgası vurulur. Sol üstteki menüde bu haftanın günleri durur; dolan gün renklenir, güne dokununca açılır.'],
+    ['Görünüm', 'Ayarlar’dan seçilir. Doğal’da masanı ve gündüzü ya da geceyi, Modern’de laciverti ya da beyazı seçersin. “Telefona göre” dersen telefonun koyu temasına uyar.'],
     ['Sürükleyerek seçmek', 'Gün ve tarih seçerken parmağını ilkinden sonuncusuna sürükle: aradakilerin hepsi seçilir. Tek tek dokunursan yalnız dokundukların seçilir. Seçili bir güne yeniden dokununca seçimden çıkar.'],
     ['Haftalık plan', 'Üste günü belirlenmemiş işleri yaz. Tabloda sol sütuna dokunup günleri seç. “Salı-Perşembe Proje”, “Cuma: Temizlik” ya da “Pzt, Cum: Spor” yazınca gün kendiliğinden sola geçer.'],
     ['Aylık plan', 'Üstte ayın takvimi, altında tarihsiz işler, onun altında gün aralıklı işler. Takvimde günleri basılı tutup sürükleyince o günlere iş yazarsın; sol sütundan da seçebilir ya da “18-24 Proje” yazabilirsin. Bir güne dokununca o günün işleri öne çıkar; “Günlük plana git” ile o güne geçersin, geri tuşu aylık plana döndürür.'],
@@ -130,10 +147,11 @@
     ['Genel bildirim', 'Ayarlar’dan açılır: her gün seçtiğin saatte “Gününü kontrol et!” bildirimi gelir.'],
     ['Widget', 'Ayarlar’dan “Ana ekrana widget ekle”ye dokun ya da ana ekranda boş yere basılı tutup widget’lardan DoluGün’ü seç. Bugünün planını gösterir; kutuya dokununca iş işaretlenir. Kenarlarından çekerek büyütebilirsin.'],
     ['Hesabım', 'Üyelik isteğe bağlıdır; uygulama hesapsız da tam çalışır. Planların hesaba gönderilmez.'],
-    ['Rutin', 'Günlük, haftalık ya da aylık planda ⋯ menüsünden “Bu planı rutin yap”: plan seçtiğin günlerde, her hafta ya da her ay kendiliğinden gelir. Aynı güne birden çok rutin gelirse hepsinin işleri yazar. Bir planda yaptığın değişiklik yalnız o planı etkiler; rutini değiştirmek için “Rutini bu plana göre güncelle”yi seç ya da Rutinler’den düzenle.'],
-    ['Zinciri Kırma', 'Menüden aç, “Yeni zincir” ile alışkanlığını yaz. Günün taşına bir dokunuş yarısı (soluk renk), iki dokunuş tamamı (tam renk) demektir. Yanlış dokunursan alttaki “Geri al”; eski bir günü değiştirmek için taşı basılı tut. Sağa sola kaydırınca ay değişir.'],
+    ['Rutin', 'Günlük, haftalık ya da aylık planda ⋯ menüsünden “Bu planı rutin yap”: plan seçtiğin günlerde, her hafta ya da her ay kendiliğinden gelir. Aynı güne birden çok rutin gelirse hepsinin işleri yazar. Bir planda yaptığın değişiklik yalnız o planı etkiler; rutini değiştirmek için “Rutini bu plana göre güncelle”yi seç ya da Zincir sekmesindeki Rutinler’den düzenle.'],
+    ['Zinciri Kırma', 'Alttaki Zincir sekmesinden aç, “Yeni zincir” ile alışkanlığını yaz. Günün taşına bir dokunuş yarısı (soluk renk), iki dokunuş tamamı (tam renk) demektir. Yanlış dokunursan alttaki “Geri al”; eski bir günü değiştirmek için taşı basılı tut. Sağa sola çevirince ay değişir.'],
+    ['Zincirlerin sırası', 'Listede zinciri basılı tutup sürükle, istediğin yere bırak. Sürüklemeden bırakırsan adını değiştirme, arşivleme ve silme çıkar.'],
     ['Arşiv', 'Ara verdiğin ya da bitirdiğin zinciri yanındaki kutu düğmesiyle arşive koy. Listenin altındaki “Arşiv”de günleriyle birlikte durur; istediğinde geri çıkarırsın. Rutinin zinciri arşivdeyken rutin planlara gelmeye devam eder.'],
-    ['Plan Arşivi', 'Plan ya da rutini önceden hazırlayıp sakla. “Başlat”a dokunup başlangıç tarihini seçince planlarına geçer ve arşivden çıkar; o zamana kadar hiçbir güne yazılmaz, bildirimi gelmez. O günde plan varsa silinmez, işler birlikte yazılır.'],
+    ['Plan Arşivi', 'Sol üstteki menüden açılır. Plan ya da rutini önceden hazırlayıp sakla. “Başlat”a dokunup başlangıç tarihini seçince planlarına geçer ve arşivden çıkar; o zamana kadar hiçbir güne yazılmaz, bildirimi gelmez. O günde plan varsa silinmez, işler birlikte yazılır.'],
     ['Rutinin zinciri', 'Her rutin için bir zincir kendiliğinden eklenir. Rutinin o günkü bütün işleri işaretlenince taş dolar, biri bile eksikse boş kalır. Haftalık rutin haftanın, aylık rutin ayın bütün taşlarını doldurur. Zinciri ⋯ menüsünden silersen rutin kalır; rutinin ekranından yeniden ekleyebilirsin.'],
     ['Tamamını kopyalama', 'Planın ya da rutinin ⋯ menüsünden “Tamamını kopyala”ya dokun. Sonra istediğin günün, haftanın ya da rutinin ⋯ menüsünden “Kopyalananı yapıştır” de. Mesaj ve not uygulamalarına da yapıştırılır. İşaretler ve istisnalar kopyalanmaz.'],
     ['Yapıştırma', 'Not uygulamasından kopyaladığın planı bir satıra yapıştırırsan satırlara bölünür, saatler sola geçer.'],
@@ -365,6 +383,7 @@
     const k = document.documentElement.style;
     k.setProperty('--ust-bosluk', ust + 'px');
     k.setProperty('--alt-bosluk', alt + 'px');
+    document.documentElement.classList.toggle('tuslu', alt > 30); // altta kaydırma çizgisi değil, tuşlar var
   };
 
   /** Telefonun koyu tema ayarı değişti. */

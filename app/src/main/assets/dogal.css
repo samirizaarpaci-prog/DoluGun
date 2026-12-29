@@ -152,6 +152,8 @@
 .sekme-dugme[aria-current] { color: var(--vurgu); }
 .sekme-isaret { padding: 5px 4px 0; }
 .sekme-isaret::before { content: ''; display: block; height: calc(100% + var(--alt-bosluk)); max-width: 76px; margin: 0 auto; border-radius: 8px 8px 0 0; background: var(--doku), var(--kagit); box-shadow: inset 1px 1px 0 var(--isik), 0 0 1px rgba(0, 0, 0, 0.6), 2px 0 5px rgba(0, 0, 0, 0.35), -1px -1px 4px rgba(0, 0, 0, 0.22); }
+/* geri, ana ekran ve son uygulamalar tuşları olan telefonda ayraç tuşların altına uzanmaz: açık renk tuşlar kâğıdın üstünde görünmez olur */
+.tuslu .sekme-isaret::before { height: calc(100% - 4px); border-radius: 8px; }
 
 /* ───────────── Defter ───────────── */
 
