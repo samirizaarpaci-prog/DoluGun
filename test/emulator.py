@@ -1,7 +1,8 @@
 """DoluGün'ü Android emülatöründe dener (.github/workflows/deneme.yml çalıştırır): python3 test/emulator.py <deneme.apk>
 
 Sayfaya deneme paketinin WebView hata ayıklama kapısından bağlanır. Bildirim iznini, kurulan alarmı, gelen bildirimleri, bildirime
-dokununca açılan günü, widget'ı (ekleme, tik, açma), güncellemeden sonra alarmın yeniden kurulmasını ve üyeliğin bağlantısını denetler.
+dokununca açılan günü, widget'ı (ekleme, tik, açma), güncellemeden sonra alarmın yeniden kurulmasını, üyeliğin bağlantısını, görünümleri,
+klavyeyi ve parmakla sayfa çevirmeyi denetler.
 Sonuçlar ekran/ klasörüne yazılır.
 """
 import json
@@ -111,6 +112,18 @@ class Sayfa:
                 return r.get('result', {}).get('value')
 
 
+def orta(s, secici, dx=0.5, dy=0.5):
+    """Sayfadaki öğenin telefon ekranındaki yeri (sayfa bütün ekranı kaplar)."""
+    r = s.js(f"(() => {{ const r = document.querySelector({json.dumps(secici)}).getBoundingClientRect(); const k = devicePixelRatio; return [(r.left + r.width * {dx}) * k, (r.top + r.height * {dy}) * k]; }})()")
+    return int(r[0]), int(r[1])
+
+
+def bas(s, secici, bekle=1.2, **k):
+    x, y = orta(s, secici, **k)
+    kabuk(f'input tap {x} {y}')
+    time.sleep(bekle)
+
+
 def ac():
     kabuk(f'am start -W -n {P}/.MainActivity')
     time.sleep(3)
@@ -173,6 +186,73 @@ def main():
     time.sleep(3)
     s = Sayfa()
 
+    # Görünüm: sayfa çubukların altına da çizilir, yazılar dışında kalır
+    k = json.loads(s.js('DoluGunAndroid.kenarlar()'))
+    kontrol('sistem çubuklarının boyu sayfaya geldi', k['ust'] >= 20 and s.js("getComputedStyle(document.documentElement).getPropertyValue('--ust-bosluk').trim()") == f"{k['ust']}px", k)
+    kontrol('sayfa bütün ekranı kaplıyor', abs(s.js('innerHeight * devicePixelRatio') - int(re.search(r'(\d+)x(\d+)', kabuk('wm size')).group(2))) < 4, s.js('innerHeight * devicePixelRatio'))
+    kontrol('ilk görünüm Doğal, gündüz', s.js('[document.documentElement.dataset.gorunum, document.documentElement.dataset.tema].join()') == 'dogal,acik')
+    yaz('WebView: ' + s.js('navigator.userAgent.match(/Chrome.([0-9.]+)/)[1]'))
+    resim('00-dogal')
+    bas(s, '#sekme [data-ekran="hafta"]')
+    kontrol('parmakla sekme değişti', s.js('window.__dolugun.ui.ekran') == 'hafta')
+    resim('00b-hafta')
+    bas(s, '#sekme [data-ekran="gun"]')
+    # Klavye: yazılan satır görünür, sekmeler yer kaplamaz
+    boy = s.js('innerHeight')
+    bas(s, '[data-eylem="satir-ekle"] .yazi', 3)
+    kabuk("input text 'Klavye%sdenemesi'")
+    time.sleep(1.5)
+    resim('00c-klavye')
+    kontrol('klavye açılınca sayfa üstünde kalır', s.js('innerHeight') < boy * 0.8, [boy, s.js('innerHeight')])
+    kontrol('yazılan satır görünür', s.js('(() => { const r = document.activeElement.getBoundingClientRect(); return document.activeElement.value === "Klavye denemesi" && r.top > 60 && r.bottom <= innerHeight; })()'),
+            s.js('(() => { const r = document.activeElement.getBoundingClientRect(); return [document.activeElement.value, r.top, r.bottom, innerHeight]; })()'))
+    kontrol('klavyede alt boşluk kalkar', s.js("getComputedStyle(document.documentElement).getPropertyValue('--alt-bosluk').trim()") == '0px')
+    kabuk('input keyevent KEYCODE_BACK')
+    time.sleep(1.5)
+    kontrol('klavye kapanınca sayfa eski boyunda', s.js('innerHeight') == boy, [boy, s.js('innerHeight')])
+    s.js('document.activeElement.blur()')
+    time.sleep(0.5)
+    # Parmakla sayfa çevirme (animasyonlar açıkken)
+    kabuk('settings put global animator_duration_scale 1')
+    s.js(f"localStorage.setItem('dolugun', {json.dumps(json.dumps(d))}); location.reload()")
+    time.sleep(3)
+    s = Sayfa()
+    kontrol('animasyonlar açık', s.js('!HR.kapali()'))
+    e, b = map(int, re.search(r'(\d+)x(\d+)', kabuk('wm size')).groups())
+    surukle = subprocess.Popen(['adb', 'shell', f'input swipe {int(e * .86)} {int(b * .66)} {int(e * .2)} {int(b * .6)} 2600'])
+    time.sleep(1.5)
+    resim('00d-sayfa-cevirme')
+    surukle.wait()
+    time.sleep(1.6)
+    yarin = (simdi + timedelta(days=1)).strftime('%Y-%m-%d')
+    kontrol('sayfa parmakla çevrildi', s.js('window.__dolugun.ui.tarih') == yarin and s.js("document.querySelectorAll('.gecis').length") == 0, s.js('window.__dolugun.ui.tarih'))
+    bas(s, '[data-eylem="bugune"]', 0.35)
+    resim('00e-geri-donus')
+    time.sleep(1.2)
+    kontrol('bugüne dönüldü', s.js('window.__dolugun.ui.tarih') == bugun and s.js("document.querySelectorAll('.gecis').length") == 0)
+    # Telefonun koyu teması ve Modern görünüm
+    bas(s, '#ust [data-eylem="cekmece"]')
+    resim('00f-menu')
+    bas(s, '.cekmece [data-ekran="ayarlar"]')
+    bas(s, '[data-eylem="isik"][data-deger="sistem"]')
+    kabuk('cmd uimode night yes')
+    time.sleep(2.5)
+    kontrol('telefon gece olunca defter de gece', s.js('DoluGunAndroid.telefonKoyu() && document.documentElement.dataset.tema') == 'koyu')
+    resim('00g-gece')
+    kabuk('cmd uimode night no')
+    time.sleep(2.5)
+    kontrol('telefon gündüz olunca defter de gündüz', s.js('document.documentElement.dataset.tema') == 'acik')
+    bas(s, '.tema-karti[data-deger="modern"]', 2)
+    kontrol('Modern görünüme geçildi', s.js('[document.documentElement.dataset.gorunum, document.documentElement.dataset.tema].join()') == 'modern,koyu')
+    resim('00h-modern-ayarlar')
+    s.js('window.doluGunGeri()')
+    time.sleep(1.5)
+    resim('00i-modern')
+    kabuk('settings put global animator_duration_scale 0')
+    s.js(f"localStorage.setItem('dolugun', {json.dumps(json.dumps(d))}); localStorage.removeItem('dolugun.gorunum'); location.reload()")
+    time.sleep(3)
+    s = Sayfa()
+
     # Zil ve izin
     s.js("""document.querySelector('.satir[data-id="a2"] .zil').click()""")
     time.sleep(2)
@@ -210,12 +290,12 @@ def main():
     kontrol('widget ekleme penceresi', dokun('(?i)^add automatically$', 3) or dokun('(?i)^add to home screen$', 3))
     widgeta_git()
     resim('06-widget')
-    kontrol('widget planı gösteriyor', bool(dugumler('Kitap okuma')) and bool(dugumler('Faturayı öde')) and bool(dugumler(r'^1/6$')))
+    kontrol('widget planı gösteriyor', bool(dugumler('Kitap okuma')) and bool(dugumler('Faturayı öde')) and bool(dugumler(r'^1 / 6$')))
     n = len(dugumler('^Yapıldı$'))
     # Kutular sırayla: Faturayı öde, (Yürüyüş yapıldı), Kitap okuma, Matematik, Çay molası, Ders
     kontrol('kutuya dokunuldu', dokun('^Yapılmadı$', 3, 0))
     resim('07-widget-tik')
-    kontrol('widget’ta işaretlendi', len(dugumler('^Yapıldı$')) == n + 1 and bool(dugumler(r'^2/6$')))
+    kontrol('widget’ta işaretlendi', len(dugumler('^Yapıldı$')) == n + 1 and bool(dugumler(r'^2 / 6$')))
     kontrol('yazıya dokununca uygulama açılıyor', dokun('^Matematik', 3) and onde(P))
     if not onde(P):
         ac()
@@ -225,6 +305,16 @@ def main():
     widgeta_git()
     resim('07b-widget-koyu')
     kontrol('uygulamadaki değişiklik widget’ta', bool(dugumler('^Yeni yazı')) and not dugumler('^Faturayı öde'))
+    s.js("window.__dolugun.durum().ayarlar.gorunum = 'modern'; window.doluGunOnPlan()")
+    time.sleep(1)
+    widgeta_git()
+    resim('07c-widget-modern')
+    kontrol('Modern görünümde widget', bool(dugumler('^Yeni yazı')) and bool(dugumler(r'^2 / 6$')))
+    s.js("window.__dolugun.durum().ayarlar.modernTema = 'acik'; window.doluGunOnPlan()")
+    time.sleep(1)
+    widgeta_git()
+    resim('07d-widget-modern-beyaz')
+    s.js("window.__dolugun.durum().ayarlar.gorunum = 'dogal'; window.__dolugun.durum().ayarlar.tema = 'acik'; window.doluGunOnPlan()")
     ac()
     kontrol('tik uygulamaya geçti', s.js(f"window.__dolugun.durum().gunler['{bugun}'].ust[0].bitti") is True)
 

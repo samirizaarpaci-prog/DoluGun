@@ -179,15 +179,12 @@
     }).join('') + 'Z';
   }
 
-  const bellek = {};
-  /** Ayın deseni: { en, boy, hucreler: [{ gun, yol, x, y }] } — x, y: gün sayısının yeri. boy: genişliğin 100 olduğu ölçüde yükseklik. */
-  function mozaik(ay, gunSayisi, boy) {
-    boy = boy || 122;
-    const anahtar = ay + '/' + boy;
-    if (bellek[anahtar]) return bellek[anahtar];
+  /** Desenin aranması. Her serpilişte bir durur; böylece istenirse parça parça hesaplanır. */
+  function* ara(ay, gunSayisi, boy) {
     // Serpilişlerden, sayıları atlamadan akan ve taşlarına rahat dokunulan seçilir.
     let secilen = null;
     for (let deneme = 0; deneme < 90; deneme++) {
+      if (deneme) yield;
       const r = uretec(ay + '/' + deneme);
       const { sira: L, atlama } = numarala(serp(gunSayisi, r, boy), boy);
       const enIyi = f => L.reduce((en, p, i) => (f(p) < f(L[en]) ? i : en), 0);
@@ -202,16 +199,37 @@
       if (!secilen || akar > secilen.akar || enDar > secilen.enDar) secilen = { akar, enDar, hucreler, merkezler };
       if (secilen.akar === 6 && secilen.enDar > 5.2) break;
     }
-    bellek[anahtar] = {
+    return {
       en: EN,
       boy,
       enDar: secilen.enDar,
       hucreler: secilen.hucreler.map((c, i) => ({ gun: i + 1, yol: yol(c, 1.5), x: kisa(secilen.merkezler[i][0]), y: kisa(secilen.merkezler[i][1]) })),
     };
-    return bellek[anahtar];
   }
 
-  const MZ = { RENKLER, ayRengi, mozaik };
+  const bellek = {};
+  /** Deseni adım adım hesaplayan işlev: her çağrıda bir serpiliş dener, desen hazır olunca true döner. */
+  function hazirla(ay, gunSayisi, boy) {
+    boy = boy || 122;
+    const anahtar = ay + '/' + boy;
+    const is = ara(ay, gunSayisi, boy);
+    return () => {
+      if (!bellek[anahtar]) {
+        const s = is.next();
+        if (s.done) bellek[anahtar] = s.value;
+      }
+      return !!bellek[anahtar];
+    };
+  }
+
+  /** Ayın deseni: { en, boy, hucreler: [{ gun, yol, x, y }] } — x, y: gün sayısının yeri. boy: genişliğin 100 olduğu ölçüde yükseklik. */
+  function mozaik(ay, gunSayisi, boy) {
+    const adim = hazirla(ay, gunSayisi, boy);
+    while (!adim());
+    return bellek[ay + '/' + (boy || 122)];
+  }
+
+  const MZ = { RENKLER, ayRengi, mozaik, hazirla };
   if (typeof module !== 'undefined' && module.exports) module.exports = MZ;
   else kok.MZ = MZ;
 })(typeof window !== 'undefined' ? window : globalThis);

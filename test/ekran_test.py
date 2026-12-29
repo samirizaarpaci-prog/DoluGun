@@ -34,7 +34,9 @@ if (window.__an === undefined) window.__an = %d;
 window.__saat = () => window.__an;
 window.DoluGunAndroid = {
   surum() { return '1.0.1'; },
-  sistemTemasi(k) { window.__kopru.push(['sistemTemasi', k]); },
+  cubuklar(ust, alt, zemin) { window.__kopru.push(['cubuklar', ust, alt, zemin]); return true; },
+  kenarlar() { return JSON.stringify(window.__kenar || { ust: 24, alt: 0 }); },
+  telefonKoyu() { return !!window.__telefonKoyu; },
   titret(t) { window.__kopru.push(['titret', t]); },
   yaziOlcegi() { return '1.0'; },
   yedekKaydet(j, ad) { window.__kopru.push(['yedekKaydet', ad, j.length]); window.__sonYedek = j; },
@@ -59,9 +61,50 @@ def kontrol(ad, kosul, ayrinti=''):
     print(('  TAMAM ' if kosul else '  HATA  ') + ad + (('  → ' + str(ayrinti)) if not kosul and ayrinti != '' else ''))
 
 
+def basi(s):
+    """Sayfanın başındaki yazı: takvim yaprağındaki tarih, başlık, iş sayısı."""
+    return s.evaluate("""() => { const e = document.querySelector('#alan .tarih-satiri'); const y = e.querySelector('.tarih-yaprak');
+        return ((y ? y.getAttribute('aria-label') + ' ' : '') + e.textContent).replace(/\\s+/g, ' '); }""")
+
+
+def ekran_adi(s):
+    """Plan olmayan ekranın büyük başlığı."""
+    return s.evaluate("() => { const e = document.querySelector('#alan .sayfa-adi'); return e ? e.textContent : ''; }")
+
+
+def yerlesince(sayfa, secici, n=0):
+    """Öğenin yeri; pencere açılırken ya da satırlar kayarken hareketin bitmesi beklenir, sekmelerin altında kalan öğe görünür yere kaydırılır."""
+    o = sayfa.locator(secici).nth(n)
+    onceki = None
+    for _ in range(40):
+        k = o.bounding_box()
+        if k and k == onceki:
+            break
+        onceki = k
+        sayfa.wait_for_timeout(35)
+    if o.evaluate("""e => { const r = e.getBoundingClientRect(), s = document.getElementById('sekme').getBoundingClientRect();
+            const y = r.top + Math.min(r.height / 2, 24);
+            if (!e.closest('#alan') || (y < innerHeight && !(s.height && y >= s.top - 2) && y > 60)) return false;
+            e.scrollIntoView({ block: 'center' }); return true; }"""):
+        sayfa.wait_for_timeout(60)
+        k = o.bounding_box()
+    return k
+
+
+def ekrana_git(ad, tikla):
+    """Sekmeden ya da soldaki menüden bir ekran açar."""
+    if ad in ('gun', 'hafta', 'ay', 'yil', 'zincirler', 'rutinler'):
+        tikla('#sekme [data-ekran="%s"]' % ('zincirler' if ad == 'rutinler' else ad))
+        if ad == 'rutinler':
+            tikla('[data-eylem="bolum"][data-deger="rutinler"]')
+    else:
+        tikla('#ust [data-eylem="cekmece"]')
+        tikla('.cekmece [data-ekran="%s"]' % ad)
+
+
 def sunucu():
+    http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
     isleyici = functools.partial(http.server.SimpleHTTPRequestHandler, directory=KOK)
-    isleyici.log_message = lambda *a: None
     socketserver.TCPServer.allow_reuse_address = True
     s = socketserver.TCPServer(('127.0.0.1', PORT), isleyici)
     threading.Thread(target=s.serve_forever, daemon=True).start()
@@ -73,7 +116,8 @@ def main():
     hatalar = []
     with sync_playwright() as p:
         tarayici = p.chromium.launch()
-        sayfa = tarayici.new_page(viewport={'width': 412, 'height': 915}, device_scale_factor=2)
+        # Kuralları deneyen bölümler animasyonsuz çalışır (hızlı ve hep aynı); animasyonlar kendi bölümünde denenir.
+        sayfa = tarayici.new_page(viewport={'width': 412, 'height': 915}, device_scale_factor=2, reduced_motion='reduce')
         sayfa.set_default_timeout(6000)
         sayfa.on('pageerror', lambda e: hatalar.append(str(e)))
         sayfa.on('console', lambda m: m.type == 'error' and hatalar.append(m.text))
@@ -112,7 +156,9 @@ def main():
             sayfa.wait_for_timeout(250)
 
         def uzun_bas(secici, dy=0, n=0):
-            k = sayfa.locator(secici).nth(n).bounding_box()
+            o = sayfa.locator(secici).nth(n)
+            o.evaluate("e => e.scrollIntoView({ block: 'center' })")  # sekmelerin altında kalmasın
+            k = o.bounding_box()
             x, y = k['x'] + k['width'] * 0.6, k['y'] + 20
             sayfa.mouse.move(x, y)
             sayfa.mouse.down()
@@ -123,8 +169,8 @@ def main():
             return x, y
 
         print('Boş sayfa')
-        kontrol('tarih satırı', 'Bugün' in sayfa.inner_text('.tarih-satiri') and '17 Aralık' in sayfa.inner_text('.tarih-satiri')
-                and 'Perşembe' in sayfa.inner_text('.tarih-satiri'), sayfa.inner_text('.tarih-satiri'))
+        kontrol('tarih satırı', 'Bugün' in basi(sayfa) and '17 Aralık' in basi(sayfa)
+                and 'Perşembe' in basi(sayfa), basi(sayfa))
         kontrol('ipuçları görünür', sayfa.locator('.ipuclari').is_visible())
         kontrol('bugün düğmesi yok', sayfa.locator('[data-eylem="bugune"]').count() == 0)
         foto('01-bos')
@@ -137,7 +183,7 @@ def main():
                   '// Mesleğe başladıktan sonra bu kısım daha erkene alınacak //', '10.00 HEMBA / Türkçe', '11.00 Uygulama geliştirme',
                   '12.00 Kahvaltı', '21.00']:
             yaz(s)
-        tikla('.tarih-satiri .gun')  # boş bir yere dokun: yazma biter, açık kalan boş satır kalkar
+        sayfa.locator('.tarih-satiri').click(position={'x': 200, 'y': 112})  # boş bir yere dokun: yazma biter, açık kalan boş satır kalkar
         sayfa.keyboard.press('Escape')
         sayfa.evaluate('window.doluGunGeri()')  # (dokunulan yer takvimi açtıysa kapat)
         sayfa.wait_for_timeout(250)
@@ -187,7 +233,7 @@ def main():
         gorunen = sayfa.locator(satir_hemba + ' .istisna').inner_text()
         kontrol('[İstisna: …] görünür', gorunen.replace('\n', ' ') == '[İstisna: Misafir geldi, sohbet ettik]', gorunen)
         renk = sayfa.locator(satir_hemba + ' .istisna .k').first.evaluate('e => getComputedStyle(e).color')
-        kontrol('köşeli parantez ve İstisna: kırmızı', renk == 'rgb(207, 58, 44)', renk)
+        kontrol('köşeli parantez ve İstisna: kırmızı', renk == 'rgb(179, 45, 36)', renk)
         foto('04-istisna')
         tikla(satir_hemba + ' .istisna')
         sayfa.keyboard.press('Control+A')
@@ -318,7 +364,7 @@ def main():
 
         print('Günler arasında')
         tikla('[data-eylem="sonraki"]')
-        kontrol('yarın açıldı', 'Yarın' in sayfa.inner_text('.tarih-satiri') and sayfa.locator('[data-eylem="bugune"]').count() == 1)
+        kontrol('yarın açıldı', 'Yarın' in basi(sayfa) and sayfa.locator('[data-eylem="bugune"]').count() == 1)
         kontrol('yarın boş', sayfa.locator('.tablo .satir[data-id]').count() == 0)
         k = sayfa.locator('#alan').bounding_box()
         sayfa.mouse.move(k['x'] + 80, k['y'] + 500)
@@ -328,7 +374,7 @@ def main():
             sayfa.wait_for_timeout(20)
         sayfa.mouse.up()
         sayfa.wait_for_timeout(350)
-        kontrol('sağa kaydırınca bir önceki gün', 'Bugün' in sayfa.inner_text('.tarih-satiri'), sayfa.inner_text('.tarih-satiri'))
+        kontrol('sağa kaydırınca bir önceki gün', 'Bugün' in basi(sayfa), basi(sayfa))
 
         print('Takvim')
         tikla('#ust [data-eylem="takvim"]')
@@ -338,7 +384,7 @@ def main():
         tikla('[data-eylem="ay-ileri"]')
         kontrol('ocak 2027', 'Ocak 2027' in sayfa.inner_text('.yaprak'))
         tikla('.takvim-gun[data-tarih="2027-01-04"]')
-        kontrol('4 Ocak açıldı', '4 Ocak 2027' in sayfa.inner_text('.tarih-satiri') and 'Pazartesi' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('4 Ocak açıldı', '4 Ocak 2027' in basi(sayfa) and 'Pazartesi' in basi(sayfa))
         tikla('[data-eylem="bugune"]')
 
         print('Rutin')
@@ -365,7 +411,7 @@ def main():
         tikla('[data-eylem="sonraki"]')
         kontrol('cuma rutinden geldi (kayıtsız)', sayfa.locator('.tablo .satir[data-id]').count() == rutin_satir and gun('2026-12-18') is None)
         kontrol('cumada işaret yok', sayfa.locator('.tablo .satir.bitti').count() == 0)
-        kontrol('yarın + rutin işareti + bugün düğmesi', 'Yarın' in sayfa.inner_text('.tarih-satiri') and sayfa.locator('.tarih-satiri .rutin-isaret').count() == 1
+        kontrol('yarın + rutin işareti + bugün düğmesi', 'Yarın' in basi(sayfa) and sayfa.locator('.tarih-satiri .rutin-isaret').count() == 1
                 and sayfa.locator('[data-eylem="bugune"]').is_visible())
         foto('10b-yarin-rutin')
         tikla('.tablo .satir[data-id] button.kutu', 0)
@@ -380,7 +426,7 @@ def main():
         print('Rutin düzenleme')
         tikla('[data-eylem="gun-menu"]')
         menude('Rutini düzenle')
-        kontrol('rutin ekranı', sayfa.inner_text('#ust h1') == 'Rutin' and sayfa.locator('.ad-girdisi').input_value() == 'Hafta içi planım')
+        kontrol('rutin ekranı', sayfa.locator('#ust [data-eylem="geri"]').count() == 1 and sayfa.locator('.ad-girdisi').input_value() == 'Hafta içi planım')
         kontrol('rutinde işaretlenemez, istisna yok', sayfa.locator('.kutu.sablon').count() > 0 and sayfa.locator('.kose').count() == 0)
         foto('11-rutin-duzenle', tam=True)
         tikla('.tablo .satir[data-id]:has-text("Nefes egzersizleri") .metin')
@@ -392,7 +438,7 @@ def main():
         kontrol('cumartesi eklendi', sayfa.evaluate('window.__dolugun.durum().rutinler[0].gunler') == [1, 2, 3, 4, 5, 6])
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
-        kontrol('geri → rutinler listesi', sayfa.inner_text('#ust h1') == 'Rutinler' and 'Hafta içi planım' in sayfa.inner_text('#alan'))
+        kontrol('geri → rutinler listesi', ekran_adi(sayfa) == 'Zinciri Kırma' and sayfa.locator('.bolumlu .secili').inner_text() == 'Rutinler' and 'Hafta içi planım' in sayfa.inner_text('#alan'))
         foto('12-rutinler')
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
@@ -439,24 +485,24 @@ def main():
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
         tikla('#ust [data-eylem="cekmece"]')
-        kontrol('çekmece: dört plan ve Zinciri Kırma', [sayfa.locator(f'.cekmece [data-ekran="{x}"]').count() for x in ('gun', 'hafta', 'ay', 'yil', 'zincirler')] == [1] * 5
-                and 'yakında' not in sayfa.inner_text('.cekmece'))
+        kontrol('sekmeler: dört plan ve Zincir; menüde ötekiler', [sayfa.locator(f'#sekme [data-ekran="{x}"]').count() for x in ('gun', 'hafta', 'ay', 'yil', 'zincirler')] == [1] * 5
+                and sayfa.evaluate("[...document.querySelectorAll('.cekmece [data-ekran]')].map(e => e.dataset.ekran).join()") == 'arsiv,ayarlar,yenilikler,yardim')
+        kontrol('menüde haftanın günleri', sayfa.locator('.cekmece .ho-gun').count() == 7 and sayfa.locator('.cekmece .ho-gun.bugun').get_attribute('data-gun') == '2026-12-17')
         foto('13-cekmece')
         tikla('.cekmece [data-ekran="ayarlar"]')
-        kontrol('ayarlar ekranı', sayfa.inner_text('#ust h1') == 'Ayarlar')
-        tikla('[data-eylem="tema"][data-deger="koyu"]')
-        kontrol('koyu kâğıt', sayfa.evaluate('document.documentElement.dataset.tema') == 'koyu'
-                and ['sistemTemasi', True] in sayfa.evaluate('window.__kopru'))
+        kontrol('ayarlar ekranı', ekran_adi(sayfa) == 'Ayarlar' and sayfa.locator('body.sekmesiz').count() == 1)
+        tikla('[data-eylem="isik"][data-deger="koyu"]')
+        kontrol('gece görünümü', sayfa.evaluate('document.documentElement.dataset.tema') == 'koyu'
+                and sayfa.evaluate('window.__kopru').count(['cubuklar', True, True, '#2b2620']) == 1, sayfa.evaluate('window.__kopru')[-3:])
         foto('14-ayarlar-koyu')
         tikla('[data-eylem="boyut"][data-deger="buyuk"]')
         kontrol('büyük yazı: satır 44px', sayfa.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--satir').trim()") == '44px')
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
         foto('15-plan-koyu-buyuk')
-        tikla('#ust [data-eylem="cekmece"]')
-        tikla('.cekmece [data-ekran="ayarlar"]')
+        ekrana_git('ayarlar', tikla)
         tikla('[data-eylem="boyut"][data-deger="orta"]')
-        tikla('[data-eylem="tema"][data-deger="acik"]')
+        tikla('[data-eylem="isik"][data-deger="acik"]')
 
         print('Yedek')
         tikla('[data-eylem="yedek-al"]')
@@ -482,20 +528,17 @@ def main():
         print('Yenilikler ve yardım')
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
-        tikla('#ust [data-eylem="cekmece"]')
-        tikla('.cekmece [data-ekran="yenilikler"]')
+        ekrana_git('yenilikler', tikla)
         kontrol('yenilikler: 1.0.1', '1.0.1' in sayfa.inner_text('#alan') and 'İlk sürüm' in sayfa.inner_text('#alan'))
         foto('16-yenilikler')
         tikla('#ust [data-eylem="geri"]')
-        tikla('#ust [data-eylem="cekmece"]')
-        tikla('.cekmece [data-ekran="yardim"]')
+        ekrana_git('yardim', tikla)
         kontrol('yardım', 'İstisna' in sayfa.inner_text('#alan'))
         foto('17-yardim')
 
         print('Rutini silme')
         tikla('#ust [data-eylem="geri"]')
-        tikla('#ust [data-eylem="cekmece"]')
-        tikla('.cekmece [data-ekran="rutinler"]')
+        ekrana_git('rutinler', tikla)
         tikla('[data-eylem="rutin-ac"]')
         tikla('[data-eylem="rutin-sil"]')
         tikla('.pencere [data-cevap="1"]')
@@ -506,9 +549,9 @@ def main():
         kontrol('liste boş yazısı', 'Henüz rutin yok' in sayfa.inner_text('#alan'))
 
         print('Geri tuşu')
-        kontrol('alt ekrandan geri → gün', sayfa.evaluate('window.doluGunGeri()') and sayfa.inner_text('#ust h1') == 'DoluGün')
+        kontrol('alt ekrandan geri → gün', sayfa.evaluate('window.doluGunGeri()') and 'Bugün' in basi(sayfa))
         tikla('[data-eylem="sonraki"]')
-        kontrol('başka günden geri → bugün', sayfa.evaluate('window.doluGunGeri()') and 'Bugün' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('başka günden geri → bugün', sayfa.evaluate('window.doluGunGeri()') and 'Bugün' in basi(sayfa))
         tikla('[data-eylem="gun-menu"]')
         kontrol('menü açıkken geri → menü kapanır', sayfa.evaluate('window.doluGunGeri()'))
         sayfa.wait_for_timeout(250)
@@ -524,10 +567,9 @@ def main():
             return [(sol(x), x['metin']) for x in h['satirlar']] if h else []
         def soldakiler():
             return sayfa.evaluate("[...document.querySelectorAll('.tablo > .satir[data-id] .saat')].map(e => e.textContent.trim())")
-        tikla('#ust [data-eylem="cekmece"]')
-        tikla('.cekmece [data-ekran="hafta"]')
-        kontrol('haftalık plan açıldı', 'Bu hafta' in sayfa.inner_text('.tarih-satiri') and '14–20 Aralık' in sayfa.inner_text('.tarih-satiri'),
-                sayfa.inner_text('.tarih-satiri'))
+        ekrana_git('hafta', tikla)
+        kontrol('haftalık plan açıldı', 'Bu hafta' in basi(sayfa) and '14–20 Aralık' in basi(sayfa),
+                basi(sayfa))
         kontrol('üstte günü belirlenmemiş işler', 'günü belirlenmemiş iş ekle' in sayfa.inner_text('.ust-liste'))
         kontrol('sol sütun ipucu: gün', sayfa.inner_text('.satir.ekle .saat') == 'gün')
         tikla('[data-eylem="ust-ekle"] .yazi')
@@ -580,7 +622,7 @@ def main():
         kontrol('güne göre sıralandı', [x[0] for x in hafta()] == [(1, 1), (2, 4), None, (6, 7)] or [x[0] for x in hafta()] == [(1, 1), (2, 4), (6, 7), None], hafta())
         foto('20-haftalik')
         tikla('[data-eylem="sonraki"]')
-        kontrol('gelecek hafta', 'Gelecek hafta' in sayfa.inner_text('.tarih-satiri') and '21–27 Aralık' in sayfa.inner_text('.tarih-satiri')
+        kontrol('gelecek hafta', 'Gelecek hafta' in basi(sayfa) and '21–27 Aralık' in basi(sayfa)
                 and sayfa.locator('.tablo .satir[data-id]').count() == 0)
         tikla('[data-eylem="gun-menu"]')
         menude('Geçen haftanın planını getir')
@@ -589,7 +631,7 @@ def main():
         kontrol('geçen haftanın planı geldi, işaretsiz', len(g['satirlar']) == 4 and not any(x['bitti'] or x['istisna'] for x in g['satirlar'])
                 and g['ust'][0]['metin'] == 'Kitabı bitir')
         tikla('[data-eylem="bugune"]')
-        kontrol('bugün düğmesi bu haftaya döner', 'Bu hafta' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('bugün düğmesi bu haftaya döner', 'Bu hafta' in basi(sayfa))
         k = sayfa.locator('#alan').bounding_box()
         sayfa.mouse.move(k['x'] + 300, k['y'] + 600)
         sayfa.mouse.down()
@@ -598,14 +640,14 @@ def main():
             sayfa.wait_for_timeout(20)
         sayfa.mouse.up()
         sayfa.wait_for_timeout(350)
-        kontrol('sola kaydırınca sonraki hafta', 'Gelecek hafta' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('sola kaydırınca sonraki hafta', 'Gelecek hafta' in basi(sayfa))
         tikla('#ust [data-eylem="takvim"]')
         kontrol('takvimde görünen hafta işaretli', sayfa.locator('.takvim-gun.hafta-ici').count() == 7)
         tikla('.takvim-gun[data-tarih="2026-12-02"]')
-        kontrol('takvimden seçilen günün haftası', '30 Kasım – 6 Aralık' in sayfa.inner_text('.tarih-satiri'), sayfa.inner_text('.tarih-satiri'))
+        kontrol('takvimden seçilen günün haftası', '30 Kasım – 6 Aralık' in basi(sayfa), basi(sayfa))
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
-        kontrol('haftalıktan geri → günlük plan', sayfa.locator('.tarih-satiri').count() == 1 and 'Perşembe' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('haftalıktan geri → günlük plan', sayfa.locator('.tarih-satiri').count() == 1 and 'Perşembe' in basi(sayfa))
 
         print('Aylık plan')
         def ay(anahtar='2026-12'):
@@ -613,9 +655,8 @@ def main():
             return [(sol(x), x['metin']) for x in a['satirlar']] if a else []
         def gun_sinifi(g):
             return sayfa.locator(f'.ay-gun[data-gun="{g}"]').get_attribute('class')
-        tikla('#ust [data-eylem="cekmece"]')
-        tikla('.cekmece [data-ekran="ay"]')
-        kontrol('aylık plan açıldı', 'Bu ay' in sayfa.inner_text('.tarih-satiri') and 'Aralık 2026' in sayfa.inner_text('.tarih-satiri'))
+        ekrana_git('ay', tikla)
+        kontrol('aylık plan açıldı', 'Bu ay' in basi(sayfa) and 'Aralık 2026' in basi(sayfa))
         bos_hucre = sayfa.evaluate("document.querySelectorAll('.ay-takvim .ay-satir:not(.hg)')[0].querySelectorAll('span').length")
         kontrol('takvim: 1 Aralık salı (1 boş hücre)', bos_hucre == 1, bos_hucre)
         kontrol('takvim: bugün işaretli', 'bugun' in gun_sinifi(17))
@@ -650,15 +691,15 @@ def main():
         kontrol('o güne denk gelen iş öne çıktı', kapsayan == ['Proje haftası'], kapsayan)
         foto('22-aylik', tam=True)
         tikla('[data-eylem="ay-gune-git"]')
-        kontrol('o günün günlük planı', '20 Aralık' in sayfa.inner_text('.tarih-satiri') and 'Pazar' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('o günün günlük planı', '20 Aralık' in basi(sayfa) and 'Pazar' in basi(sayfa))
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
-        kontrol('geri → aylık plan, gün seçili', 'Aralık 2026' in sayfa.inner_text('.tarih-satiri') and 'secili' in gun_sinifi(20))
+        kontrol('geri → aylık plan, gün seçili', 'Aralık 2026' in basi(sayfa) and 'secili' in gun_sinifi(20))
         tikla('.ay-gun[data-gun="20"]')
         kontrol('ikinci dokunuş seçimi kaldırır', sayfa.locator('.ay-secim').count() == 0 and sayfa.locator('.tablo.gun-secili').count() == 0)
         tikla('[data-eylem="sonraki"]')
         bos_hucre = sayfa.evaluate("document.querySelectorAll('.ay-takvim .ay-satir:not(.hg)')[0].querySelectorAll('span').length")
-        kontrol('Ocak 2027: 1 Ocak cuma (4 boş hücre)', 'Gelecek ay' in sayfa.inner_text('.tarih-satiri') and bos_hucre == 4, bos_hucre)
+        kontrol('Ocak 2027: 1 Ocak cuma (4 boş hücre)', 'Gelecek ay' in basi(sayfa) and bos_hucre == 4, bos_hucre)
         tikla('[data-eylem="gun-menu"]')
         menude('Geçen ayın planını getir')
         sayfa.wait_for_timeout(200)
@@ -674,7 +715,7 @@ def main():
         sayfa.wait_for_timeout(200)
         kontrol('ay boşaldı', ay('2027-02') == [])
         tikla('[data-eylem="bugune"]')
-        kontrol('bugün → bu ay', 'Bu ay' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('bugün → bu ay', 'Bu ay' in basi(sayfa))
         sayfa.evaluate('window.doluGunGeri()')
         sayfa.wait_for_timeout(250)
 
@@ -682,10 +723,10 @@ def main():
         def satirlar_g(t):
             g = sayfa.evaluate('window.__dolugun.durum()')['gunler'].get(t)
             return ['—' if x.get('bosluk') else (((x['saat'] + ' ') if x['saat'] else '') + x['metin']).strip() for x in g['satirlar']] if g else []
+        ekrana_git('hafta', tikla)  # (açık sekmeye bir daha dokunmak bugüne götürür)
         sayfa.evaluate("window.__dolugun.ui.tarih = '2026-12-23'")
-        tikla('#ust [data-eylem="cekmece"]')
-        tikla('.cekmece [data-ekran="gun"]')
-        kontrol('boş günde', '23 Aralık' in sayfa.inner_text('.tarih-satiri'), sayfa.inner_text('.tarih-satiri'))
+        ekrana_git('gun', tikla)
+        kontrol('boş günde', '23 Aralık' in basi(sayfa), basi(sayfa))
         tikla('[data-eylem="satir-ekle"] .yazi')
         yaz('12.00 Kahvaltı')
         yaz('')  # boş satırda Enter: boşluk kalır, alttaki satırda devam
@@ -814,7 +855,7 @@ def main():
         kontrol('haftalık ve aylık planlar da yerinde', len(hafta()) == 4 and len(ay()) == 5)
         sayfa.evaluate(f'window.__an = {an("2026-12-18 06:10")}; window.doluGunOnPlan()')
         sayfa.wait_for_timeout(200)
-        kontrol('ertesi gün açılınca bugün 18 Aralık', 'Bugün' in sayfa.inner_text('.tarih-satiri') and '18 Aralık' in sayfa.inner_text('.tarih-satiri'))
+        kontrol('ertesi gün açılınca bugün 18 Aralık', 'Bugün' in basi(sayfa) and '18 Aralık' in basi(sayfa))
 
         tarayici.close()
         dokunmatik(p, hatalar)
@@ -849,7 +890,7 @@ def dokunmatik(p, hatalar):
         sayfa.wait_for_timeout(150)
 
     def orta(secici, n=0, dx=0.5):
-        k = sayfa.locator(secici).nth(n).bounding_box()
+        k = yerlesince(sayfa, secici, n)
         return k['x'] + k['width'] * dx, k['y'] + min(k['height'] / 2, 20)
 
     def kaydir(x, y, x2, y2, bas_bekle=0, adim=12):
@@ -862,7 +903,7 @@ def dokunmatik(p, hatalar):
         sayfa.wait_for_timeout(300)
 
     def metinler():
-        return sayfa.evaluate("[...document.querySelectorAll('.tablo .satir[data-id] .metin')].map(e => e.textContent)")
+        return sayfa.evaluate("[...document.querySelectorAll('#alan .satir[data-id] .metin')].map(e => e.textContent)")
 
     dokun(*orta('[data-eylem="satir-ekle"] .yazi'))
     kontrol('dokununca yeni satırda yazılıyor', sayfa.evaluate('document.activeElement.classList.contains("yazac")'))
@@ -900,11 +941,11 @@ def dokunmatik(p, hatalar):
     sayfa.evaluate('window.doluGunGeri()')
     sayfa.wait_for_timeout(250)
     kaydir(300, 600, 80, 606)
-    kontrol('sola kaydırınca yarın', 'Yarın' in sayfa.inner_text('.tarih-satiri'), sayfa.inner_text('.tarih-satiri'))
+    kontrol('sola kaydırınca yarın', 'Yarın' in basi(sayfa), basi(sayfa))
     kaydir(80, 600, 320, 604)
-    kontrol('sağa kaydırınca bugün', 'Bugün' in sayfa.inner_text('.tarih-satiri'))
+    kontrol('sağa kaydırınca bugün', 'Bugün' in basi(sayfa))
     kaydir(200, 700, 200, 300)
-    kontrol('dikey kaydırma gün değiştirmez', 'Bugün' in sayfa.inner_text('.tarih-satiri'))
+    kontrol('dikey kaydırma gün değiştirmez', 'Bugün' in basi(sayfa))
     sayfa.screenshot(path=os.path.join(CIKTI, '18-dokunmatik.png'))
 
     print('Dokunmatik: satır boşluğu')
@@ -941,12 +982,13 @@ def dokunmatik(p, hatalar):
     r = sayfa.evaluate('window.__dolugun.durum()')['rutinler']
     kontrol('rutinde boşluk var', len(r) == 1 and [bool(x.get('bosluk')) for x in r[0]['plan']['satirlar']].count(True) == 1, r)
     kaydir(300, 600, 80, 606)
-    kontrol('yarına rutinle boşluk geldi', 'Yarın' in sayfa.inner_text('.tarih-satiri') and sayfa.locator('.tablo .satir.bosluk-satir').count() == 1
-            and sayfa.locator('.tablo .satir.bosluk-satir .kutu').count() == 0)
+    kontrol('yarına rutinle boşluk geldi', 'Yarın' in basi(sayfa) and sayfa.locator('#alan .satir.bosluk-satir').count() == 1
+            and sayfa.locator('#alan .satir.bosluk-satir .kutu').count() == 0)
+    sayfa.wait_for_timeout(500)  # çevrilen sayfa kalksın
     kaydir(80, 600, 320, 604)
     # Haftalık planda boşluk
-    dokun(*orta('#ust [data-eylem="cekmece"]'))
-    dokun(*orta('.cekmece [data-ekran="hafta"]'))
+    dokun(*orta('#sekme [data-ekran="hafta"]'))
+    sayfa.wait_for_timeout(500)
     dokun(*orta('[data-eylem="satir-ekle"] .yazi'))
     for m in ['Pazartesi: A', '', 'Salı: B']:
         sayfa.keyboard.type(m)
@@ -963,8 +1005,9 @@ def dokunmatik(p, hatalar):
 class Telefon:
     """Dokunmatik telefon taklidi: gerçek dokunuş olaylarıyla dokunur, basılı tutar, sürükler."""
 
-    def __init__(self, p, hatalar, saat, kayit=None):
-        self.baglam = p.chromium.launch().new_context(viewport={'width': 412, 'height': 860}, device_scale_factor=2, has_touch=True, is_mobile=True)
+    def __init__(self, p, hatalar, saat, kayit=None, hareketli=False):
+        self.baglam = p.chromium.launch().new_context(viewport={'width': 412, 'height': 860}, device_scale_factor=2, has_touch=True, is_mobile=True, locale='tr-TR',
+                                                      reduced_motion='no-preference' if hareketli else 'reduce')
         self.s = self.baglam.new_page()
         self.s.set_default_timeout(6000)
         self.s.on('pageerror', lambda e: hatalar.append(str(e)))
@@ -981,7 +1024,7 @@ class Telefon:
         self.cdp.send('Input.dispatchTouchEvent', {'type': tur, 'touchPoints': [] if tur == 'touchEnd' else [{'x': x, 'y': y}]})
 
     def yer(self, secici, n=0, dx=0.5):
-        k = self.s.locator(secici).nth(n).bounding_box()
+        k = yerlesince(self.s, secici, n)
         return k['x'] + k['width'] * dx, k['y'] + min(k['height'] / 2, 24)
 
     def dokun(self, secici, n=0, dx=0.5, sure=40, bekle=130):
@@ -1018,8 +1061,7 @@ class Telefon:
         while self.s.locator('#ust [data-eylem="cekmece"]').count() == 0:
             self.s.evaluate('window.doluGunGeri()')
             self.s.wait_for_timeout(230)
-        self.dokun('#ust [data-eylem="cekmece"]', bekle=300)
-        self.dokun(f'.cekmece [data-ekran="{ad}"]', bekle=300)
+        ekrana_git(ad, lambda x: self.dokun(x, bekle=300))
 
     def durum(self):
         self.s.wait_for_timeout(20)
@@ -1127,11 +1169,11 @@ def yeni_planlar(p, hatalar):
     t.yaz('')
     kontrol('yazılmadan bırakılan satır kalmaz', len(t.tablo()) == n, t.tablo())
     t.surukle(t.yer('.ay-gun[data-gun="18"]'), t.yer('.ay-gun[data-gun="15"]'))
-    kontrol('basılı tutmadan kaydırınca ay değişir', 'Ocak 2027' in s.inner_text('.tarih-satiri'), s.inner_text('.tarih-satiri'))
+    kontrol('basılı tutmadan kaydırınca ay değişir', 'Ocak 2027' in basi(s), basi(s))
 
     print('Yıllık plan')
     t.ekran('yil')
-    kontrol('bakılan ayın yılı açıldı', '2027' in s.inner_text('.tarih-satiri') and 'Gelecek yıl' in s.inner_text('.tarih-satiri'), s.inner_text('.tarih-satiri'))
+    kontrol('bakılan ayın yılı açıldı', '2027' in basi(s) and 'Gelecek yıl' in basi(s), basi(s))
     kontrol('on iki ay, 365 gün', s.locator('.yil-ay').count() == 12 and s.locator('.yil-gun').count() == 365)
     son_ay = s.locator('.yil-ay').nth(11).bounding_box()
     kontrol('on iki ay aynı ekranda', son_ay['y'] + son_ay['height'] < 860, son_ay)
@@ -1160,7 +1202,7 @@ def yeni_planlar(p, hatalar):
     t.dokun('[data-eylem="sonraki"]', bekle=300)
     t.dokun('[data-eylem="gun-menu"]')
     t.sec('Geçen yılın planını getir')
-    kontrol('geçen yılın planı geldi', '2028' in s.inner_text('.tarih-satiri') and len(t.tablo()) == 3 and s.locator('.yil-gun').count() == 366, t.tablo())
+    kontrol('geçen yılın planı geldi', '2028' in basi(s) and len(t.tablo()) == 3 and s.locator('.yil-gun').count() == 366, t.tablo())
     t.dokun('[data-eylem="gun-menu"]')
     t.sec('Bu yılı boşalt')
     t.dokun('.pencere [data-cevap="1"]', bekle=300)
@@ -1171,12 +1213,12 @@ def yeni_planlar(p, hatalar):
     for _ in range(12):
         t.dokun('[data-eylem="ay-geri"]', bekle=40)
     t.dokun('.takvim-gun[data-tarih$="-15"]', bekle=300)
-    kontrol('takvimden seçilen günün yılı', '2027' in s.inner_text('.tarih-satiri'), s.inner_text('.tarih-satiri'))
+    kontrol('takvimden seçilen günün yılı', '2027' in basi(s), basi(s))
     t.dokun('.yil-ay[data-ay="2027-03"] b', bekle=300)
-    kontrol('aya dokununca aylık plan', 'Mart 2027' in s.inner_text('.tarih-satiri'))
+    kontrol('aya dokununca aylık plan', 'Mart 2027' in basi(s))
     s.evaluate('window.doluGunGeri()')
     s.wait_for_timeout(250)
-    kontrol('geri → yıllık plan', '2027' in s.inner_text('.tarih-satiri') and s.locator('.yil-ay').count() == 12)
+    kontrol('geri → yıllık plan', '2027' in basi(s) and s.locator('.yil-ay').count() == 12)
 
     print('Zinciri Kırma')
     t.ekran('zincirler')
@@ -1262,7 +1304,7 @@ def yeni_planlar(p, hatalar):
     t.dokun('.tas[data-tarih="2026-12-24"]')
     kontrol('rutin zinciri elle boyanmaz, durumu yazar', 'tam' not in tas(24).get_attribute('class').split() and '3 işin 0 tanesi işaretli' in s.inner_text('.bildirim'), s.inner_text('.bildirim'))
     t.dokun('.bildirim button', bekle=350)
-    kontrol('plana gidildi', 'Bugün' in s.inner_text('.tarih-satiri'))
+    kontrol('plana gidildi', 'Bugün' in basi(s))
     for i, m in enumerate(['Nefes', 'Matematik', 'Kahvaltı']):
         if i == 2:
             s.evaluate('window.doluGunGeri()')
@@ -1420,13 +1462,13 @@ def bildirimler(p, hatalar):
     kontrol('widget tiki sayfaya geçti', s.locator(satir('Matematik') + '.bitti').count() == 1 and t.durum()['gunler']['2026-12-24']['satirlar'][1]['bitti'])
     s.evaluate("([a]) => { window.__isler = JSON.stringify([{ t: '2026-12-25', a, b: true }]); window.__an += 86400000; window.doluGunOnPlan(); }", [yarin])
     s.wait_for_timeout(150)
-    kontrol('kaydedilmemiş günde atılan tik de geçti', s.locator(satir('Matematik') + '.bitti').count() == 1 and '25 Aralık' in s.inner_text('.tarih-satiri'), s.inner_text('.tarih-satiri'))
+    kontrol('kaydedilmemiş günde atılan tik de geçti', s.locator(satir('Matematik') + '.bitti').count() == 1 and '25 Aralık' in basi(s), basi(s))
     t.dokun('[data-eylem="onceki"]', bekle=300)
     kontrol('geçmiş günde zil görünmez', s.locator('.zil').count() == 0)
     t.ekran('zincirler')
     s.evaluate("window.__acilis = '2026-12-26'; window.doluGunOnPlan()")
     s.wait_for_timeout(300)
-    kontrol('bildirimden gelince o gün açılır', '26 Aralık' in s.inner_text('.tarih-satiri'))
+    kontrol('bildirimden gelince o gün açılır', '26 Aralık' in basi(s))
     n = s.evaluate('window.__ozetSayisi')
     t.dokun(satir('Matematik') + ' button.kutu', bekle=0)
     s.evaluate('window.doluGunArkaPlan()')
@@ -1434,8 +1476,9 @@ def bildirimler(p, hatalar):
 
     print('Genel bildirim')
     t.ekran('ayarlar')
-    kontrol('başta kapalı', s.locator('[data-eylem="genel"].secili').inner_text() == 'Kapalı' and s.locator('.saat-girdisi').count() == 0)
-    t.dokun('[data-eylem="genel"][data-deger="acik"]', bekle=250)
+    kontrol('başta kapalı', s.locator('[data-eylem="genel"]').get_attribute('aria-checked') == 'false' and not s.locator('.saat-girdisi').is_visible())
+    t.dokun('[data-eylem="genel"]', bekle=250)
+    kontrol('anahtar açılır, saat görünür', s.locator('[data-eylem="genel"]').get_attribute('aria-checked') == 'true' and s.locator('.saat-girdisi').is_visible())
     s.fill('.saat-girdisi', '21:15')
     kontrol('açılır ve saati seçilir', ozet()['genel'] == {'acik': True, 'saat': '21:15'}, ozet()['genel'])
     s.evaluate("window.__izin = { izin: false, kesin: false }; window.doluGunOnPlan()")
@@ -1450,7 +1493,7 @@ def bildirimler(p, hatalar):
     kontrol('ayar kalır', t.durum()['ayarlar']['genel'] == {'acik': True, 'saat': '21:15'})
     t.dokun('#ust [data-eylem="cekmece"]', bekle=300)
     t.dokun('.cekmece [data-ekran="ayarlar"]', bekle=300)
-    t.dokun('[data-eylem="tema"][data-deger="koyu"]')
+    t.dokun('[data-eylem="isik"][data-deger="koyu"]')
     t.ekran('gun')
     t.dokun('[data-eylem="sonraki"]', bekle=300)
     t.foto('45-zil-koyu')
@@ -1594,7 +1637,7 @@ def plan_arsivi(p, hatalar):
     kontrol('hangi güne yazılacağı görünür', '4 Ocak' in s.inner_text('.yaprak .ozet'))
     t.foto('64-baslat')
     t.dokun('.yaprak [data-eylem="baslat"]', bekle=400)
-    kontrol('plan o güne geçti ve açıldı', t.tablo() == ['08:00 Kahvaltı', '09:30 Sınav'] and '4 Ocak' in s.inner_text('.tarih-satiri') and len(t.durum()['arsiv']) == 4)
+    kontrol('plan o güne geçti ve açıldı', t.tablo() == ['08:00 Kahvaltı', '09:30 Sınav'] and '4 Ocak' in basi(s) and len(t.durum()['arsiv']) == 4)
     t.ekran('arsiv')
     t.dokun('.rutin-kart:has-text("Günlük rutin")', bekle=300)
     t.dokun('[data-eylem="taslak-baslat"]', bekle=350)

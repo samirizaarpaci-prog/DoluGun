@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -51,8 +52,8 @@ public class MainActivity extends Activity {
     private static final String SAYFA = "file:///android_asset/index.html";
     private static final int YEDEK_KAYDET = 61;
     private static final int YEDEK_AC = 62;
-    private static final int ACIK_KAGIT = 0xFFFBF9F3;
-    private static final int KOYU_KAGIT = 0xFF1C1B19;
+    private static final int ACIK_KAGIT = 0xFFF5EDDA;
+    private static final int KOYU_KAGIT = 0xFF2B2620;
     private static final int IZIN = 63;
     private static final String BILDIRIM_IZNI = "android.permission.POST_NOTIFICATIONS";
     private static final String GUN = "gun";
@@ -61,7 +62,11 @@ public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout kok;
     private String bekleyenYedek;
-    private boolean koyu;
+    private boolean ustAcik; // saat şeridindeki simgeler açık renk mi (koyu zeminde)
+    private boolean altAcik; // alttaki gezinme çubuğundakiler
+    private int zemin;
+    private volatile int kenarUst; // sistem çubuklarının boyu (CSS pikseli); sayfa altlarına da çizilir
+    private volatile int kenarAlt;
     private volatile String acilisGunu;
     private boolean onde;
     private final ExecutorService ag = Executors.newSingleThreadExecutor();
@@ -96,7 +101,13 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         acik = new WeakReference<>(this);
         if (savedInstanceState == null) acilisGunuAl(getIntent());
-        koyu = tercihler().getBoolean("koyu", false);
+        SharedPreferences t = tercihler();
+        boolean koyu = t.getBoolean("koyu", false); // 1.0.9 ve öncesi
+        zemin = t.getInt("zemin", koyu ? KOYU_KAGIT : ACIK_KAGIT);
+        ustAcik = t.getBoolean("ustAcik", koyu);
+        altAcik = t.getBoolean("altAcik", koyu);
+        kenarUst = t.getInt("kenarUst", 0);
+        kenarAlt = t.getInt("kenarAlt", 0);
         kok = new FrameLayout(this);
         web = new WebView(this);
         kok.addView(web, new FrameLayout.LayoutParams(
@@ -117,7 +128,7 @@ public class MainActivity extends Activity {
         return getSharedPreferences("dolugun", MODE_PRIVATE);
     }
 
-    /** Ekran kenardan kenara çizilir; içerik durum çubuğu, gezinme çubuğu ve klavye kadar içeride durur. */
+    /** Ekran kenardan kenara çizilir; klavye açılınca sayfa onun üstünde kalır. */
     @SuppressWarnings("deprecation")
     private void cubuklariAyarla(View kokGorunum) {
         Window w = getWindow();
@@ -129,46 +140,68 @@ public class MainActivity extends Activity {
         }
         if (Build.VERSION.SDK_INT >= 30) w.setDecorFitsSystemWindows(false);
         kokGorunum.setOnApplyWindowInsetsListener((v, insets) -> {
-            int sol, ust, sag, alt;
+            int sol, ust, sag, alt, klavye;
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets s = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                Insets k = insets.getInsets(WindowInsets.Type.ime());
                 sol = s.left;
                 ust = s.top;
                 sag = s.right;
-                alt = Math.max(s.bottom, k.bottom);
+                alt = s.bottom;
+                klavye = insets.getInsets(WindowInsets.Type.ime()).bottom;
             } else {
                 sol = insets.getSystemWindowInsetLeft();
                 ust = insets.getSystemWindowInsetTop();
                 sag = insets.getSystemWindowInsetRight();
-                alt = insets.getSystemWindowInsetBottom();
+                alt = insets.getStableInsetBottom();
+                klavye = insets.getSystemWindowInsetBottom();
             }
-            v.setPadding(sol, ust, sag, alt);
+            boolean klavyeAcik = klavye > alt;
+            v.setPadding(sol, 0, sag, klavyeAcik ? klavye : 0);
+            kenarSoyle(ust, klavyeAcik ? 0 : alt, klavyeAcik);
             return insets;
         });
     }
 
-    /** Kâğıt rengi ve sistem çubuklarındaki simgelerin rengi (açık kâğıtta koyu simge, koyu kâğıtta açık simge). */
+    /** Sayfa, saat şeridinin ve gezinme çubuğunun altına da çizilir; yazılar onların dışında kalsın diye boyları sayfaya söylenir. */
+    private void kenarSoyle(int ust, int alt, boolean gecici) {
+        float y = getResources().getDisplayMetrics().density;
+        int u = Math.round(ust / y);
+        int a = Math.round(alt / y);
+        if (u == kenarUst && a == kenarAlt) return;
+        kenarUst = u;
+        kenarAlt = a;
+        if (!gecici) tercihler().edit().putInt("kenarUst", u).putInt("kenarAlt", a).apply();
+        js("window.doluGunKenar && window.doluGunKenar(" + u + "," + a + ")");
+    }
+
+    /** Açılışta görünen zemin rengi ve sistem çubuklarındaki simgelerin rengi (açık zeminde koyu simge, koyu zeminde açık simge). */
     @SuppressWarnings("deprecation")
     private void renkleriUygula() {
-        int zemin = koyu ? KOYU_KAGIT : ACIK_KAGIT;
         kok.setBackgroundColor(zemin);
         web.setBackgroundColor(zemin);
         getWindow().getDecorView().setBackgroundColor(zemin);
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
-                int acikCubuk = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                c.setSystemBarsAppearance(koyu ? 0 : acikCubuk, acikCubuk);
+                int ust = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                int alt = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance((ustAcik ? 0 : ust) | (altAcik ? 0 : alt), ust | alt);
             }
         } else {
             int bayrak = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-            if (!koyu) bayrak |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            if (!ustAcik) bayrak |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (!altAcik) bayrak |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             getWindow().getDecorView().setSystemUiVisibility(bayrak);
         }
+    }
+
+    /** Telefon gündüz ya da gece temasına geçti: "Telefona göre" seçiliyse sayfa da geçer. */
+    @Override
+    public void onConfigurationChanged(Configuration yeni) {
+        super.onConfigurationChanged(yeni);
+        js("window.doluGunTema && window.doluGunTema()");
     }
 
     private void sayfayiAyarla() {
@@ -387,16 +420,34 @@ public class MainActivity extends Activity {
             return surumAdi();
         }
 
-        /** Açık ya da koyu kâğıt: sistem çubuklarının simge rengi ve açılış rengi buna uyar. */
+        /** Sistem çubuklarındaki simgeler açık renk mi, açılışta görünen zemin ne (#rrggbb): seçilen görünüme uyar. */
         @JavascriptInterface
-        public void sistemTemasi(boolean k) {
+        public void cubuklar(boolean ust, boolean alt, String renk) {
+            int r;
+            try {
+                r = Color.parseColor(renk);
+            } catch (IllegalArgumentException e) {
+                return;
+            }
             runOnUiThread(() -> {
-                if (koyu != k) {
-                    koyu = k;
-                    tercihler().edit().putBoolean("koyu", k).apply();
-                }
+                ustAcik = ust;
+                altAcik = alt;
+                zemin = r;
+                tercihler().edit().putBoolean("ustAcik", ust).putBoolean("altAcik", alt).putInt("zemin", r).apply();
                 if (kok != null && web != null) renkleriUygula();
             });
+        }
+
+        /** Saat şeridinin ve gezinme çubuğunun boyu (CSS pikseli). */
+        @JavascriptInterface
+        public String kenarlar() {
+            return "{\"ust\":" + kenarUst + ",\"alt\":" + kenarAlt + "}";
+        }
+
+        /** Telefon koyu temada mı. */
+        @JavascriptInterface
+        public boolean telefonKoyu() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         }
 
         /** Hafif dokunma titreşimi (telefonun dokunma geri bildirimi ayarına uyar). */
