@@ -53,8 +53,6 @@ public class MainActivity extends Activity {
     private static final String SAYFA = "file:///android_asset/index.html";
     private static final int YEDEK_KAYDET = 61;
     private static final int YEDEK_AC = 62;
-    private static final int ACIK_KAGIT = 0xFFF5EDDA;
-    private static final int KOYU_KAGIT = 0xFF2B2620;
     private static final int IZIN = 63;
     private static final String BILDIRIM_IZNI = "android.permission.POST_NOTIFICATIONS";
     private static final String GUN = "gun";
@@ -104,7 +102,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState == null) acilisGunuAl(getIntent());
         SharedPreferences t = tercihler();
         boolean koyu = t.getBoolean("koyu", false); // 1.0.9 ve öncesi
-        zemin = t.getInt("zemin", koyu ? KOYU_KAGIT : ACIK_KAGIT);
+        zemin = t.getInt("zemin", getColor(koyu ? R.color.gece : R.color.kagit));
         ustAcik = t.getBoolean("ustAcik", koyu);
         altAcik = t.getBoolean("altAcik", koyu);
         kenarUst = t.getInt("kenarUst", 0);
@@ -195,6 +193,15 @@ public class MainActivity extends Activity {
                 c.setSystemBarsAppearance((ustAcik ? 0 : ust) | (altAcik ? 0 : alt), ust | alt);
             }
         }
+    }
+
+    /** Android 12 ve sonrası: uygulama bir daha açılırken görünen ekran da seçilen görünümün renginde olsun. */
+    private void acilisTemasi() {
+        if (Build.VERSION.SDK_INT < 31) return;
+        int tema = zemin == getColor(R.color.gece) ? R.style.Theme_DoluGun_Gece
+                : zemin == getColor(R.color.lacivert) ? R.style.Theme_DoluGun_Lacivert
+                : zemin == getColor(R.color.beyaz) ? R.style.Theme_DoluGun_Beyaz : R.style.Theme_DoluGun;
+        getSplashScreen().setSplashScreenTheme(tema);
     }
 
     /** Telefon gündüz ya da gece temasına geçti: "Telefona göre" seçiliyse sayfa da geçer. */
@@ -448,6 +455,7 @@ public class MainActivity extends Activity {
                 zemin = r;
                 tercihler().edit().putBoolean("ustAcik", ust).putBoolean("altAcik", alt).putInt("zemin", r).apply();
                 if (kok != null && web != null) renkleriUygula();
+                acilisTemasi();
             });
         }
 
