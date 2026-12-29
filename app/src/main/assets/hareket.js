@@ -69,10 +69,13 @@
     const alt = g.lastChild.querySelector('.kagit');
     const en = alt.offsetLeft + alt.offsetWidth; // kâğıdın sağ kenarı
     const ust = Math.max(0, alt.offsetTop);
-    const S = Math.ceil(Math.hypot(en, boy) * 2.4); // kesen kutunun kenarı: dönse de ekranı doldurur
+    // Kesen kutu: sağ kenarı kat çizgisidir, dönse de sayfanın katın solunda kalanını örter.
+    const yari = Math.ceil(Math.hypot(en, boy));
+    const uzat = 2 * yari / 160; // gölgeler 160 piksellik kısa şeritlerdir, boyuna uzatılır (büyük resim boyanmasın)
     const golge = yap('kat-altgolge', g);
     const kat = yap('kat', g);
-    kat.style.width = kat.style.height = golge.style.height = S + 'px';
+    kat.style.width = yari + 'px';
+    kat.style.height = 2 * yari + 'px';
     const on = koy(kat, cevrilen.sayfa, cevrilen.kayma, 'cevrilen');
     on.style.width = g.clientWidth + 'px';
     on.style.height = boy + 'px';
@@ -93,15 +96,15 @@
         const mx = en + dx / 2;
         const my = y0 + dy / 2;
         const aci = Math.atan2(-dy, -dx) * 180 / Math.PI;
-        const M = new DOMMatrix().translate(mx, my).rotate(aci).translate(-S, -S / 2);
+        const M = new DOMMatrix().translate(mx, my).rotate(aci).translate(-yari, -yari);
         const T = M.inverse();
         kat.style.transform = M.toString();
         on.style.transform = T.toString();
         // arkası: sayfanın kat çizgisine göre yansıması
         const Y = new DOMMatrix().translate(mx, my).rotate(aci).scale(-1, 1).rotate(-aci).translate(-mx, -my);
         arka.style.transform = T.multiply(Y).toString();
-        golge.style.transform = new DOMMatrix().translate(mx, my).rotate(aci).translate(-1.5, -S / 2).toString();
-        katGolge.style.transform = `scaleX(${Math.min(1, -dx / 2 / 96)})`; // kat inceyken gölgesi de ince
+        golge.style.transform = new DOMMatrix().translate(mx, my).rotate(aci).translate(-1.5, -yari).scale(1, uzat).toString();
+        katGolge.style.transform = `scale(${Math.min(1, -dx / 2 / 96)}, ${uzat})`; // kat inceyken gölgesi de ince
         const oran = Math.min(1, -dx / en);
         golge.style.opacity = String(Math.min(1, oran * 3) * Math.min(1, Math.max(0, (mx + 30) / 60)));
       },
@@ -246,19 +249,29 @@
    */
   function yerlestir(kap, secici, kimlik, fn, ayar) {
     if (kapali()) return fn();
-    const olc = () => new Map(Array.from(kap.querySelectorAll(secici)).map(e => [kimlik(e), { e, y: e.getBoundingClientRect().top }]));
+    const olc = () => new Map(Array.from(kap.querySelectorAll(secici)).map((e, sira) => [kimlik(e), { e, sira, y: e.getBoundingClientRect().top }]));
     const once = olc();
     const sonuc = fn();
     const sonra = olc();
     const boy = window.innerHeight;
-    for (const [ad, { e, y }] of sonra) {
+    const atlayanlar = []; // en az iki satırın üstünden geçenler
+    for (const [ad, { e, y, sira }] of sonra) {
       const o = once.get(ad);
       if (o) {
         const d = o.y - y;
-        if (Math.abs(d) > 0.5 && (y < boy + 200 || o.y < boy + 200)) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 280, easing: EGRI_YER, fill: 'backwards' });
+        if (Math.abs(d) > 0.5 && (y < boy + 200 || o.y < boy + 200)) {
+          const a = e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 280, easing: EGRI_YER, fill: 'backwards' });
+          if (Math.abs(o.sira - sira) > 1) atlayanlar.push([e, a]);
+        }
       } else if (y < boy && !(ayar && ayar.yeniBelirmesin)) {
         e.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EGRI_GEL, fill: 'backwards' });
       }
+    }
+    // Tek bir satır uzağa gidiyorsa kaldırılmış kâğıt gibi ötekilerin üstünden geçer; yazılar iç içe girmez.
+    if (atlayanlar.length === 1) {
+      const [e, a] = atlayanlar[0];
+      e.classList.add('oturuyor');
+      a.onfinish = a.oncancel = () => e.classList.remove('oturuyor');
     }
     return sonuc;
   }

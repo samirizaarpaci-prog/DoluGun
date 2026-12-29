@@ -664,9 +664,9 @@
     kaydi();
   }
 
-  const ogeAnahtari = e => e.dataset.liste + '/' + e.dataset.id;
+  const ogeAnahtari = e => (e.dataset.id ? e.dataset.liste + '/' + e.dataset.id : 'zincir/' + (e.dataset.zincir || e.dataset.eylem));
   /** Satırları yerinde yeniden çizer: yeri değişen satır eski yerinden kayarak gelir, yeni satır belirir. */
-  const akiciCiz = () => HR.yerlestir(alan(), '.satir[data-id], .is[data-id]', ogeAnahtari, yerindeCiz);
+  const akiciCiz = () => HR.yerlestir(alan(), '.satir[data-id], .is[data-id], .zincir-satiri, .arsiv-baslik', ogeAnahtari, yerindeCiz);
 
   /**
    * Sayfanın başı. Planlarda: tarih (ya da hafta, ay, yıl), kaç işin bittiği, şimdikine dönüş, önceki/sonraki ve menü.
@@ -2881,7 +2881,7 @@
       fn: () => {
         DG.zincirArsivle(durum, id, !arsivde);
         kaydet();
-        yerindeCiz();
+        akiciCiz();
       },
     });
   }
@@ -3514,9 +3514,9 @@
       case 'tas': tasaDokun(b.dataset.tarih); break;
       case 'zincir-ac': zincirAc(b.dataset.zincir); break;
       case 'zincir-yeni': yeniZincir(); break;
-      case 'zincir-arsivle': arsivle(b.dataset.zincir, true, yerindeCiz); break;
-      case 'zincir-cikar': arsivle(b.dataset.zincir, false, yerindeCiz); break;
-      case 'arsiv-ac': ui.arsivAcik = !ui.arsivAcik; yerindeCiz(); break;
+      case 'zincir-arsivle': arsivle(b.dataset.zincir, true, akiciCiz); break;
+      case 'zincir-cikar': arsivle(b.dataset.zincir, false, akiciCiz); break;
+      case 'arsiv-ac': ui.arsivAcik = !ui.arsivAcik; akiciCiz(); break;
       case 'zincir-geri': zincirGeri(); break;
       case 'zincir-rutin': {
         const z = DG.zincirBul(durum, ui.zincirId);
@@ -3701,6 +3701,12 @@
     if (!d || e.pointerId !== d.pid) return;
     clearTimeout(d.zaman);
     dokunus = null;
+    if (!iptal && d.hal === 'kaydir') {
+      // Telefon yavaşsa son hareketler gelmeden parmak kalkmış olabilir: bırakılan yer esas alınır.
+      d.dx = e.clientX - d.x;
+      d.dy = e.clientY - d.y;
+      if (d.sayfa) d.sayfa.kay(d.dx, d.dy);
+    }
     if (d.hal === 'surukle') {
       surukleBitir(d, iptal);
     } else if (d.hal === 'gunsec') {

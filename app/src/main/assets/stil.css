@@ -764,8 +764,8 @@ svg { display: block; }
 .arka { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .arka-ic { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--doku), var(--kagit); }
 .arka-golge { position: absolute; left: 100%; top: 0; bottom: 0; width: 26px; background: linear-gradient(to right, rgba(40, 24, 8, 0.28), rgba(40, 24, 8, 0.08) 40%, transparent); }
-.kat-golge { position: absolute; right: 0; top: 0; bottom: 0; width: 96px; transform-origin: 100% 50%; background: linear-gradient(to left, rgba(50, 30, 10, 0.34), rgba(50, 30, 10, 0.1) 7%, rgba(255, 255, 255, 0.42) 22%, rgba(255, 255, 255, 0.05) 46%, rgba(50, 30, 10, 0.1) 74%, transparent); }
-.kat-altgolge { position: absolute; left: 0; top: 0; width: 54px; transform-origin: 0 0; background: linear-gradient(to right, rgba(30, 16, 4, 0.42), rgba(30, 16, 4, 0.14) 34%, transparent); will-change: transform, opacity; }
+.kat-golge { position: absolute; right: 0; top: 50%; width: 96px; height: 160px; margin-top: -80px; transform-origin: 100% 50%; will-change: transform; background: linear-gradient(to left, rgba(50, 30, 10, 0.34), rgba(50, 30, 10, 0.1) 7%, rgba(255, 255, 255, 0.42) 22%, rgba(255, 255, 255, 0.05) 46%, rgba(50, 30, 10, 0.1) 74%, transparent); }
+.kat-altgolge { position: absolute; left: 0; top: 0; width: 54px; height: 160px; transform-origin: 0 0; background: linear-gradient(to right, rgba(30, 16, 4, 0.42), rgba(30, 16, 4, 0.14) 34%, transparent); will-change: transform, opacity; }
 
 /* görünüm değişirken yenisi dokunulan yerden yayılır */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

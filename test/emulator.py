@@ -249,7 +249,9 @@ def main():
     time.sleep(3)
     s = Sayfa()
     kontrol('animasyonlar açık', s.js('!HR.kapali()'))
-    s.js("window.__olay = []; for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(t, e => window.__olay.push(t.slice(7) + Math.round(e.clientX)), true)")
+    s.js("""(() => { const t0 = performance.now(); window.__olay = []; window.__kareler = [];
+      for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(t, e => window.__olay.push(t.slice(7) + Math.round(e.clientX) + '@' + Math.round(performance.now() - t0)), true);
+      const kare = () => { window.__kareler.push(Math.round(performance.now() - t0)); if (window.__kareler.length < 2000) requestAnimationFrame(kare); }; kare(); })()""")
     e, b = map(int, re.search(r'(\d+)x(\d+)', kabuk('wm size')).groups())
     surukle = subprocess.Popen(['adb', 'shell', f'input swipe {int(e * .86)} {int(b * .66)} {int(e * .2)} {int(b * .6)} 2600'])
     time.sleep(1.9)
@@ -259,6 +261,10 @@ def main():
     yarin = (simdi + timedelta(days=1)).strftime('%Y-%m-%d')
     kontrol('sayfa parmakla çevrildi', s.js('window.__dolugun.ui.tarih') == yarin and s.js("document.querySelectorAll('.gecis').length") == 0,
             [s.js('window.__dolugun.ui.tarih'), s.js("window.__olay.length + ': ' + window.__olay.slice(0, 4).concat('…', window.__olay.slice(-4)).join(' ')")])
+    kareler = s.js("window.__kareler")
+    kontrol('sayfa çevrilirken donma yok', max(b - a for a, b in zip(kareler, kareler[1:])) < 1500, max(b - a for a, b in zip(kareler, kareler[1:])))
+    yaz('sayfa çevirme: %d dokunuş olayı, kare aralıkları (ms): %s' % (s.js('window.__olay.length'), sorted((b - a for a, b in zip(kareler, kareler[1:])), reverse=True)[:12]))
+    s.js('window.__kareler.length = 5000')
     bas(s, '[data-eylem="bugune"]', 0.35)
     resim('00e-geri-donus')
     time.sleep(1.2)
