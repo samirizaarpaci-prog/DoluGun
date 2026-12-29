@@ -827,7 +827,9 @@
   /** Bir ayın kaç çizgi aralığı tuttuğu: on iki ay, üstündeki bir iki işle birlikte tek ekrana sığar. Toplam, çizgi aralığının katıdır. */
   function yilBandi() {
     const L = satirBoyu();
-    return Math.max(10, Math.min(14, Math.floor(sayfaBoyu() / L - 4))) / 4;
+    const ustu = gorunumBilgisi().gorunum === 'modern' ? 109 + 1.72 * L : 8 + 4 * L; // başlık, bir iş satırı ve takvimin üst boşluğu
+    const enAz = Math.ceil(4 * 86 / L); // gün sayıları bundan sık dizilmez; çok kısa ekranda takvim kayar
+    return Math.max(enAz, Math.min(14, Math.floor((sayfaBoyu() - ustu - L / 4 - 5) / L))) / 4;
   }
 
   /** Aylık ve yıllık takvimdeki işaretleri (iş var, hepsi bitti) yeniden hesaplar. */

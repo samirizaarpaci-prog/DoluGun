@@ -38,7 +38,7 @@ jobs:
       - name: Derle
         run: |
           gradle --no-daemon --console=plain assembleDebug -PsurumKodu=9999
-          pip install --quiet websocket-client
+          pip install --quiet websocket-client pillow
 
       - name: Emülatör hızlandırmasını aç
         run: |

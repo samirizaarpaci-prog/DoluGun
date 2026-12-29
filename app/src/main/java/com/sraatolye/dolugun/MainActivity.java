@@ -180,6 +180,12 @@ public class MainActivity extends Activity {
         kok.setBackgroundColor(zemin);
         web.setBackgroundColor(zemin);
         getWindow().getDecorView().setBackgroundColor(zemin);
+        int bayrak = Build.VERSION.SDK_INT >= 30 ? 0 : View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+        if (!ustAcik) bayrak |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        if (!altAcik) bayrak |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(bayrak); // Android 11'de yenisi (aşağıdaki) tek başına yetmiyor
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) {
@@ -187,13 +193,6 @@ public class MainActivity extends Activity {
                 int alt = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
                 c.setSystemBarsAppearance((ustAcik ? 0 : ust) | (altAcik ? 0 : alt), ust | alt);
             }
-        } else {
-            int bayrak = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-            if (!ustAcik) bayrak |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            if (!altAcik) bayrak |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            getWindow().getDecorView().setSystemUiVisibility(bayrak);
         }
     }
 

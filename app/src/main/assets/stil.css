@@ -382,7 +382,7 @@ svg { display: block; }
 .yil-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 14px; }
 .yil-ay { height: calc(var(--satir) * var(--bant)); } /* --bant: ekrana sığacak kadar (3,5; kısa ekranda az) */
 .yil-takvim .yil-ay { cursor: pointer; }
-.yil-ay b { display: block; padding-left: 3px; font-family: var(--baslik); font-weight: 800; font-size: 0.86em; line-height: calc(var(--satir) * var(--bant) * 0.16); }
+.yil-ay b { display: block; padding-left: 3px; font-family: var(--baslik); font-weight: 800; font-size: min(0.86em, calc(var(--satir) * var(--bant) * 0.17)); line-height: calc(var(--satir) * var(--bant) * 0.16); }
 .yil-gunler { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: calc(var(--satir) * var(--bant) * 0.128); }
 .yil-gun { font-style: normal; font-size: min(0.64em, 2.8vw); line-height: calc(var(--satir) * var(--bant) * 0.128); text-align: center; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.2px; color: var(--murekkep-2); }
 .yil-gun.dolu, .yil-gun.tamam { background: var(--isaret); color: var(--murekkep); }

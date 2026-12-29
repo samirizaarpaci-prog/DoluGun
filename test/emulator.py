@@ -15,6 +15,7 @@ import urllib.request
 from datetime import datetime, timedelta
 
 import websocket
+from PIL import Image
 
 P = 'com.sraatolye.dolugun'
 APK = sys.argv[1]
@@ -99,6 +100,14 @@ class Sayfa:
         else:
             raise hata
         self.no = 0
+        for _ in range(40):  # sayfa açılıp dokunuşları dinlemeye başlayana kadar
+            try:
+                if self.js('!!window.__dolugun && document.readyState === "complete"'):
+                    break
+            except Exception:
+                pass
+            time.sleep(0.5)
+        time.sleep(0.5)
 
     def js(self, kod):
         self.no += 1
@@ -131,6 +140,14 @@ def kare(s, ad, once=False):
     s.js('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))')
     time.sleep(0.4)
     resim(ad)
+
+
+def saat_rengi(ad, boy):
+    """Ekran görüntüsünde telefonun saatinin zemine göre rengi: 'açık', 'koyu' ya da 'okunmuyor'."""
+    r = Image.open(f'ekran/{ad}.png').convert('L')
+    k = sorted(r.crop((int(r.width * .02), 4, int(r.width * .13), boy)).getdata())
+    zemin, en_koyu, en_acik = k[len(k) // 2], k[int(len(k) * .01)], k[int(len(k) * .99)]
+    return 'açık' if en_acik - zemin > 90 else 'koyu' if zemin - en_koyu > 60 else 'okunmuyor'
 
 
 def ac():
@@ -198,10 +215,12 @@ def main():
     # Görünüm: sayfa çubukların altına da çizilir, yazılar dışında kalır
     k = json.loads(s.js('DoluGunAndroid.kenarlar()'))
     kontrol('sistem çubuklarının boyu sayfaya geldi', k['ust'] >= 20 and s.js("getComputedStyle(document.documentElement).getPropertyValue('--ust-bosluk').trim()") == f"{k['ust']}px", k)
+    serit = int(k['ust'] * s.js('devicePixelRatio')) - 4
     kontrol('sayfa bütün ekranı kaplıyor', abs(s.js('innerHeight * devicePixelRatio') - int(re.search(r'(\d+)x(\d+)', kabuk('wm size')).group(2))) < 4, s.js('innerHeight * devicePixelRatio'))
     kontrol('ilk görünüm Doğal, gündüz', s.js('[document.documentElement.dataset.gorunum, document.documentElement.dataset.tema].join()') == 'dogal,acik')
     yaz('WebView: ' + s.js('navigator.userAgent.match(/Chrome.([0-9.]+)/)[1]'))
     kare(s, '00-dogal')
+    kontrol('Doğal gündüzde saat koyu renk', saat_rengi('00-dogal', serit) == 'koyu')
     bas(s, '#sekme [data-ekran="hafta"]')
     kontrol('parmakla sekme değişti', s.js('window.__dolugun.ui.ekran') == 'hafta')
     kare(s, '00b-hafta', once=True)
@@ -230,6 +249,7 @@ def main():
     time.sleep(3)
     s = Sayfa()
     kontrol('animasyonlar açık', s.js('!HR.kapali()'))
+    s.js("window.__olay = []; for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(t, e => window.__olay.push(t.slice(7) + Math.round(e.clientX)), true)")
     e, b = map(int, re.search(r'(\d+)x(\d+)', kabuk('wm size')).groups())
     surukle = subprocess.Popen(['adb', 'shell', f'input swipe {int(e * .86)} {int(b * .66)} {int(e * .2)} {int(b * .6)} 2600'])
     time.sleep(1.9)
@@ -237,7 +257,8 @@ def main():
     surukle.wait()
     time.sleep(1.6)
     yarin = (simdi + timedelta(days=1)).strftime('%Y-%m-%d')
-    kontrol('sayfa parmakla çevrildi', s.js('window.__dolugun.ui.tarih') == yarin and s.js("document.querySelectorAll('.gecis').length") == 0, s.js('window.__dolugun.ui.tarih'))
+    kontrol('sayfa parmakla çevrildi', s.js('window.__dolugun.ui.tarih') == yarin and s.js("document.querySelectorAll('.gecis').length") == 0,
+            [s.js('window.__dolugun.ui.tarih'), s.js("window.__olay.length + ': ' + window.__olay.slice(0, 4).concat('…', window.__olay.slice(-4)).join(' ')")])
     bas(s, '[data-eylem="bugune"]', 0.35)
     resim('00e-geri-donus')
     time.sleep(1.2)
@@ -251,6 +272,7 @@ def main():
     time.sleep(2.5)
     kontrol('telefon gece olunca defter de gece', s.js('DoluGunAndroid.telefonKoyu() && document.documentElement.dataset.tema') == 'koyu')
     kare(s, '00g-gece', once=True)
+    kontrol('gecede saat açık renk', saat_rengi('00g-gece', serit) == 'açık')
     kabuk('cmd uimode night no')
     time.sleep(2.5)
     kontrol('telefon gündüz olunca defter de gündüz', s.js('document.documentElement.dataset.tema') == 'acik')
@@ -260,6 +282,7 @@ def main():
     s.js('window.doluGunGeri()')
     time.sleep(1.5)
     kare(s, '00i-modern')
+    kontrol('Modern lacivertte saat açık renk', saat_rengi('00i-modern', serit) == 'açık')
     kabuk('settings put global animator_duration_scale 0')
     kabuk(f'am force-stop {P}')
     ac()
