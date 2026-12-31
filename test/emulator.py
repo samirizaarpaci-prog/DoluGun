@@ -153,6 +153,15 @@ def saat_rengi(ad, boy):
     return 'açık' if en_acik - zemin > 90 else 'koyu' if zemin - en_koyu > 60 else 'okunmuyor'
 
 
+def olana_kadar(s, kod, sure=12):
+    """Emülatör yavaştır: koşul gerçekleşene kadar bekler."""
+    for _ in range(sure * 2):
+        if s.js(kod):
+            return True
+        time.sleep(0.5)
+    return False
+
+
 def ac():
     kabuk(f'am start -W -n {P}/.MainActivity')
     time.sleep(3)
@@ -297,15 +306,20 @@ def main():
     bas(s, '#ust [data-eylem="cekmece"]')
     kare(s, '00f-menu', once=True)
     bas(s, '.cekmece [data-ekran="ayarlar"]')
-    bas(s, '[data-eylem="isik"][data-deger="sistem"]')
+    olana_kadar(s, "!document.querySelector('.gecis')")
+    for _ in range(3):
+        bas(s, '[data-eylem="isik"][data-deger="sistem"]')
+        if s.js("window.__dolugun.durum().ayarlar.tema") == 'sistem':
+            break
+    kontrol('“Telefona göre” seçildi', s.js("window.__dolugun.durum().ayarlar.tema") == 'sistem')
     kabuk('cmd uimode night yes')
-    time.sleep(2.5)
-    kontrol('telefon gece olunca defter de gece', s.js('DoluGunAndroid.telefonKoyu() && document.documentElement.dataset.tema') == 'koyu')
+    kontrol('telefon gece olunca defter de gece', olana_kadar(s, "DoluGunAndroid.telefonKoyu() && document.documentElement.dataset.tema === 'koyu'"))
+    time.sleep(1.5)
     kare(s, '00g-gece', once=True)
     kontrol('gecede saat açık renk', saat_rengi('00g-gece', serit) == 'açık')
     kabuk('cmd uimode night no')
-    time.sleep(2.5)
-    kontrol('telefon gündüz olunca defter de gündüz', s.js('document.documentElement.dataset.tema') == 'acik')
+    kontrol('telefon gündüz olunca defter de gündüz', olana_kadar(s, "document.documentElement.dataset.tema === 'acik'"))
+    time.sleep(1)
     bas(s, '.tema-karti[data-deger="modern"]', 2)
     kontrol('Modern görünüme geçildi', s.js('[document.documentElement.dataset.gorunum, document.documentElement.dataset.tema].join()') == 'modern,koyu')
     kare(s, '00h-modern-ayarlar', once=True)
