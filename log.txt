@@ -1,0 +1,1131 @@
+12-31 10:38:56.258   913  2982 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:38:56.258   913  2982 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+12-31 10:38:56.258   913  2982 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:38:56.258   913  2982 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:38:56.258   913  2982 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:38:56.258   913  2982 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:38:56.291   549   881 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.sraatolye.dolugun, mAppProcessToken='null'}
+12-31 10:38:56.334  1847  2322 I AiAiAdaptiveAudio: AdaptiveAudio config updated, new config=AdaptiveAudioConfig{shouldEnableAdaptiveAudio=false, shouldBypassQprCheck=false, shouldLimitCalibration=true, shouldShowDebugNotification=false, userSettingDefaultValue=false, crashOnError=true, shouldShowPromoNotification=false, useSilenceDetectorStateBugFix=false}
+12-31 10:38:56.352  2803  2803 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:56.352  2803  2803 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:56.352  2803  2803 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:56.428  2803  2803 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-31 10:38:56.428  2803  2803 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-31 10:38:56.428  2803  2803 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:38:56.599   549  2451 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.sraatolye.dolugun/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-31 10:38:56.962  3044  3044 I aatolye.dolugun: Late-enabling -Xcheck:jni
+12-31 10:38:56.981  3044  3044 I aatolye.dolugun: Using CollectorTypeCC GC.
+12-31 10:38:56.982  3044  3044 W aatolye.dolugun: Unexpected CPU variant for x86: x86_64.
+12-31 10:38:56.982  3044  3044 W aatolye.dolugun: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-31 10:38:57.005  1826  2147 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:38:57.005  1826  2147 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-31 10:38:57.005  1826  2147 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:38:57.005  1826  2147 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:38:57.005  1826  2147 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:38:57.005  1826  2147 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:38:57.072   549   571 I BLASTSyncEngine: Unfinished container: ActivityRecord{caac54a u0 com.sraatolye.dolugun/.MainActivity t8}
+12-31 10:38:57.072   549   571 I BLASTSyncEngine: Unfinished container: Task{d07d20 #8 type=standard A=10192:com.sraatolye.dolugun}
+12-31 10:38:57.073   549  2910 I ActivityManager: Start proc 3044:com.sraatolye.dolugun/u0a192 for next-top-activity {com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}
+12-31 10:38:57.094   549   568 V WindowManager:     info={id=6 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{4c3f42c Task{d07d20 #8 type=standard A=10192:com.sraatolye.dolugun}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0xb9ffae7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{1dc8ef5 Task{b86e271 #1 type=home}}} m=TO_BACK f=NONE leash=Surface(name=Task=1)/@0xf317880 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-31 10:38:57.180   910   953 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@5e7f0aa, appThread = android.app.IApplicationThread$Stub$Proxy@c91749b, debugName = LauncherToDream }}
+12-31 10:38:57.180   910   953 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@6581038, appThread = android.app.IApplicationThread$Stub$Proxy@bc02811, debugName = QuickstepLaunchHome }}
+12-31 10:38:57.211  1588  3050 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:38:57.211  1588  3050 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:38:57.211  1588  3050 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:38:57.396  3044  3044 W ziparchive: Unable to open '/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.dm': No such file or directory
+12-31 10:38:57.397  3044  3044 W ziparchive: Unable to open '/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.dm': No such file or directory
+12-31 10:38:57.398  3044  3044 D nativeloader: Configuring clns-6 for other apk /data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.sraatolye.dolugun
+12-31 10:38:57.405  3044  3044 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:57.405  3044  3044 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:57.405  3044  3044 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:57.405  3044  3044 V GraphicsEnvironment: ANGLE GameManagerService for com.sraatolye.dolugun: false
+12-31 10:38:57.405  3044  3044 V GraphicsEnvironment: com.sraatolye.dolugun is not listed in per-application setting
+12-31 10:38:57.405  3044  3044 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:38:57.630   549   580 I ActivityManager: Start proc 3144:com.android.chrome/u0a149 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-31 10:38:57.725  3044  3044 W aatolye.dolugun: Entry not found
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d924 com.android.cts.priv.ctsshim/10180} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{85d9c8d com.google.android.youtube/10139} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{79cce42 com.android.internal.display.cutout.emulation.corner/10022} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{da81e53 com.android.internal.display.cutout.emulation.double/10049} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{1046390 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6947489 com.google.android.onetimeinitializer/10125} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{3ad8c8e com.google.android.ext.shared/10100} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{58c4caf com.android.internal.systemui.navbar.gestural_wide_back/10004} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{a7428bc com.android.virtualmachine.res/10186} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{546d045 com.google.android.federatedcompute/10173} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{cf9e39a com.android.managedprovisioning.auto_generated_rro_product__/10021} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{cdb04cb com.android.carrierconfig.auto_generated_rro_vendor__/10076} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{4b914a8 com.android.systemui.emulation.pixel_3_xl/10031} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{9092bc1 com.android.systemui.emulation.pixel_4_xl/10056} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{c829f66 com.android.systemui.emulation.pixel_fold/10006} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f1322a7 com.android.simappdialog.auto_generated_rro_product__/10027} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{3ded354 com.android.htmlviewer/10114} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{13bc2fd com.google.android.health.connect.backuprestore/10179} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{8894bf2 com.android.systemui.auto_generated_rro_product__/10029} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6c54243 com.google.android.apps.messaging/10131} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{effd0c0 com.google.android.soundpicker/10137} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{90691f9 com.google.android.marvin.talkbackoverlay/10081} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{7dc353e com.google.android.configupdater/10129} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{cefbf9f com.android.internal.emulation.pixel_3a_xl/10047} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{27138ec com.android.internal.emulation.pixel_6_pro/10015} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{c1554b5 com.android.internal.emulation.pixel_7_pro/10002} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{de2674a com.android.internal.emulation.pixel_8_pro/10055} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{21ab6bb com.android.internal.emulation.pixel_3a/10054} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{8aef7d8 com.android.internal.emulation.pixel_4a/10008} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{b138731 com.android.internal.emulation.pixel_6a/10020} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{b67ae16 com.android.internal.emulation.pixel_7a/10030} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d340397 com.google.android.overlay.googlewebview/10048} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{607b984 com.google.android.hotspot2.osulogin/10176} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{be8656d com.android.simappdialog/10112} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{2895a2 com.android.internal.display.cutout.emulation.hole/10070} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{c2b4233 com.android.internal.display.cutout.emulation.tall/10067} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{1b2eb69 com.android.internal.systemui.navbar.threebutton/10065} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{91e69ee com.android.camera2/10145} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{24dce8f com.android.systemui.auto_generated_rro_vendor__/10080} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{1aab51c com.google.android.deskclock/10153} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{885d525 com.android.internal.systemui.navbar.twobutton/10017} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{78b36fa com.google.android.as/10126} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{62c4ab com.google.android.gm/10142} BLOCKED
+12-31 10:38:57.757   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{93c0708 com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{e39ea1 com.android.systemui.emulation.pixel_3/10012} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{cc5c8c6 com.android.systemui.emulation.pixel_4/10037} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{2870087 com.android.systemui.emulation.pixel_5/10072} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{50e8bb4 com.android.systemui.emulation.pixel_6/10071} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6fa83dd com.android.systemui.emulation.pixel_7/10074} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6c5ab52 com.android.systemui.emulation.pixel_8/10073} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{fc91e23 com.android.nfc.auto_generated_rro_product__/10024} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{1e2af20 com.android.printspooler/10104} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{96f2a9e com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{785797f com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6139d4c com.android.dreams.basic/10103} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{50f5195 com.google.android.networkstack.tethering.emulator/10019} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{9f52aa com.android.providers.settings.auto_generated_rro_product__/10028} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{8822e9b com.google.android.as.oss/10120} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{834238 com.android.traceur.auto_generated_rro_product__/10003} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5607211 com.google.android.devicelockcontroller/10190} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6f7ef76 com.google.android.dialer/10130} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{dcb1977 com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{a4649e4 com.android.internal.emulation.pixel_4/10057} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{4c91e4d com.android.internal.emulation.pixel_5/10009} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d6b8d02 com.android.internal.emulation.pixel_6/10038} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d4dd613 com.android.internal.emulation.pixel_7/10064} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{7102050 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{9965249 com.google.android.captiveportallogin/10113} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f89774e com.android.musicfx/10088} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{435c06f com.google.android.apps.docs/10155} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f45c8a8 com.google.android.apps.maps/10152} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5ef17c com.google.android.modulemetadata/10146} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{7e8ca05 com.google.android.markup/10135} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{89ba5a com.android.providers.settings.auto_generated_rro_vendor__/10077} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d07f48b com.google.android.rkpdapp/10184} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{767a968 com.google.android.contacts/10154} BLOCKED
+12-31 10:38:57.758   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{b310181 com.android.server.telecom.auto_generated_rro_product__/10035} BLOCKED
+12-31 10:38:57.759   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d192226 com.google.android.overlay.googleconfig/10058} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{9c1f414 com.android.chrome/10149} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{b6b34bd com.android.bips.auto_generated_rro_product__/10033} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{de53ab2 com.google.android.apps.customization.pixel/10144} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{a286a03 com.google.android.tag/10083} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{4d43d80 com.google.android.overlay.permissioncontroller/10025} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{a1b5fb9 com.google.android.partnersetup/10124} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6e84ffe com.google.android.apps.wallpaper.nexus/10141} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5bda35f com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{3ffb1ac com.google.android.nearby.halfsheet/10189} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{3093e75 com.android.theme.font.notoserifsource/10068} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f756e0a com.google.android.safetycenter.resources/10182} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{243167b com.android.internal.display.cutout.emulation.waterfall/10043} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{58c3c98 com.android.internal.systemui.navbar.transparent/10026} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{cbc4cf1 com.google.android.connectivity.resources/10188} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f0460d6 com.android.providers.contacts.auto_generated_rro_product__/10016} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5e29f57 com.google.android.feedback/10162} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{2548a44 com.google.android.printservice.recommendation/10109} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{4b7c72d com.google.android.apps.photos/10140} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5dd9cbc com.google.android.calendar/10147} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{abdb462 com.google.android.documentsui/10099} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{587d9f3 com.android.systemui.emulation.pixel_3a_xl/10018} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{43206b0 com.android.systemui.emulation.pixel_6_pro/10062} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{376a929 com.android.systemui.emulation.pixel_7_pro/10053} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{fc6b4ae com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f3c224f com.google.mainline.telemetry/10151} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{728dddc com.android.carrierconfig.auto_generated_rro_product__/10061} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{427aee5 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{64d6dba com.android.wallpaper.livepicker/10090} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{e42946b com.android.providers.telephony.auto_generated_rro_product__/10063} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{153fbc8 com.android.phone.auto_generated_rro_vendor__/10078} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{c295461 com.google.mainline.adservices/10136} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{954ab86 com.android.imsserviceentitlement/10117} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{4f40c47 com.google.android.healthconnect.controller/10178} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d910c74 com.android.internal.emulation.pixel_2_xl/10013} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{e45d59d com.android.internal.emulation.pixel_3_xl/10060} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f3ffa12 com.android.internal.emulation.pixel_4_xl/10044} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{85b25e3 com.android.internal.emulation.pixel_fold/10034} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{4ec7be0 com.android.bookmarkprovider/10115} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5af2e99 com.google.android.overlay.pixelconfigcommon/10011} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f1fa55e com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{9903d3f com.android.systemui.emulation.pixel_3a/10010} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{2cd760c com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{4bb1b55 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{ebcb96a com.android.systemui.emulation.pixel_7a/10014} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{8d56e5b com.google.android.settings.intelligence/10118} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f16928f com.google.android.projection.gearhead/10123} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{fe1e6f8 com.google.android.uwb.resources/10172} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{6de291c com.android.cts.ctsshim/10181} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{35f17d1 com.google.android.wifi.resources/10175} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5650236 com.google.android.wifi.dialog/10177} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{e729537 com.google.android.apps.wallpaper/10161} BLOCKED
+12-31 10:38:57.760   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{fca7aa4 com.google.android.odad/10122} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{96c600d com.android.settings.auto_generated_rro_product__/10032} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{f770bc2 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{5514dd3 com.google.android.apps.youtube.music/10156} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{d869d10 com.android.bluetoothmidiservice/10108} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{8bf009 com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{eae220e com.google.android.cellbroadcastreceiver/10191} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{358f42f com.android.phone.auto_generated_rro_product__/10066} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{2a07a3c android.auto_generated_rro_product__/10069} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{9fa83c5 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{32e511a com.google.android.inputmethod.latin/10143} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{b8aa44b android.auto_generated_rro_vendor__/10075} BLOCKED
+12-31 10:38:57.761   549  1213 I AppsFilter: interaction: PackageSetting{7255db7 com.sraatolye.dolugun/10192} -> PackageSetting{518fe28 com.google.android.apps.restore/10119} BLOCKED
+12-31 10:38:57.767  3044  3044 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-31 10:38:57.767  3044  3044 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-31 10:38:57.767  3044  3044 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-31 10:38:57.767  3044  3044 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-31 10:38:57.767  3044  3044 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-31 10:38:57.782  3044  3044 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-31 10:38:57.791  3144  3144 E .android.chrome: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:38:57.886  1953  3158 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-31 10:38:57.886  1953  3158 I FA      : To enable faster debug mode event logging run:
+12-31 10:38:57.886  1953  3158 I FA      :   adb shell setprop debug.firebase.analytics.app com.google.android.youtube
+12-31 10:38:57.937  3044  3239 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.sraatolye.dolugun/app_webview/variations_seed_new"
+12-31 10:38:57.937  3044  3239 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.sraatolye.dolugun/app_webview/variations_seed"
+12-31 10:38:57.938  3044  3239 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-31 10:38:57.975   549   580 I ActivityManager: Start proc 3248:com.google.android.webview:webview_service/u0a133 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-31 10:38:58.002  1139  1139 D CarrierSvcBindHelper: onPackageAdded: com.sraatolye.dolugun
+12-31 10:38:58.020  3253  3253 E gle.android.tts: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:38:58.054  3248  3248 E webview_service: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:38:58.060  3144  3144 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:58.060  3144  3144 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:58.060  3144  3144 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:58.062  3144  3144 V GraphicsEnvironment: ANGLE GameManagerService for com.android.chrome: false
+12-31 10:38:58.062  3144  3144 V GraphicsEnvironment: com.android.chrome is not listed in per-application setting
+12-31 10:38:58.062  3144  3144 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:38:58.063  3044  3044 I cr_LibraryLoader: Successfully loaded native library
+12-31 10:38:58.067  3044  3044 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-31 10:38:58.072  3144  3144 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome isIsolated=false
+12-31 10:38:58.213  1139  1467 D ImsResolver: maybeAddedImsService, packageName: com.sraatolye.dolugun
+12-31 10:38:58.301  3253  3253 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:38:58.301  3253  3253 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:38:58.317  3144  3338 I cr_LibraryLoader: Loading monochrome_64 from within /data/app/~~BuFL-i-Qt26R9cBQb6Hq8w==/com.android.chrome-lsLw1Y-yRv-ruLzDKbOJ_w==/Chrome.apk
+12-31 10:38:58.320  3144  3338 I cr_Linker: loadLibraryImplLocked: monochrome_64, relroMode=1
+12-31 10:38:58.322  3248  3248 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:58.322  3248  3248 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:58.322  3248  3248 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:58.324  3248  3248 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.webview: false
+12-31 10:38:58.324  3248  3248 V GraphicsEnvironment: com.google.android.webview is not listed in per-application setting
+12-31 10:38:58.324  3248  3248 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:38:58.335  3253  3253 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:58.336  3253  3253 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:58.337  3253  3253 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:58.340  3253  3253 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.tts: false
+12-31 10:38:58.340  3253  3253 V GraphicsEnvironment: com.google.android.tts is not listed in per-application setting
+12-31 10:38:58.340  3253  3253 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:38:58.396  3248  3248 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_service
+12-31 10:38:58.402  3144  3338 I cr_LibraryLoader: Successfully loaded native library
+12-31 10:38:58.402  3144  3338 I cr_CachingUmaRecorder: Flushed 13 samples from 13 histograms.
+12-31 10:38:58.414  3326  3326 E ocessService0:0: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:38:58.544   549   580 I ActivityManager: Start proc 3326:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.sraatolye.dolugun/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 10:38:58.562  1588  3163 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:38:58.562  1588  3163 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:38:58.562  1588  3163 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:38:58.708  3326  3326 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-31 10:38:58.742  3365  3365 E .apps.wallpaper: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:38:58.743   913   913 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.sraatolye.dolugun, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-31 10:38:58.760  3326  3326 I cr_ChildProcessService: Creating new ChildProcessService pid=3326
+12-31 10:38:58.850  3044  3371 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-31 10:38:58.900  3365  3365 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:58.900  3365  3365 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:58.900  3365  3365 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:59.051  3365  3365 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.apps.wallpaper: false
+12-31 10:38:59.051  3365  3365 V GraphicsEnvironment: com.google.android.apps.wallpaper is not listed in per-application setting
+12-31 10:38:59.051  3365  3365 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:38:59.062  3418  3418 E externalstorage: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:38:59.154  3418  3418 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:59.154  3418  3418 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:59.154  3418  3418 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:59.162  3418  3418 V GraphicsEnvironment: ANGLE GameManagerService for com.android.externalstorage: false
+12-31 10:38:59.162  3418  3418 V GraphicsEnvironment: com.android.externalstorage is not listed in per-application setting
+12-31 10:38:59.162  3418  3418 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:38:59.213  1182  1227 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}
+12-31 10:38:59.368  3470  3470 E .android.dialer: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:38:59.685  3470  3470 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:38:59.687  3470  3470 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:38:59.691  3044  3414 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-31 10:38:59.691  3044  3414 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-31 10:38:59.702  1847  1847 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+12-31 10:38:59.722  3326  3400 I cr_LibraryLoader: Successfully loaded native library
+12-31 10:38:59.722  3326  3400 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms.
+12-31 10:38:59.852  3470  3470 V GraphicsEnvironment: Currently set values for:
+12-31 10:38:59.852  3470  3470 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:38:59.852  3470  3470 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:38:59.871  3470  3470 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.dialer: false
+12-31 10:38:59.871  3470  3470 V GraphicsEnvironment: com.google.android.dialer is not listed in per-application setting
+12-31 10:38:59.871  3470  3470 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:00.135  1847  1847 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+12-31 10:39:00.247   549  2324 D CoreBackPreview: Window{d90f82d u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f597be, mPriority=-1, mIsAnimationCallback=false}
+12-31 10:39:00.247   549  2908 D CoreBackPreview: Window{d90f82d u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@81b9f6c, mPriority=0, mIsAnimationCallback=false}
+12-31 10:39:00.420  1588  3163 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:39:00.420  1588  3163 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:39:00.420  1588  3163 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:39:00.520  1847  1847 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.sraatolye.dolugun], userId:[0], reason:[package is added.].
+12-31 10:39:00.539  3248  3562 I cr_VariationsUtils: Scheduling seed download job
+12-31 10:39:00.635  1931  2440 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-31 10:39:00.737   549   580 I ActivityManager: Start proc 3604:com.google.android.webview:webview_apk/u0a133 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-31 10:39:00.877  3601  3601 E ackageinstaller: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:00.882  3604  3604 E iew:webview_apk: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:00.950   549   899 W InputManager-JNI: Input channel object '8eafe78 Splash Screen com.sraatolye.dolugun (client)' was disposed without first being removed with the input manager!
+12-31 10:39:00.978   549   568 W ziparchive: Unable to open '/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.dm': No such file or directory
+12-31 10:39:00.980   549   568 I ActivityTaskManager: Displayed com.sraatolye.dolugun/.MainActivity for user 0: +4s572ms
+12-31 10:39:00.998   549  2093 I ImeTracker: com.sraatolye.dolugun:4b3073f3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-31 10:39:00.998   549  2093 I ImeTracker: com.sraatolye.dolugun:4b3073f3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-31 10:39:01.007  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=0 fieldName=null extras=null}, false)
+12-31 10:39:01.074  3248  3510 I cr_VariationsUtils: Downloading new seed
+12-31 10:39:01.096  1931  3648 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview/variations_seed_new"
+12-31 10:39:01.096  1931  3648 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.google.android.googlequicksearchbox/app_webview/variations_seed"
+12-31 10:39:01.096  1931  3648 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+12-31 10:39:01.241  1931  2440 I cr_LibraryLoader: Successfully loaded native library
+12-31 10:39:01.242  1931  2440 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-31 10:39:01.279  3248  3562 I cr_VariationsUtils: Seed download job already scheduled
+12-31 10:39:01.302  3604  3604 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:01.303  3604  3604 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:01.303  3604  3604 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:01.303  3604  3604 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.webview: false
+12-31 10:39:01.303  3604  3604 V GraphicsEnvironment: com.google.android.webview is not listed in per-application setting
+12-31 10:39:01.303  3604  3604 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:01.306  3604  3604 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_apk
+12-31 10:39:01.332  3601  3601 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:01.332  3601  3601 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:01.332  3601  3601 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:01.338  3601  3601 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.packageinstaller: false
+12-31 10:39:01.338  3601  3601 V GraphicsEnvironment: com.google.android.packageinstaller is not listed in per-application setting
+12-31 10:39:01.338  3601  3601 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:01.389  3604  3604 I cr_LibraryLoader: Successfully loaded native library
+12-31 10:39:01.411  3662  3662 E oid.documentsui: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:01.522  3662  3662 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:01.522  3662  3662 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:01.522  3662  3662 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:01.523  3662  3662 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.documentsui: false
+12-31 10:39:01.523  3662  3662 V GraphicsEnvironment: com.google.android.documentsui is not listed in per-application setting
+12-31 10:39:01.523  3662  3662 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:01.601  3248  3510 I cr_VariationsSeedFetch: Fetched first run seed in 408 ms
+12-31 10:39:01.759  3604  3689 W cr_AWNetworkFetcherTask: IOException during downloadToFile.
+12-31 10:39:01.759  3604  3689 W cr_AWNetworkFetcherTask: java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-31 10:39:01.759  3604  3689 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-31 10:39:01.759  3604  3689 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-31 10:39:01.759  3604  3689 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-31 10:39:01.759  3604  3689 W cr_AWNetworkFetcherTask: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-31 10:39:01.759  3604  3689 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-31 10:39:01.834  2803  2960 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-31 10:39:01.900  1931  2438 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-31 10:39:01.958  3748  3748 E android.traceur: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:02.134  3748  3748 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:02.134  3748  3748 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:02.134  3748  3748 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:02.137  3748  3748 V GraphicsEnvironment: ANGLE GameManagerService for com.android.traceur: false
+12-31 10:39:02.137  3748  3748 V GraphicsEnvironment: com.android.traceur is not listed in per-application setting
+12-31 10:39:02.137  3748  3748 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:02.321  3787  3787 E timeinitializer: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:02.464  3787  3787 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:02.464  3787  3787 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:02.480  3787  3787 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:02.481  3787  3787 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:02.481  3787  3787 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:02.481  3787  3787 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.onetimeinitializer: false
+12-31 10:39:02.481  3787  3787 V GraphicsEnvironment: com.google.android.onetimeinitializer is not listed in per-application setting
+12-31 10:39:02.481  3787  3787 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:02.689  3840  3840 E android.camera2: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:02.797  3840  3840 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:02.797  3840  3840 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:02.829  3840  3840 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:02.829  3840  3840 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:02.829  3840  3840 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:02.834  3840  3840 V GraphicsEnvironment: ANGLE GameManagerService for com.android.camera2: false
+12-31 10:39:02.835  3840  3840 V GraphicsEnvironment: com.android.camera2 is not listed in per-application setting
+12-31 10:39:02.835  3840  3840 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:02.855   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{85d9c8d com.google.android.youtube/10139} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{40b4f66 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{78b36fa com.google.android.as/10126} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{9e612a7 com.google.android.gm/10142} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{4cf0354 com.google.android.dialer/10130} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{62032fd com.google.android.contacts/10154} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{a1b5fb9 com.google.android.partnersetup/10124} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{6c300c0 com.google.android.apps.youtube.music/10156} BLOCKED
+12-31 10:39:02.856   549   602 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{32e511a com.google.android.inputmethod.latin/10143} BLOCKED
+12-31 10:39:03.024  1535  1616 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-31 10:39:03.063  1111  2363 W droid.bluetooth: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-31 10:39:03.063  1111  2363 W droid.bluetooth: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-31 10:39:03.425  3904  3904 E droid.dynsystem: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:03.548  3904  3904 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:03.548  3904  3904 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:03.548  3904  3904 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:03.549  3904  3904 V GraphicsEnvironment: ANGLE GameManagerService for com.android.dynsystem: false
+12-31 10:39:03.549  3904  3904 V GraphicsEnvironment: com.android.dynsystem is not listed in per-application setting
+12-31 10:39:03.549  3904  3904 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:03.695  3929  3929 E ystem:dynsystem: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:03.788  3944  3944 E .intentresolver: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:03.799  3929  3929 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:03.799  3929  3929 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:03.799  3929  3929 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:03.803  3929  3929 V GraphicsEnvironment: ANGLE GameManagerService for com.android.dynsystem: false
+12-31 10:39:03.803  3929  3929 V GraphicsEnvironment: com.android.dynsystem is not listed in per-application setting
+12-31 10:39:03.803  3929  3929 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:04.088  3944  3944 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:04.088  3944  3944 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:04.088  3944  3944 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:04.088  3944  3944 V GraphicsEnvironment: ANGLE GameManagerService for com.android.intentresolver: false
+12-31 10:39:04.088  3944  3944 V GraphicsEnvironment: com.android.intentresolver is not listed in per-application setting
+12-31 10:39:04.088  3944  3944 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:04.219  3997  3997 E android.rkpdapp: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:04.222  3998  3998 E com.android.nfc: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:04.222   549   564 W system_server: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
+12-31 10:39:04.223   549   564 W system_server: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
+12-31 10:39:04.378  3997  3997 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libcronet.114.0.5735.84.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libservice-connectivity.so
+12-31 10:39:04.382  3997  3997 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:04.382  3997  3997 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:04.382  3997  3997 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:04.382  3997  3997 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.rkpdapp: false
+12-31 10:39:04.382  3997  3997 V GraphicsEnvironment: com.google.android.rkpdapp is not listed in per-application setting
+12-31 10:39:04.382  3997  3997 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:04.447  3998  3998 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:04.447  3998  3998 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:04.447  3998  3998 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:04.447  3998  3998 V GraphicsEnvironment: ANGLE GameManagerService for com.android.nfc: false
+12-31 10:39:04.447  3998  3998 V GraphicsEnvironment: com.android.nfc is not listed in per-application setting
+12-31 10:39:04.447  3998  3998 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:04.594  4041  4041 E m.android.shell: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:04.709  4041  4041 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:04.709  4041  4041 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:04.709  4041  4041 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:04.711  4041  4041 V GraphicsEnvironment: ANGLE GameManagerService for com.android.shell: false
+12-31 10:39:04.711  4041  4041 V GraphicsEnvironment: com.android.shell is not listed in per-application setting
+12-31 10:39:04.711  4041  4041 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:05.227  4105  4105 E d.configupdater: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:05.426  4105  4105 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:05.426  4105  4105 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:05.434  4105  4105 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:05.434  4105  4105 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:05.434  4105  4105 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:05.435  4105  4105 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.configupdater: false
+12-31 10:39:05.435  4105  4105 V GraphicsEnvironment: com.google.android.configupdater is not listed in per-application setting
+12-31 10:39:05.435  4105  4105 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:06.245  1774  4172 D DeviceCheckInClient: Creating instance for com.android.devicelockcontroller.debug.DeviceCheckInClientDebug
+12-31 10:39:06.325  1774  4188 D DeviceCheckInClientDebug: getRegisteredDeviceIdentifier: 
+12-31 10:39:06.327  1774  4188 D DeviceCheckInClientDebug: getDeviceCheckInStatus: 0
+12-31 10:39:06.327  1774  4188 D DeviceCheckInClientDebug: getDeviceCheckInStatus: 0
+12-31 10:39:06.487  2803  2960 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:06.487  2803  2960 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:06.900  4201  4201 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:06.901  4201  4201 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:07.015  4201  4201 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:07.015  4201  4201 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:07.015  4201  4201 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:07.038  4201  4201 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.projection.gearhead: false
+12-31 10:39:07.038  4201  4201 V GraphicsEnvironment: com.google.android.projection.gearhead is not listed in per-application setting
+12-31 10:39:07.038  4201  4201 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:07.308  4227  4227 E gs.intelligence: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:07.580  4227  4227 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:07.580  4227  4227 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:07.599  4227  4227 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:07.599  4227  4227 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:07.599  4227  4227 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:07.599  4227  4227 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.settings.intelligence: false
+12-31 10:39:07.599  4227  4227 V GraphicsEnvironment: com.google.android.settings.intelligence is not listed in per-application setting
+12-31 10:39:07.599  4227  4227 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:07.804   549  2908 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{1700fe0 com.google.android.settings.intelligence/10118} BLOCKED
+12-31 10:39:07.810   549  2908 I AppsFilter: interaction: PackageSetting{4e58bc com.sraatolye.dolugun/10192} -> PackageSetting{8cd3299 com.google.android.settings.intelligence/10118} BLOCKED
+12-31 10:39:08.099  4268  4268 E gs.intelligence: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:08.308  1847  1847 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+12-31 10:39:08.342  4268  4268 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:08.343  4268  4268 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:08.408  4268  4268 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:08.408  4268  4268 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:08.408  4268  4268 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:08.409  4268  4268 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.settings.intelligence: false
+12-31 10:39:08.409  4268  4268 V GraphicsEnvironment: com.google.android.settings.intelligence is not listed in per-application setting
+12-31 10:39:08.409  4268  4268 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:09.055  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:09.556  1588  3050 W libc    : Access denied finding property "ro.hardware.chipname"
+12-31 10:39:09.572  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:09.579  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:09.661   549   626 W FileUtils: 	at libcore.io.Linux.chmod(Native Method)
+12-31 10:39:09.661   549   626 W FileUtils: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-31 10:39:09.661   549   626 W FileUtils: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-31 10:39:09.809  1931  2438 I cr_CronetLibraryLoader: Cronet version: 102.0.4973.2, arch: x86_64
+12-31 10:39:09.945  1140  1186 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.applications.specialaccess.DebuggingDataPreferenceController
+12-31 10:39:10.606  3044  3044 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.sraatolye.dolugun
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:261)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:613)
+12-31 10:39:10.840  1931  2556 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+12-31 10:39:11.126  4445  4445 E equicksearchbox: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:11.231  2803  2943 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:11.231  2803  2943 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:11.311  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:11.543  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:11.551  1140  1186 V SettingsSearchProvider: com.android.settings.development.WirelessDebuggingFragment$2@ef166a2 tried to add an empty non-indexable key
+12-31 10:39:11.604  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:11.604  4445  4445 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:11.605  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:11.605  4445  4445 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:11.621  4445  4445 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:11.621  4445  4445 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:11.621  4445  4445 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:11.622  4445  4445 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.googlequicksearchbox: false
+12-31 10:39:11.622  4445  4445 V GraphicsEnvironment: com.google.android.googlequicksearchbox is not listed in per-application setting
+12-31 10:39:11.622  4445  4445 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:11.964  4515  4515 E .apps.messaging: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:11.972  1953  2318 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-31 10:39:11.972  1953  2318 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-31 10:39:11.972  1953  2318 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-31 10:39:11.972  1953  2318 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-31 10:39:11.972  1953  2318 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-31 10:39:11.972  1953  2318 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-31 10:39:12.134  4522  4522 E .android.gms.ui: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:12.137  4532  4532 E nect.controller: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:12.196   913   944 W ssioncontroller: Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-31 10:39:12.196   913   944 W ssioncontroller: Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-31 10:39:12.254  4568  4568 E droid.emergency: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:12.265  4538  4538 E marvin.talkback: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:12.271  4515  4515 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:12.271  4515  4515 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:12.300  4515  4515 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:12.301  4515  4515 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:12.301  4515  4515 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:12.301  4515  4515 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.apps.messaging: false
+12-31 10:39:12.301  4515  4515 V GraphicsEnvironment: com.google.android.apps.messaging is not listed in per-application setting
+12-31 10:39:12.301  4515  4515 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:12.310  4532  4532 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libcronet.114.0.5735.84.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libservice-connectivity.so
+12-31 10:39:12.316  4532  4532 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:12.316  4532  4532 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:12.316  4532  4532 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:12.316  4532  4532 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.healthconnect.controller: false
+12-31 10:39:12.316  4532  4532 V GraphicsEnvironment: com.google.android.healthconnect.controller is not listed in per-application setting
+12-31 10:39:12.316  4532  4532 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:12.361  4538  4538 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:12.362  4538  4538 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:12.385  4522  4522 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:12.397  4522  4522 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:12.438  4522  4522 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:12.438  4522  4522 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:12.438  4522  4522 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:12.438  4522  4522 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-31 10:39:12.438  4522  4522 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-31 10:39:12.438  4522  4522 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:12.472  4538  4538 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:12.472  4538  4538 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:12.472  4538  4538 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:12.483  4538  4538 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.marvin.talkback: false
+12-31 10:39:12.483  4538  4538 V GraphicsEnvironment: com.google.android.marvin.talkback is not listed in per-application setting
+12-31 10:39:12.483  4538  4538 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:12.494  4568  4568 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:12.494  4568  4568 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:12.494  4568  4568 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:12.523  4568  4568 V GraphicsEnvironment: ANGLE GameManagerService for com.android.emergency: false
+12-31 10:39:12.523  4568  4568 V GraphicsEnvironment: com.android.emergency is not listed in per-application setting
+12-31 10:39:12.523  4568  4568 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:12.909   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{fe64f12 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-31 10:39:12.909   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{b1356e3 com.android.camera2/10145} BLOCKED
+12-31 10:39:12.909   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{24758e0 com.google.android.devicelockcontroller/10190} BLOCKED
+12-31 10:39:12.909   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{2b54799 com.google.android.rkpdapp/10184} BLOCKED
+12-31 10:39:12.909   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{c564a5e com.google.android.settings.intelligence/10118} BLOCKED
+12-31 10:39:12.910   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{b27670c com.google.android.projection.gearhead/10123} BLOCKED
+12-31 10:39:13.559  1588  4115 I BlockstoreStorage: Clearing Blockstore Data for package com.sraatolye.dolugun [CONTEXT service_id=258 ]
+12-31 10:39:13.596  1535  4089 I FontLog : Package com.sraatolye.dolugun has no metadata [CONTEXT service_id=132 ]
+12-31 10:39:14.501  2803  3842 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:14.501  2803  3842 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:15.403  4268  4303 W IndexDataConverter: Skipping index for null-key item IndexData.Builder {title: Wireless debugging,package: com.android.settings}
+12-31 10:39:15.961  2803  3842 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:15.961  2803  3842 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:16.073  1535  3899 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:16.073  1535  3899 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:16.073  1535  3899 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:16.073  1535  3899 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:16.073  1535  3899 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:16.073  1535  3899 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:16.085  1535  3899 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:16.085  1535  3899 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:16.085  1535  3899 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:16.085  1535  3899 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:16.085  1535  3899 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:16.085  1535  3899 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:16.457  1588  4113 I GmsDebugLogger: [53] +tflite_dynamite:-1
+12-31 10:39:16.564  1535  3899 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:16.564  1535  3899 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:16.564  1535  3899 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:16.564  1535  3899 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:16.564  1535  3899 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:16.564  1535  3899 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:17.476  2803  3842 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:17.476  2803  3842 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:17.504  3044  3044 W aatolye.dolugun: Accessing hidden method Landroid/view/MotionEvent;->getEventTimeNano()J (unsupported, reflection, allowed)
+12-31 10:39:17.521  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=0 fieldName=null extras=null}, false)
+12-31 10:39:19.306   549  2880 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:19.306   549  2880 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:19.306   549  2880 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:19.306   549  2880 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:19.306   549  2880 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:19.465   549  1212 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:19.465   549  1212 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:19.465   549  1212 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:19.465   549  1212 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:19.465   549  1212 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:20.036  1588  4879 I GmsDebugLogger: [53] +maps_core:-1
+12-31 10:39:20.199  1588  3146 W libc    : Access denied finding property "ro.hardware.chipname"
+12-31 10:39:20.448  1588  4879 I PeopleInitIntentOp: Not initializing debuggability [CONTEXT service_id=5 ]
+12-31 10:39:20.538  1588  4113 I GmsDebugLogger: [53] +mlkit.barcode.ui:0
+12-31 10:39:20.570  2803  4378 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:20.570  2803  4378 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:20.704  1535  2726 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:20.704  1535  2726 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:20.704  1535  2726 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:20.704  1535  2726 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:20.704  1535  2726 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:20.704  1535  2726 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:20.782  1535  2726 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:20.782  1535  2726 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:20.782  1535  2726 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:20.782  1535  2726 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:20.782  1535  2726 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:20.782  1535  2726 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:21.489  2803  4378 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:21.491  2803  4378 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:22.785  4268  4313 W AllowlistedPackageIdentifiers: Is debuggable: false
+12-31 10:39:23.181   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{16d80ee com.google.android.apps.messaging/10131} BLOCKED
+12-31 10:39:23.181   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{efc998f com.google.android.contacts/10154} BLOCKED
+12-31 10:39:23.269  3044  3044 W cr_AwAutofillManager: Autofill is disabled: AutofillManager isn't available in given Context.
+12-31 10:39:23.272  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x2c0a1(WebEditText) imeOptions=0x12000001 privateImeOptions=null actionName=NONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=-1 fieldName=null extras=null}, true)
+12-31 10:39:23.273  3044  3044 I ImeTracker: com.sraatolye.dolugun:6f842f30: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-31 10:39:23.279  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x2c0a1(WebEditText) imeOptions=0x12000001 privateImeOptions=null actionName=NONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=-1 fieldName=null extras=null}, false)
+12-31 10:39:23.299  1679  1679 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x2c0a1(WebEditText) imeOptions=0x12000001 privateImeOptions=null actionName=NONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-31 10:39:23.343  1140  1177 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:23.348  1140  1177 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:23.435   549   899 D CoreBackPreview: Window{d90f82d u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@95ac314, mPriority=0, mIsAnimationCallback=false}
+12-31 10:39:23.455  1140  1177 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:26.900  3044  3044 I ImeTracker: com.sraatolye.dolugun:6f842f30: onShown
+12-31 10:39:29.316  1931  1931 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:29.316  1931  1931 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:29.316  1931  1931 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:29.316  1931  1931 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:29.316  1931  1931 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:29.316  1931  1931 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:29.864  1931  2872 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:29.864  1931  2872 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:29.864  1931  2872 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:29.864  1931  2872 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:29.864  1931  2872 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:29.864  1931  2872 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:30.474  5110  5110 E s.messaging:rcs: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:30.661  2803  4378 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:30.661  2803  4378 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:30.775  5110  5110 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:30.796  5110  5110 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:30.832  5110  5110 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:30.832  5110  5110 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:30.832  5110  5110 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:30.832  5110  5110 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.apps.messaging: false
+12-31 10:39:30.832  5110  5110 V GraphicsEnvironment: com.google.android.apps.messaging is not listed in per-application setting
+12-31 10:39:30.832  5110  5110 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:32.011  4515  4662 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-31 10:39:32.653  1588  5103 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:39:32.653  1588  5103 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:39:32.653  1588  5103 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:39:32.750   549   625 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:32.750   549   625 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:32.750   549   625 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:32.750   549   625 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:32.750   549   625 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:32.770  1588  3036 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:39:32.770  1588  3036 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:39:32.770  1588  3036 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:39:32.796  4515  5188 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@17ad306
+12-31 10:39:32.968  1588  5099 I GmsDebugLogger: [101] +mlkit.ocr.common:1
+12-31 10:39:32.992  1588  3146 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:39:32.992  1588  3146 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:39:32.992  1588  3146 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:39:33.015  1679  1679 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x2c0a1(WebEditText) imeOptions=0x12000001 privateImeOptions=null actionName=NONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-31 10:39:33.059  1588  3036 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:39:33.059  1588  3036 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:39:33.059  1588  3036 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:39:33.290   549  2086 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:33.290   549  2086 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:33.290   549  2086 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:33.290   549  2086 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:33.290   549  2086 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:34.167  2803  4378 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:34.167  2803  4378 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:34.578   549  2086 I ImeTracker: com.sraatolye.dolugun:a2f96441: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-31 10:39:34.581  1847  1847 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+12-31 10:39:34.673   549  2086 D CoreBackPreview: Window{d90f82d u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a852b4, mPriority=0, mIsAnimationCallback=false}
+12-31 10:39:34.673  3044  3044 I ImeTracker: com.sraatolye.dolugun:5de9addd: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-31 10:39:34.677   549   974 I ImeTracker: com.sraatolye.dolugun:5de9addd: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-31 10:39:34.677  3044  3044 I ImeTracker: com.sraatolye.dolugun:a2f96441: onHidden
+12-31 10:39:34.982   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{186fd95 com.google.android.youtube/10139} BLOCKED
+12-31 10:39:34.982   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{dfb8eaa com.google.android.apps.messaging/10131} BLOCKED
+12-31 10:39:34.982   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{b0fba9b com.google.android.as/10126} BLOCKED
+12-31 10:39:34.983   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{f6fde38 com.google.android.gm/10142} BLOCKED
+12-31 10:39:34.983   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{5b77d68 com.google.android.apps.maps/10152} BLOCKED
+12-31 10:39:34.983   549   602 I AppsFilter: interaction: PackageSetting{cec5e9d com.sraatolye.dolugun/10192} -> PackageSetting{fa6de11 com.google.android.contacts/10154} BLOCKED
+12-31 10:39:35.210  1588  5098 I GmsDebugLogger: [53] +vision.ocr:-1
+12-31 10:39:36.138  3044  3044 I ImeTracker: com.sraatolye.dolugun:b86dfe29: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-31 10:39:36.139   549  2910 I ImeTracker: com.sraatolye.dolugun:b86dfe29: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-31 10:39:36.142  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=0 fieldName=null extras=null}, true)
+12-31 10:39:36.764   549  1802 I ActivityManager: Force stopping com.sraatolye.dolugun appid=10192 user=0: from pid 5309
+12-31 10:39:36.765   549  1802 I ActivityManager: Killing 3044:com.sraatolye.dolugun/u0a192 (adj 0): stop com.sraatolye.dolugun due to from pid 5309
+12-31 10:39:36.765   549  1802 I ActivityManager: Killing 3326:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-31 10:39:36.766   549  1802 W ActivityTaskManager: Force removing ActivityRecord{caac54a u0 com.sraatolye.dolugun/.MainActivity t8 f}}: app died, no saved state
+12-31 10:39:36.768   910   953 V WindowManagerShell: Transition requested: android.os.BinderProxy@d9bf98e TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.sraatolye.dolugun/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} numActivities=0 lastActiveTime=33878 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@346b5af} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 10:39:36.795   549  1212 I WindowManager: WIN DEATH: Window{d90f82d u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}
+12-31 10:39:36.795   549  1212 W InputManager-JNI: Input channel object 'd90f82d com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity (client)' was disposed without first being removed with the input manager!
+12-31 10:39:36.799   549   564 I ImeTracker: com.sraatolye.dolugun:c8ff9649: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-31 10:39:36.799   549   564 I ImeTracker: com.sraatolye.dolugun:c8ff9649: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-31 10:39:36.833   549   970 V ActivityManager: Got obituary of 3044:com.sraatolye.dolugun
+12-31 10:39:36.924   549   970 I ActivityTaskManager: Add Task{d07d20 #8 type=standard A=10192:com.sraatolye.dolugun} to hidden list because adding Task{5f3015 #9 type=standard A=10192:com.sraatolye.dolugun}
+12-31 10:39:36.926   549   970 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.sraatolye.dolugun/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-31 10:39:36.939   549   580 I ActivityManager: Start proc 5321:com.sraatolye.dolugun/u0a192 for next-top-activity {com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}
+12-31 10:39:36.946  5321  5321 I aatolye.dolugun: Late-enabling -Xcheck:jni
+12-31 10:39:36.956  5321  5321 I aatolye.dolugun: Using CollectorTypeCC GC.
+12-31 10:39:36.957  5321  5321 W aatolye.dolugun: Unexpected CPU variant for x86: x86_64.
+12-31 10:39:36.957  5321  5321 W aatolye.dolugun: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-31 10:39:37.190  1139  1139 D CarrierSvcBindHelper: onHandleForceStop: [com.sraatolye.dolugun]
+12-31 10:39:37.195  5321  5321 W ziparchive: Unable to open '/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.dm': No such file or directory
+12-31 10:39:37.195  5321  5321 W ziparchive: Unable to open '/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.dm': No such file or directory
+12-31 10:39:37.199  5321  5321 D nativeloader: Configuring clns-6 for other apk /data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.sraatolye.dolugun
+12-31 10:39:37.225  5321  5321 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:37.225  5321  5321 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:37.225  5321  5321 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:37.228  5321  5321 V GraphicsEnvironment: ANGLE GameManagerService for com.sraatolye.dolugun: false
+12-31 10:39:37.228  5321  5321 V GraphicsEnvironment: com.sraatolye.dolugun is not listed in per-application setting
+12-31 10:39:37.228  5321  5321 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:37.257  5349  5349 E android.webview: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:37.337  5349  5349 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:37.337  5349  5349 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:37.338  5349  5349 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:37.339  5349  5349 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.webview: false
+12-31 10:39:37.339  5349  5349 V GraphicsEnvironment: com.google.android.webview is not listed in per-application setting
+12-31 10:39:37.339  5349  5349 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:37.341  5349  5349 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview
+12-31 10:39:37.465  1182  1182 I ContentCaptureHelper: Setting logging level to DEBUG
+12-31 10:39:37.520   910   953 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@9d3e44a, appThread = android.app.IApplicationThread$Stub$Proxy@a02efbb, debugName = LauncherToDream }}
+12-31 10:39:37.520   910   953 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@ded3cd8, appThread = android.app.IApplicationThread$Stub$Proxy@d9ce831, debugName = QuickstepLaunchHome }}
+12-31 10:39:37.522   549   568 V WindowManager: Sent Transition #7 createdAt=12-31 10:39:36.766 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.sraatolye.dolugun/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} numActivities=0 lastActiveTime=33878 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{4c3f42c Task{d07d20 #8 type=standard A=10192:com.sraatolye.dolugun}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 10:39:37.522   549   568 V WindowManager:     info={id=7 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{bc793b0 Task{5f3015 #9 type=standard A=10192:com.sraatolye.dolugun}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0xb0c402d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{4c3f42c Task{d07d20 #8 type=standard A=10192:com.sraatolye.dolugun}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0xb9ffae7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-31 10:39:37.555   549  1800 W WindowManager: Failed to deliver inset control state change to w=Window{d90f82d u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity EXITING}
+12-31 10:39:37.556   549  2899 W WindowManager: Exception thrown during dispatchAppVisibility Window{d90f82d u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity EXITING}
+12-31 10:39:37.616  5321  5321 W aatolye.dolugun: Entry not found
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{d924 com.android.cts.priv.ctsshim/10180} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{186fd95 com.google.android.youtube/10139} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{79cce42 com.android.internal.display.cutout.emulation.corner/10022} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{da81e53 com.android.internal.display.cutout.emulation.double/10049} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{fe64f12 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{6947489 com.google.android.onetimeinitializer/10125} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{3ad8c8e com.google.android.ext.shared/10100} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{58c4caf com.android.internal.systemui.navbar.gestural_wide_back/10004} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{a7428bc com.android.virtualmachine.res/10186} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{546d045 com.google.android.federatedcompute/10173} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{cf9e39a com.android.managedprovisioning.auto_generated_rro_product__/10021} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{cdb04cb com.android.carrierconfig.auto_generated_rro_vendor__/10076} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4b914a8 com.android.systemui.emulation.pixel_3_xl/10031} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{9092bc1 com.android.systemui.emulation.pixel_4_xl/10056} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{c829f66 com.android.systemui.emulation.pixel_fold/10006} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f1322a7 com.android.simappdialog.auto_generated_rro_product__/10027} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{3ded354 com.android.htmlviewer/10114} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{13bc2fd com.google.android.health.connect.backuprestore/10179} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{8894bf2 com.android.systemui.auto_generated_rro_product__/10029} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{dfb8eaa com.google.android.apps.messaging/10131} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{effd0c0 com.google.android.soundpicker/10137} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{90691f9 com.google.android.marvin.talkbackoverlay/10081} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{7dc353e com.google.android.configupdater/10129} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{cefbf9f com.android.internal.emulation.pixel_3a_xl/10047} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{27138ec com.android.internal.emulation.pixel_6_pro/10015} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{c1554b5 com.android.internal.emulation.pixel_7_pro/10002} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{de2674a com.android.internal.emulation.pixel_8_pro/10055} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{21ab6bb com.android.internal.emulation.pixel_3a/10054} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{8aef7d8 com.android.internal.emulation.pixel_4a/10008} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b138731 com.android.internal.emulation.pixel_6a/10020} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b67ae16 com.android.internal.emulation.pixel_7a/10030} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{d340397 com.google.android.overlay.googlewebview/10048} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{607b984 com.google.android.hotspot2.osulogin/10176} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{be8656d com.android.simappdialog/10112} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{2895a2 com.android.internal.display.cutout.emulation.hole/10070} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{c2b4233 com.android.internal.display.cutout.emulation.tall/10067} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{1b2eb69 com.android.internal.systemui.navbar.threebutton/10065} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b1356e3 com.android.camera2/10145} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{24dce8f com.android.systemui.auto_generated_rro_vendor__/10080} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{1aab51c com.google.android.deskclock/10153} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{885d525 com.android.internal.systemui.navbar.twobutton/10017} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b0fba9b com.google.android.as/10126} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f6fde38 com.google.android.gm/10142} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{93c0708 com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{e39ea1 com.android.systemui.emulation.pixel_3/10012} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{cc5c8c6 com.android.systemui.emulation.pixel_4/10037} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{2870087 com.android.systemui.emulation.pixel_5/10072} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{50e8bb4 com.android.systemui.emulation.pixel_6/10071} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{6fa83dd com.android.systemui.emulation.pixel_7/10074} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{6c5ab52 com.android.systemui.emulation.pixel_8/10073} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{fc91e23 com.android.nfc.auto_generated_rro_product__/10024} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{1e2af20 com.android.printspooler/10104} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{96f2a9e com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-31 10:39:37.622   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{785797f com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{6139d4c com.android.dreams.basic/10103} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{50f5195 com.google.android.networkstack.tethering.emulator/10019} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{9f52aa com.android.providers.settings.auto_generated_rro_product__/10028} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{8822e9b com.google.android.as.oss/10120} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{834238 com.android.traceur.auto_generated_rro_product__/10003} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{24758e0 com.google.android.devicelockcontroller/10190} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4cf0354 com.google.android.dialer/10130} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{dcb1977 com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{a4649e4 com.android.internal.emulation.pixel_4/10057} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4c91e4d com.android.internal.emulation.pixel_5/10009} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{d6b8d02 com.android.internal.emulation.pixel_6/10038} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{d4dd613 com.android.internal.emulation.pixel_7/10064} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{7102050 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{9965249 com.google.android.captiveportallogin/10113} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f89774e com.android.musicfx/10088} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{435c06f com.google.android.apps.docs/10155} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{5b77d68 com.google.android.apps.maps/10152} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{5ef17c com.google.android.modulemetadata/10146} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{7e8ca05 com.google.android.markup/10135} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{89ba5a com.android.providers.settings.auto_generated_rro_vendor__/10077} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{2b54799 com.google.android.rkpdapp/10184} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{fa6de11 com.google.android.contacts/10154} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b310181 com.android.server.telecom.auto_generated_rro_product__/10035} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{d192226 com.google.android.overlay.googleconfig/10058} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{9c1f414 com.android.chrome/10149} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b6b34bd com.android.bips.auto_generated_rro_product__/10033} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{de53ab2 com.google.android.apps.customization.pixel/10144} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{a286a03 com.google.android.tag/10083} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4d43d80 com.google.android.overlay.permissioncontroller/10025} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{a1b5fb9 com.google.android.partnersetup/10124} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{6e84ffe com.google.android.apps.wallpaper.nexus/10141} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{5bda35f com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{3ffb1ac com.google.android.nearby.halfsheet/10189} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{3093e75 com.android.theme.font.notoserifsource/10068} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f756e0a com.google.android.safetycenter.resources/10182} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{243167b com.android.internal.display.cutout.emulation.waterfall/10043} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{58c3c98 com.android.internal.systemui.navbar.transparent/10026} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{cbc4cf1 com.google.android.connectivity.resources/10188} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f0460d6 com.android.providers.contacts.auto_generated_rro_product__/10016} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{5e29f57 com.google.android.feedback/10162} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{2548a44 com.google.android.printservice.recommendation/10109} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4b7c72d com.google.android.apps.photos/10140} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{5dd9cbc com.google.android.calendar/10147} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{ec60896 com.google.android.documentsui/10099} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{587d9f3 com.android.systemui.emulation.pixel_3a_xl/10018} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{43206b0 com.android.systemui.emulation.pixel_6_pro/10062} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{376a929 com.android.systemui.emulation.pixel_7_pro/10053} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{fc6b4ae com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f3c224f com.google.mainline.telemetry/10151} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{728dddc com.android.carrierconfig.auto_generated_rro_product__/10061} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{427aee5 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{64d6dba com.android.wallpaper.livepicker/10090} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{e42946b com.android.providers.telephony.auto_generated_rro_product__/10063} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{153fbc8 com.android.phone.auto_generated_rro_vendor__/10078} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{c295461 com.google.mainline.adservices/10136} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{954ab86 com.android.imsserviceentitlement/10117} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4f40c47 com.google.android.healthconnect.controller/10178} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{d910c74 com.android.internal.emulation.pixel_2_xl/10013} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{e45d59d com.android.internal.emulation.pixel_3_xl/10060} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f3ffa12 com.android.internal.emulation.pixel_4_xl/10044} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{85b25e3 com.android.internal.emulation.pixel_fold/10034} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4ec7be0 com.android.bookmarkprovider/10115} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{5af2e99 com.google.android.overlay.pixelconfigcommon/10011} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f1fa55e com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{9903d3f com.android.systemui.emulation.pixel_3a/10010} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{2cd760c com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{4bb1b55 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{ebcb96a com.android.systemui.emulation.pixel_7a/10014} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{c564a5e com.google.android.settings.intelligence/10118} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b27670c com.google.android.projection.gearhead/10123} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{fe1e6f8 com.google.android.uwb.resources/10172} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{6de291c com.android.cts.ctsshim/10181} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{35f17d1 com.google.android.wifi.resources/10175} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{5650236 com.google.android.wifi.dialog/10177} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{e729537 com.google.android.apps.wallpaper/10161} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{fca7aa4 com.google.android.odad/10122} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{96c600d com.android.settings.auto_generated_rro_product__/10032} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{f770bc2 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{6c300c0 com.google.android.apps.youtube.music/10156} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{d869d10 com.android.bluetoothmidiservice/10108} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{8bf009 com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{eae220e com.google.android.cellbroadcastreceiver/10191} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{358f42f com.android.phone.auto_generated_rro_product__/10066} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{2a07a3c android.auto_generated_rro_product__/10069} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{9fa83c5 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{32e511a com.google.android.inputmethod.latin/10143} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{b8aa44b android.auto_generated_rro_vendor__/10075} BLOCKED
+12-31 10:39:37.623   549   625 I AppsFilter: interaction: PackageSetting{2e0bbb1 com.sraatolye.dolugun/10192} -> PackageSetting{518fe28 com.google.android.apps.restore/10119} BLOCKED
+12-31 10:39:37.648  5321  5321 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-31 10:39:37.648  5321  5321 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-31 10:39:37.648  5321  5321 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-31 10:39:37.648  5321  5321 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-31 10:39:37.648  5321  5321 W aatolye.dolugun: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-31 10:39:37.654  5321  5321 I cr_WVCFactoryProvider: Loaded version=113.0.5672.136 minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+12-31 10:39:37.695  5321  5382 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.sraatolye.dolugun/app_webview/variations_seed_new"
+12-31 10:39:37.695  5321  5382 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.sraatolye.dolugun/app_webview/variations_seed"
+12-31 10:39:37.701  5321  5321 I cr_LibraryLoader: Successfully loaded native library
+12-31 10:39:37.701  5321  5321 I cr_CachingUmaRecorder: Flushed 8 samples from 8 histograms.
+12-31 10:39:37.733   549   580 I ActivityManager: Start proc 5389:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.sraatolye.dolugun/org.chromium.content.app.SandboxedProcessService0:0}
+12-31 10:39:37.764  1931  1931 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:39:37.764  1931  1931 W SnapshotHandler: 	at libcore.io.Linux.open(Native Method)
+12-31 10:39:37.764  1931  1931 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:37.764  1931  1931 W SnapshotHandler: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:39:37.764  1931  1931 W SnapshotHandler: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:39:37.764  1931  1931 W SnapshotHandler: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:39:37.879  5321  5388 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-31 10:39:37.898  5389  5389 E ocessService0:0: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:37.934  5321  5386 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.sraatolye.dolugun/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-31 10:39:37.934  5321  5386 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-31 10:39:37.934  5321  5386 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.sraatolye.dolugun/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-31 10:39:37.934  5321  5386 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-31 10:39:38.028  5389  5389 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-31 10:39:38.030  5389  5389 I cr_ChildProcessService: Creating new ChildProcessService pid=5389
+12-31 10:39:38.101  5321  5399 W cr_media: BLUETOOTH_CONNECT permission is missing.
+12-31 10:39:38.126  5321  5399 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-31 10:39:38.131  5389  5425 I cr_LibraryLoader: Successfully loaded native library
+12-31 10:39:38.132  5389  5425 I cr_CachingUmaRecorder: Flushed 2 samples from 2 histograms.
+12-31 10:39:38.156  1931  1931 I ContentCaptureHelper: Setting logging level to DEBUG
+12-31 10:39:38.415   549  2667 D CoreBackPreview: Window{7ecaddb u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b86155a, mPriority=-1, mIsAnimationCallback=false}
+12-31 10:39:38.415   549  2667 D CoreBackPreview: Window{7ecaddb u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@34b38b, mPriority=0, mIsAnimationCallback=false}
+12-31 10:39:38.831   549   568 W ziparchive: Unable to open '/data/app/~~NQsLg7M2HHADlhBZ-SZugA==/com.sraatolye.dolugun-WfznWckVGfQnbMHv5ftM6g==/base.dm': No such file or directory
+12-31 10:39:38.833   549   568 I ActivityTaskManager: Displayed com.sraatolye.dolugun/.MainActivity for user 0: +1s913ms
+12-31 10:39:38.997   549   626 I ImeTracker: com.sraatolye.dolugun:58b806d4: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-31 10:39:38.997   549   626 I ImeTracker: com.sraatolye.dolugun:58b806d4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-31 10:39:39.020  1679  1679 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.sraatolye.dolugun fieldId=0 fieldName=null extras=null}, false)
+12-31 10:39:39.389  1140  1178 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:39.405   549   970 I AppsFilter: interaction: PackageSetting{b6c4186 com.sraatolye.dolugun/10192} -> PackageSetting{cb2ea47 com.google.android.settings.intelligence/10118} BLOCKED
+12-31 10:39:39.576  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:39.715   549   974 W InputManager-JNI: Input channel object '1664ccd Splash Screen com.sraatolye.dolugun (client)' was disposed without first being removed with the input manager!
+12-31 10:39:39.764   910   980 W FrameTracker: Missing HWUI jank callback for vsyncId: 6550, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-31 10:39:39.764   910   980 W FrameTracker: Missing HWUI jank callback for vsyncId: 6567, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-31 10:39:39.916  1140  1178 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:39.921  1140  1178 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:40.218  1140  1178 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.applications.specialaccess.DebuggingDataPreferenceController
+12-31 10:39:40.238  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:40.239  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:40.326  1140  1178 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:40.358  1140  1186 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.applications.specialaccess.DebuggingDataPreferenceController
+12-31 10:39:40.363  1140  1178 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:40.364  1140  1178 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:40.688  5467  5467 E gs.intelligence: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:39:40.771  5467  5467 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:40.771  5467  5467 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:40.793  5467  5467 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:40.794  5467  5467 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:40.794  5467  5467 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:40.794  5467  5467 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.settings.intelligence: false
+12-31 10:39:40.794  5467  5467 V GraphicsEnvironment: com.google.android.settings.intelligence is not listed in per-application setting
+12-31 10:39:40.794  5467  5467 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:41.330  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:41.376  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:41.381  1140  1186 V SettingsSearchProvider: com.android.settings.development.WirelessDebuggingFragment$2@ef166a2 tried to add an empty non-indexable key
+12-31 10:39:41.411  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:41.412  1140  1186 W libc    : Access denied finding property "ro.vendor.aware_available"
+12-31 10:39:42.133     0     0 W binder_debug: 23 callbacks suppressed
+12-31 10:39:44.730   549  1802 I AppsFilter: interaction: PackageSetting{b6c4186 com.sraatolye.dolugun/10192} -> PackageSetting{55d93ce com.google.android.gm/10142} BLOCKED
+12-31 10:39:44.791  1182  1182 I ContentCaptureHelper: Setting logging level to DEBUG
+12-31 10:39:45.514  5557  5557 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:39:45.523  5557  5557 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:39:45.552  5557  5557 V GraphicsEnvironment: Currently set values for:
+12-31 10:39:45.552  5557  5557 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:39:45.552  5557  5557 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:39:45.574  5557  5557 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gm: false
+12-31 10:39:45.574  5557  5557 V GraphicsEnvironment: com.google.android.gm is not listed in per-application setting
+12-31 10:39:45.574  5557  5557 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:39:47.021  2803  4378 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:47.021  2803  4378 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:47.750     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-31 10:39:47.753     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-31 10:39:47.756     0     0 I init    : starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-31 10:39:47.779     0     0 I init    : ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5714
+12-31 10:39:47.587   154   154 I lowmemorykiller: lmkd data connection established
+12-31 10:39:47.638   154   154 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-31 10:39:47.638   154   154 I lowmemorykiller: Properties reinitilized
+12-31 10:39:47.638  5714  5714 I lowmemorykiller: lmkd updated properties successfully
+12-31 10:39:47.640   154   154 I lowmemorykiller: lmkd data connection dropped
+12-31 10:39:47.640   154   154 I lowmemorykiller: closing lmkd data connection
+12-31 10:39:47.842     0     0 I init    : Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5714) exited with status 0 oneshot service took 0.079000 seconds in background
+12-31 10:39:47.846     0     0 I init    : Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5714) process group...
+12-31 10:39:47.838  2803  2943 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:39:47.861  2803  2943 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:39:48.260  5557  5599 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-31 10:39:49.328   549   602 I AppsFilter: interaction: PackageSetting{b6c4186 com.sraatolye.dolugun/10192} -> PackageSetting{15c730c com.google.android.as/10126} BLOCKED
+12-31 10:39:49.328   549   602 I AppsFilter: interaction: PackageSetting{b6c4186 com.sraatolye.dolugun/10192} -> PackageSetting{6b2d455 com.google.android.gm/10142} BLOCKED
+12-31 10:39:49.503  1847  1847 D AugmentedAutofillService: handleOnConnected(): debug=true, verbose=false
+12-31 10:39:51.852   549   602 I AppsFilter: interaction: PackageSetting{b6c4186 com.sraatolye.dolugun/10192} -> PackageSetting{e6e5ef8 com.google.android.contacts/10154} BLOCKED
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: Exception in upload method
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-31 10:39:57.702  1931  2556 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-31 10:40:00.026  1535  5825 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.chimera_debug [CONTEXT service_id=204 ]
+12-31 10:40:00.026  1535  5825 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.chimera_debug
+12-31 10:40:00.379  1588  5230 I ModuleSetMgr: Download of container feature multipackage_debug is disabled.
+12-31 10:40:00.379  1588  5230 I ModuleSetMgr: Download of container feature permissions_debug is disabled.
+12-31 10:40:00.379  1588  5230 I ModuleSetMgr: Download of container feature semanticlocation_debug is disabled.
+12-31 10:40:00.678  1588  5230 I GmsDebugLogger: [46] container:2318189190800
+12-31 10:40:00.908     0     0 W binder_debug: 2 callbacks suppressed
+12-31 10:40:00.733   549  2451 I ActivityManager: Killing 5321:com.sraatolye.dolugun/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-31 10:40:00.735   549  2451 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 170992ms for start-requested
+12-31 10:40:00.748   549  2667 I ImeTracker: com.sraatolye.dolugun:260e8d1a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-31 10:40:00.748   549  1242 I WindowManager: WIN DEATH: Window{7ecaddb u0 com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity}
+12-31 10:40:00.748   549  2667 I ImeTracker: com.sraatolye.dolugun:260e8d1a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-31 10:40:00.748   549  1242 W InputManager-JNI: Input channel object '7ecaddb com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity (client)' was disposed without first being removed with the input manager!
+12-31 10:40:00.762   549   899 W ActivityManager: Exception when unbinding service com.sraatolye.dolugun/org.chromium.content.app.SandboxedProcessService0:0
+12-31 10:40:00.762   549   899 I ActivityManager: Killing 5389:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 900): isolated not needed
+12-31 10:40:00.765   549   899 W ActivityTaskManager: Force removing ActivityRecord{8b993ff u0 com.sraatolye.dolugun/.MainActivity t9}: app died, no saved state
+12-31 10:40:00.775  5885  5885 E .gms.persistent: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:40:00.779   910   953 V WindowManagerShell: Transition requested: android.os.BinderProxy@d89271b TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.sraatolye.dolugun/.MainActivity } baseActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} topActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} origActivity=null realActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} numActivities=1 lastActiveTime=74229 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@73210b8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{7b95e91 com.sraatolye.dolugun.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 10:40:00.823  5885  5885 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:40:00.824  5885  5885 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:40:00.846  5885  5885 V GraphicsEnvironment: Currently set values for:
+12-31 10:40:00.846  5885  5885 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:40:00.846  5885  5885 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:40:00.846  5885  5885 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-31 10:40:00.846  5885  5885 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-31 10:40:00.846  5885  5885 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:40:00.879  1931  1931 I ContentCaptureHelper: Setting logging level to DEBUG
+12-31 10:40:00.926   549   568 V WindowManager: Sent Transition #8 createdAt=12-31 10:40:00.765 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.sraatolye.dolugun/.MainActivity } baseActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} topActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} origActivity=null realActivity=ComponentInfo{com.sraatolye.dolugun/com.sraatolye.dolugun.MainActivity} numActivities=1 lastActiveTime=74229 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{bc793b0 Task{5f3015 #9 type=standard A=10192:com.sraatolye.dolugun}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{bbe9482 com.sraatolye.dolugun.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 10:40:00.936   910   953 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@b9fe782, appThread = android.app.IApplicationThread$Stub$Proxy@c2b5e93, debugName = LauncherToDream }}
+12-31 10:40:00.936   910   953 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@dfa3ed0, appThread = android.app.IApplicationThread$Stub$Proxy@7904ec9, debugName = QuickstepLaunchHome }}
+12-31 10:40:01.587  5953  5953 E gle.android.gms: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:40:01.683  5953  5953 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:40:01.684  5953  5953 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:40:01.691  5953  5953 V GraphicsEnvironment: Currently set values for:
+12-31 10:40:01.691  5953  5953 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:40:01.691  5953  5953 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:40:01.693  5953  5953 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-31 10:40:01.693  5953  5953 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-31 10:40:01.693  5953  5953 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:40:01.833   549   602 I AppsFilter: interaction: PackageSetting{7b603ad com.sraatolye.dolugun/10192} -> PackageSetting{26c76e2 com.google.android.contacts/10154} BLOCKED
+12-31 10:40:02.401  5953  6054 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.405  5953  6054 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[VisionBarcode.optional:231818100800],[MapsCoreDynamite.integ:264320701100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800],[MlkitBarcodeUi.optional:231818100000]
+12-31 10:40:02.553  5953  6049 W libc    : Access denied finding property "ro.hardware.chipname"
+12-31 10:40:02.765  5953  6054 I GmsDebugLogger: [46] container:2318189190800
+12-31 10:40:02.768  5953  6054 I GmsDebugLogger: [83] 1 [maps_core, mlkit.barcode.ui, mlkit.ocr.common, tflite_dynamite, vision.ocr]
+12-31 10:40:02.816  5953  6050 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.817  5953  6050 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-31 10:40:02.822  5953  6050 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-31 10:40:02.849  5953  6038 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.854  5953  6038 I GmsDebugLogger: [30] [MapsCoreDynamite.integ:264320701100800]
+12-31 10:40:02.859  5953  6038 I GmsDebugLogger: [83] 1 [maps_core]
+12-31 10:40:02.870  5885  5923 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:40:02.870  5885  5923 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-31 10:40:02.870  5885  5923 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:40:02.870  5885  5923 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:40:02.870  5885  5923 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:40:02.870  5885  5923 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:40:02.882  5953  6038 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.884  5953  6038 I GmsDebugLogger: [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-31 10:40:02.886  5953  6038 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-31 10:40:02.903  5953  6038 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.905  5953  6038 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-31 10:40:02.907  5953  6038 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-31 10:40:02.930  5953  6038 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.932  5953  6038 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-31 10:40:02.934  5953  6038 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-31 10:40:02.942  5885  5923 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:40:02.942  5885  5923 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+12-31 10:40:02.942  5885  5923 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:40:02.942  5885  5923 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:40:02.942  5885  5923 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:40:02.942  5885  5923 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-31 10:40:02.959  5953  6054 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.960  5953  6054 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-31 10:40:02.962  5953  6054 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-31 10:40:02.982  5953  6054 I GmsDebugLogger: [73] 1801
+12-31 10:40:02.983  5953  6054 I GmsDebugLogger: [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-31 10:40:02.985  5953  6054 I GmsDebugLogger: [83] 1 [tflite_dynamite]
+12-31 10:40:03.282  2803  2960 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-31 10:40:03.282  2803  2960 W libc    : Access denied finding property "service.adb.tls.port"
+12-31 10:40:03.604  5885  6014 I cr_CronetLibraryLoader: Cronet version: 113.0.5672.51, arch: x86_64
+12-31 10:40:03.808  6180  6180 E .android.gms.ui: Not starting debugger since process cannot load the jdwp agent.
+12-31 10:40:03.844  6180  6180 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-31 10:40:03.844  6180  6180 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 10:40:03.855  6180  6180 V GraphicsEnvironment: Currently set values for:
+12-31 10:40:03.855  6180  6180 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-31 10:40:03.855  6180  6180 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-31 10:40:03.855  6180  6180 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.gms: false
+12-31 10:40:03.855  6180  6180 V GraphicsEnvironment: com.google.android.gms is not listed in per-application setting
+12-31 10:40:03.855  6180  6180 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-31 10:40:05.112   549  2086 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-31 10:40:05.112   549  2086 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+12-31 10:40:05.112   549  2086 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-31 10:40:05.112   549  2086 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-31 10:40:05.112   549  2086 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)

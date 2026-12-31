@@ -1,0 +1,22 @@
+
+
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 02:00:00.000
+  package: com.sraatolye.dolugun
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-31 10:40:00.762 pid=5389 realUid=99001 packageUid=10192 definingUid=10133 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=400 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-31 10:40:00.733 pid=5321 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.sraatolye.dolugun reason=12 (DEPENDENCY DIED) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=66MB rss=212MB description=depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000) state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2026-12-31 10:39:36.765 pid=3326 realUid=99000 packageUid=10192 definingUid=10133 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=56MB rss=172MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2026-12-31 10:39:36.765 pid=3044 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.sraatolye.dolugun reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=63MB rss=205MB description=stop com.sraatolye.dolugun due to from pid 5309 state=empty trace=null

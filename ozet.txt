@@ -1,0 +1,51 @@
+Android API 34
+TAMAM kuruldu
+TAMAM sayfa açıldı
+telefonun saati: 2026-12-31 10:39:11
+TAMAM sistem çubuklarının boyu sayfaya geldi
+TAMAM sayfa bütün ekranı kaplıyor
+TAMAM ilk görünüm Doğal, gündüz
+WebView: 113.0.5672.136
+TAMAM Doğal gündüzde saat koyu renk
+TAMAM parmakla sekme değişti
+TAMAM klavye açılınca sayfa üstünde kalır
+TAMAM yazılan satır görünür
+TAMAM klavyede alt boşluk kalkar
+TAMAM klavye kapanınca sayfa eski boyunda
+HATA  deneme yarıda kaldı: Traceback (most recent call last):
+  File "/home/runner/work/DoluGun/DoluGun/test/emulator.py", line 465, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/DoluGun/DoluGun/test/emulator.py", line 262, in main
+    kontrol('animasyonlar açık', s.js('!HR.kapali()'))
+                                 ~~~~^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DoluGun/DoluGun/test/emulator.py", line 121, in js
+    r = self.komut('Runtime.evaluate', expression=kod, awaitPromise=True, returnByValue=True, userGesture=True)
+  File "/home/runner/work/DoluGun/DoluGun/test/emulator.py", line 116, in komut
+    m = json.loads(self.ws.recv())
+                   ~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 429, in recv
+    opcode, data = self.recv_data()
+                   ~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 457, in recv_data
+    opcode, frame = self.recv_data_frame(control_frame)
+                    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 478, in recv_data_frame
+    frame = self.recv_frame()
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 515, in recv_frame
+    return self.frame_buffer.recv_frame()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 377, in recv_frame
+    self.recv_header()
+    ~~~~~~~~~~~~~~~~^^
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 331, in recv_header
+    header = self.recv_strict(2)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_abnf.py", line 420, in recv_strict
+    bytes_ = self.recv(min(16384, shortage))
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_core.py", line 645, in _recv
+    return recv(self.sock, bufsize)
+  File "/home/runner/.local/lib/python3.14/site-packages/websocket/_socket.py", line 143, in recv
+    raise WebSocketConnectionClosedException("Connection to remote host was lost.")
+websocket._exceptions.WebSocketConnectionClosedException: Connection to remote host was lost.
+
+SONUÇ: BAŞARISIZ: Connection to remote host was lost.
