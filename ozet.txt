@@ -1,0 +1,55 @@
+Android API 30
+TAMAM kuruldu
+TAMAM sayfa açıldı
+telefonun saati: 2026-12-31 10:44:52
+TAMAM sistem çubuklarının boyu sayfaya geldi
+TAMAM sayfa bütün ekranı kaplıyor
+TAMAM ilk görünüm Doğal, gündüz
+WebView: 83.0.4103.106
+TAMAM Doğal gündüzde saat koyu renk
+TAMAM parmakla sekme değişti
+TAMAM klavye açılınca sayfa üstünde kalır
+TAMAM yazılan satır görünür
+TAMAM klavyede alt boşluk kalkar
+TAMAM klavye kapanınca sayfa eski boyunda
+TAMAM animasyonlar açık
+açılış ve hazırlık: kare aralıkları (ms): [335, 309, 290, 187, 152, 79, 49, 43]
+TAMAM sayfa parmakla çevrildi
+sayfa çevirme: 29 dokunuş olayı, kare aralıkları (ms): [548, 164, 150, 148, 145, 132, 130, 129, 127, 125, 120, 117]
+TAMAM ilk çevirişte donma yok
+TAMAM bugüne dönüldü
+TAMAM art arda çevirince uygulama ayakta
+TAMAM sayfa süreci kapanınca uygulama yeniden açtı
+TAMAM “Telefona göre” seçildi
+TAMAM telefon gece olunca defter de gece
+TAMAM gecede saat açık renk
+TAMAM telefon gündüz olunca defter de gündüz
+TAMAM Modern görünüme geçildi
+TAMAM Modern lacivertte saat açık renk
+TAMAM izin durumu sayfada
+TAMAM alarm kuruldu
+TAMAM alarm tam vaktinde
+TAMAM panoya yazıp okuyor
+TAMAM üyelik sunucusuna bağlanıyor
+TAMAM Üye No hesaplanabiliyor
+TAMAM başka adrese bağlanmaz
+TAMAM widget ekleme penceresi
+TAMAM widget planı gösteriyor
+TAMAM kutuya dokunuldu
+TAMAM widget’ta işaretlendi
+TAMAM yazıya dokununca uygulama açılıyor
+TAMAM uygulamadaki değişiklik widget’ta
+TAMAM Modern görünümde widget
+TAMAM tik uygulamaya geçti
+TAMAM “Zamanında” bildirimi geldi
+TAMAM “30 dk önce” bildirimi geldi
+TAMAM vaktinde geldi
+TAMAM bildirime dokununca uygulama açılıyor
+TAMAM işaretlenince bildirim kalkıyor
+TAMAM üstüne kuruldu
+TAMAM güncellemeden sonra alarm yeniden kuruldu
+TAMAM “Gününü kontrol et!” geldi
+TAMAM yarının alarmı kurulu
+TAMAM widget güncellemeden sonra da yerinde
+TAMAM çökme yok
+SONUÇ: GEÇTİ
