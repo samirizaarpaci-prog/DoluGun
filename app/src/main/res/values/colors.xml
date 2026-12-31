@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Defter kâğıdının rengi: açılışta ve sistem çubuklarının arkasında görünür. -->
-    <color name="kagit">#FBF9F3</color>
+    <!-- Uygulama açılırken bir an görünen zemin: Doğal gündüz ve gece, Modern lacivert ve beyaz (uygulama.js, cubuklar ile aynı renkler). -->
+    <color name="kagit">#F5EDDA</color>
+    <color name="gece">#2B2620</color>
+    <color name="lacivert">#0B1636</color>
+    <color name="beyaz">#F4F7FD</color>
 </resources>

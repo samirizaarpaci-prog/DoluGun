@@ -42,7 +42,7 @@ public class PlanWidgetServisi extends RemoteViewsService {
         private static final int EN_COK = 80;
         private final Context c;
         private final List<Satir> satirlar = new ArrayList<>();
-        private boolean koyu;
+        private Renkler r = Renkler.sec(null);
         private String t = "";
 
         Satirlar(Context c) {
@@ -61,7 +61,7 @@ public class PlanWidgetServisi extends RemoteViewsService {
         public synchronized void onDataSetChanged() {
             satirlar.clear();
             JSONObject ozet = Veri.oku(c);
-            koyu = PlanWidget.koyuMu(ozet);
+            r = Renkler.sec(ozet);
             t = Veri.bugun();
             JSONObject gun = Veri.gun(ozet, t);
             JSONArray u = gun == null ? null : gun.optJSONArray("u");
@@ -99,24 +99,24 @@ public class PlanWidgetServisi extends RemoteViewsService {
             String metin = o.optString("m");
             boolean kutulu = x.o != null && !bosluk && !not && !metin.isEmpty();
             boolean bitti = kutulu && o.optBoolean("b");
-            int renk = bitti ? PlanWidget.silik(koyu) : not || x.mesaj != null ? PlanWidget.murekkep2(koyu) : PlanWidget.murekkep(koyu);
+            int renk = bitti ? r.silik : not || x.mesaj != null ? r.murekkep2 : r.murekkep;
 
-            v.setInt(R.id.satir_alt, "setBackgroundColor", koyu ? 0xFF2F2D29 : 0xFFE6E1D5);
+            v.setInt(R.id.satir_alt, "setBackgroundColor", r.satirCizgisi);
             v.setViewVisibility(R.id.satir_saat, x.tablo ? View.VISIBLE : View.GONE);
             v.setViewVisibility(R.id.satir_hat, x.tablo ? View.VISIBLE : View.GONE);
             v.setTextViewText(R.id.satir_saat, o.optString("h").replace("–", "–\n").replace(", ", ",\n"));
-            v.setTextColor(R.id.satir_saat, bitti ? PlanWidget.silik(koyu) : PlanWidget.murekkep(koyu));
+            v.setTextColor(R.id.satir_saat, bitti ? r.silik : r.modern ? r.murekkep2 : r.murekkep);
             boolean uzun = o.optString("h").length() > 5;
             v.setTextViewTextSize(R.id.satir_saat, android.util.TypedValue.COMPLEX_UNIT_SP, uzun ? 10f : 14f);
-            int cizgi = PlanWidget.murekkep(koyu);
+            int cizgi = bitti ? r.bitenHat : r.hat;
             v.setInt(R.id.hat_ust, "setBackgroundColor", x.ilk ? 0 : cizgi);
             v.setInt(R.id.hat_alt, "setBackgroundColor", x.son ? 0 : cizgi);
             v.setInt(R.id.hat_nokta, "setColorFilter", cizgi);
             v.setViewVisibility(R.id.hat_nokta, bosluk ? View.INVISIBLE : View.VISIBLE);
 
             v.setViewVisibility(R.id.satir_kutu, kutulu ? View.VISIBLE : View.GONE);
-            v.setImageViewResource(R.id.satir_kutu, bitti ? R.drawable.widget_kutu_dolu : R.drawable.widget_kutu);
-            v.setInt(R.id.satir_kutu, "setColorFilter", bitti ? PlanWidget.silik(koyu) : PlanWidget.murekkep(koyu));
+            v.setImageViewResource(R.id.satir_kutu, !bitti ? R.drawable.widget_kutu : r.modern ? R.drawable.widget_kutu_modern : R.drawable.widget_kutu_dolu);
+            v.setInt(R.id.satir_kutu, "setColorFilter", bitti ? r.bitenKutu : r.modern ? r.silik : r.murekkep);
             v.setContentDescription(R.id.satir_kutu, bitti ? "Yapıldı" : "Yapılmadı");
 
             SpannableStringBuilder y = new SpannableStringBuilder(x.mesaj != null ? x.mesaj : metin);
@@ -125,9 +125,8 @@ public class PlanWidgetServisi extends RemoteViewsService {
                 int bas = y.length() + 1;
                 y.append(" [İstisna: ").append(istisna).append("]");
                 if (!bitti) {
-                    int kirmizi = koyu ? 0xFFFF6B58 : 0xFFCF3A2C;
-                    y.setSpan(new ForegroundColorSpan(kirmizi), bas, bas + 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    y.setSpan(new ForegroundColorSpan(kirmizi), y.length() - 1, y.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    y.setSpan(new ForegroundColorSpan(r.kirmizi), bas, bas + 9, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    y.setSpan(new ForegroundColorSpan(r.kirmizi), y.length() - 1, y.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 }
             }
             if (bitti) y.setSpan(new StrikethroughSpan(), 0, y.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

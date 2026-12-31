@@ -74,20 +74,21 @@ public class PlanWidget extends AppWidgetProvider {
     @SuppressWarnings("deprecation")
     private static RemoteViews gorunum(Context c, int id) {
         JSONObject ozet = Veri.oku(c);
-        boolean koyu = koyuMu(ozet);
+        Renkler r = Renkler.sec(ozet);
         String t = Veri.bugun();
         Locale tr = new Locale("tr", "TR");
         Date simdi = new Date();
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.plan_widget);
-        v.setInt(android.R.id.background, "setBackgroundResource", koyu ? R.drawable.widget_koyu : R.drawable.widget_acik);
+        RemoteViews v = new RemoteViews(c.getPackageName(), r.modern ? R.layout.plan_widget_modern : R.layout.plan_widget);
+        v.setInt(android.R.id.background, "setBackgroundResource", r.zemin);
         v.setTextViewText(R.id.widget_tarih, new SimpleDateFormat("d MMMM", tr).format(simdi));
-        v.setTextColor(R.id.widget_tarih, murekkep(koyu));
+        v.setTextColor(R.id.widget_tarih, r.murekkep);
         v.setTextViewText(R.id.widget_gun, new SimpleDateFormat("EEEE", tr).format(simdi));
-        v.setTextColor(R.id.widget_gun, murekkep2(koyu));
+        v.setTextColor(R.id.widget_gun, r.murekkep2);
         int[] n = Veri.say(Veri.gun(ozet, t));
-        v.setTextViewText(R.id.widget_sayi, n[0] == 0 ? "" : n[1] + "/" + n[0]);
-        v.setTextColor(R.id.widget_sayi, murekkep2(koyu));
-        v.setInt(R.id.widget_cizgi, "setBackgroundColor", koyu ? 0xFF3D3A34 : 0xFFD2CBBC);
+        boolean dolu = n[0] > 0 && n[0] == n[1];
+        v.setTextViewText(R.id.widget_sayi, n[0] == 0 ? "" : dolu ? "Dolu gün" : n[1] + " / " + n[0]);
+        v.setTextColor(R.id.widget_sayi, dolu ? (r.modern ? r.bitenKutu : r.kirmizi) : r.murekkep2);
+        v.setInt(R.id.widget_cizgi, "setBackgroundColor", r.baslikCizgisi);
         v.setOnClickPendingIntent(R.id.widget_baslik, PendingIntent.getActivity(c, 2, MainActivity.gunuAc(c, t),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
@@ -109,22 +110,6 @@ public class PlanWidget extends AppWidgetProvider {
         int bayrak = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
         v.setPendingIntentTemplate(R.id.widget_liste, PendingIntent.getBroadcast(c, 3, new Intent(c, PlanWidget.class).setAction(DOKUN), bayrak));
         return v;
-    }
-
-    static boolean koyuMu(JSONObject ozet) {
-        return ozet != null && "koyu".equals(ozet.optString("tema"));
-    }
-
-    static int murekkep(boolean koyu) {
-        return koyu ? 0xFFECE8DF : 0xFF23221F;
-    }
-
-    static int murekkep2(boolean koyu) {
-        return koyu ? 0xFFB4AFA4 : 0xFF5F5B52;
-    }
-
-    static int silik(boolean koyu) {
-        return koyu ? 0xFF6F6B62 : 0xFFAAA598;
     }
 
     private static PendingIntent geceNiyeti(Context c) {

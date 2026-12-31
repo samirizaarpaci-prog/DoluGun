@@ -904,6 +904,21 @@
     return z;
   }
 
+  /** Zinciri, hedef zincirin yerine taşır; aradakiler kayar. Yalnız kendi bölümünde (açık ya da arşivde) yer değiştirir. */
+  function zincirTasi(durum, id, hedefId) {
+    const z = zincirBul(durum, id);
+    const h = zincirBul(durum, hedefId);
+    if (!z || !h || z === h || !!z.arsiv !== !!h.arsiv) return false;
+    const yerler = [];
+    durum.zincirler.forEach((x, i) => { if (!!x.arsiv === !!z.arsiv) yerler.push(i); });
+    const bolum = yerler.map(i => durum.zincirler[i]);
+    const hedef = bolum.indexOf(h);
+    bolum.splice(bolum.indexOf(z), 1);
+    bolum.splice(hedef, 0, z);
+    yerler.forEach((yer, k) => { durum.zincirler[yer] = bolum[k]; });
+    return true;
+  }
+
   /** Rutini zincirler listesine ekler (yoksa). */
   function rutinZinciri(durum, r) {
     let z = durum.zincirler.find(x => x.rutin === r.id);
@@ -1304,10 +1319,13 @@
 
   // ───────────── Kayıt ─────────────
 
+  const GORUNUMLER = ['dogal', 'modern'];
+  const MASALAR = ['mese', 'ceviz', 'hus', 'zeytin', 'rahle', 'maun', 'bahce', 'hasir', 'keten', 'mermer', 'traverten', 'kayrak'];
+
   function yeniDurum() {
     return {
       surum: 2, gunler: {}, haftalar: {}, aylar: {}, yillar: {}, rutinler: [], zincirler: [], arsiv: [],
-      ayarlar: { tema: 'acik', boyut: 'orta', ses: true, genel: { acik: false, saat: '08:00' } }, gorulenSurum: null,
+      ayarlar: { gorunum: 'dogal', tema: 'acik', modernTema: 'koyu', masa: 'mese', boyut: 'orta', ses: true, genel: { acik: false, saat: '08:00' } }, gorulenSurum: null,
     };
   }
 
@@ -1432,7 +1450,10 @@
       d.arsiv.push(Object.assign(a, { id: yazi(x.id, 80) || a.id, olusma: +x.olusma || 0, plan: planDuzelt(x.plan, a.tur, a.tur === 'yil' ? '2028' : null, true) })); // 2028: artık yıl, 29 Şubat kaybolmasın
     }
     const a = o.ayarlar || {};
-    if (a.tema === 'koyu') d.ayarlar.tema = 'koyu';
+    if (GORUNUMLER.includes(a.gorunum)) d.ayarlar.gorunum = a.gorunum;
+    if (['koyu', 'sistem'].includes(a.tema)) d.ayarlar.tema = a.tema;
+    if (['acik', 'sistem'].includes(a.modernTema)) d.ayarlar.modernTema = a.modernTema;
+    if (MASALAR.includes(a.masa)) d.ayarlar.masa = a.masa;
     if (['kucuk', 'orta', 'buyuk', 'cokbuyuk'].includes(a.boyut)) d.ayarlar.boyut = a.boyut;
     if (a.ses === false) d.ayarlar.ses = false;
     if (nesneMi(a.genel)) d.ayarlar.genel = { acik: !!a.genel.acik, saat: /^([01]\d|2[0-3]):[0-5]\d$/.test(a.genel.saat) ? a.genel.saat : '08:00' };
@@ -1466,7 +1487,7 @@
     yeniTaslak, taslakBul, taslakTuru, taslakAdi, taslakSil, taslakBaslat,
     zilOlur, zilYazisi, satirBildirimleri, telefonOzeti, widgetIsi,
     birlesikSablon, planiKur, planGetir, rutinleriUygula, rutinKur, rutiniPlandanGuncelle, rutinSil, gunOzeti,
-    yeniZincir, zincirBul, zincirArsivle, rutinZinciri, zincirAdi, rutinTamam, zincirGunu, zincirAyi, zincirYaz, zincirDokun, zincirGeriAl, zincirSil,
+    yeniZincir, zincirBul, zincirArsivle, zincirTasi, rutinZinciri, zincirAdi, rutinTamam, zincirGunu, zincirAyi, zincirYaz, zincirDokun, zincirGeriAl, zincirSil,
     haftaBasi, ayEkle, ayinGunSayisi, ayFarki, haftaYazisi, ayYazisi, yilYazisi,
     gunAdiCoz, ayAdiCoz, gunAraligiCoz, aralikCoz, yilAraligiCoz, gunEtiketi, aralikEtiketi, yilEtiketi,
     haftaSatirAyikla, aySatirAyikla, yilSatirAyikla, gunOzetleri, planKopyasi, planPanosu, panodanPlan,

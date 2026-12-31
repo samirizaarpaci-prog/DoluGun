@@ -7,4 +7,15 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+
+    <!-- Android 12 ve sonrasında uygulama açılırken görünen ekran, seçilen görünümün renginde olur (MainActivity.acilisTemasi). -->
+    <style name="Theme.DoluGun.Gece">
+        <item name="android:windowBackground">@color/gece</item>
+    </style>
+    <style name="Theme.DoluGun.Lacivert">
+        <item name="android:windowBackground">@color/lacivert</item>
+    </style>
+    <style name="Theme.DoluGun.Beyaz">
+        <item name="android:windowBackground">@color/beyaz</item>
+    </style>
 </resources>

@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: [30, 36]
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +38,7 @@ jobs:
       - name: Derle
         run: |
           gradle --no-daemon --console=plain assembleDebug -PsurumKodu=9999
-          pip install --quiet websocket-client
+          pip install --quiet websocket-client pillow
 
       - name: Emülatör hızlandırmasını aç
         run: |
@@ -48,11 +48,15 @@ jobs:
 
       - name: Emülatörde dene
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          HIZLI: ${{ contains(github.event.head_commit.message, '[hızlı]') && '1' || '' }}
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: python3 test/emulator.py app/build/outputs/apk/debug/app-debug.apk

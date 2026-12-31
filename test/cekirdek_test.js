@@ -197,7 +197,10 @@ const bozuk = DG.durumuDuzelt({
 esit('denetim: günler', Object.keys(bozuk.gunler), ['2026-12-13']);
 esit('denetim: satır', bozuk.gunler['2026-12-13'].satirlar[0], { id: 'x', saat: null, metin: '5', not: false, bosluk: false, zil: null, zilOzel: false, bitti: true, istisna: null, k: null, r: null });
 esit('denetim: rutin', [bozuk.rutinler.length, bozuk.rutinler[0].gunler, bozuk.rutinler[0].bit, bozuk.rutinler[0].plan.satirlar[0].saat], [1, [1, 3], null, '08:00']);
-esit('denetim: ayarlar', bozuk.ayarlar, { tema: 'koyu', boyut: 'orta', ses: true, genel: { acik: false, saat: '08:00' } });
+esit('denetim: ayarlar', bozuk.ayarlar, { gorunum: 'dogal', tema: 'koyu', modernTema: 'koyu', masa: 'mese', boyut: 'orta', ses: true, genel: { acik: false, saat: '08:00' } });
+esit('denetim: görünüm, ışık ve masa okunur, tanınmayan alınmaz', [
+  { gorunum: 'modern', tema: 'sistem', modernTema: 'acik', masa: 'ceviz' }, { gorunum: 'yok', tema: 'mavi', modernTema: 7, masa: '../x' },
+].map(ayarlar => (a => [a.gorunum, a.tema, a.modernTema, a.masa])(DG.durumuDuzelt({ ayarlar }).ayarlar)), [['modern', 'sistem', 'acik', 'ceviz'], ['dogal', 'acik', 'koyu', 'mese']]);
 const yedek = DG.yedekYaz(d, new Date(Date.UTC(2026, 11, 13, 7)));
 esit('yedek: geri okunur', JSON.stringify(DG.yedekOku(yedek)), JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(d)))));
 let mesaj = '';
@@ -459,6 +462,15 @@ DG.zincirDokun(Z, '2026-12-23');
 esit('zincir: ay', DG.zincirAyi(dz, Z, '2026-12').filter(x => x.hal).map(x => [x.gun, x.hal]), [[23, 1], [24, 2]]);
 esit('zincir: arşive konur, günleri kalır, kayıttan okunur', [DG.zincirArsivle(dz, Z.id, true).arsiv, Object.keys(Z.gunler).length,
   DG.durumuDuzelt(JSON.parse(JSON.stringify(dz))).zincirler.find(z => z.id === Z.id).arsiv, DG.zincirArsivle(dz, Z.id, false).arsiv, DG.zincirArsivle(dz, 'yok', true)], [true, 2, true, false, null]);
+{
+  const d = DG.durumuDuzelt({ zincirler: ['A', 'B', 'C', 'D', 'E'].map(ad => ({ id: 'z' + ad, ad, arsiv: ad === 'B' || ad === 'D' })) });
+  const sira = () => d.zincirler.map(z => z.ad).join('');
+  const tasi = (a, b) => [DG.zincirTasi(d, 'z' + a, 'z' + b), sira()];
+  esit('zincir sırası: aşağı ve yukarı taşınır, arşivdekiler yerinde', [tasi('A', 'E'), tasi('E', 'C'), tasi('A', 'E')], [[true, 'CBEDA'], [true, 'EBCDA'], [true, 'ABEDC']]);
+  esit('zincir sırası: arşivdekiler kendi aralarında', tasi('D', 'B'), [true, 'ADEBC']);
+  esit('zincir sırası: bölüm değişmez, kendine ve olmayana taşınmaz', [tasi('A', 'B'), tasi('A', 'A'), tasi('A', 'X')], [[false, 'ADEBC'], [false, 'ADEBC'], [false, 'ADEBC']]);
+  esit('zincir sırası: kayıttan aynen okunur', DG.durumuDuzelt(JSON.parse(JSON.stringify(d))).zincirler.map(z => z.ad).join(''), 'ADEBC');
+}
 esit('zincir: eski kayıtta arşiv yok sayılır', DG.durumuDuzelt({ zincirler: [{ ad: 'X' }] }).zincirler[0].arsiv, false);
 esit('zincir: geri al adım adım', [DG.zincirGeriAl(Z), DG.zincirGeriAl(Z), DG.zincirGeriAl(Z), DG.zincirGeriAl(Z), Z.gunler],
   [{ tarih: '2026-12-23', hal: 0 }, { tarih: C, hal: 1 }, { tarih: C, hal: 0 }, null, {}]);
@@ -514,7 +526,7 @@ const eski = DG.durumuDuzelt({
 esit('eski kayıt: rutin bağı', [eski.gunler[C].rutinler, eski.gunler[C].satirlar[0].k, eski.gunler[C].satirlar[0].r, eski.gunler['2026-12-23'].satirlar[1].r], [['R'], ['e1'], ['R'], null]);
 esit('eski kayıt: gün aralıkları', [eski.haftalar[W].satirlar[0].sol, eski.aylar['2026-12'].satirlar[0].sol, eski.haftalar[W].rutinler], [[[1, 4]], [[18, 24]], []]);
 esit('eski kayıt: rutin zinciri kendiliğinden, geçmiş gün dolu', [eski.zincirler.length, DG.zincirGunu(eski, eski.zincirler[0], '2026-12-23'), DG.zincirGunu(eski, eski.zincirler[0], C)], [1, 2, 0]);
-esit('eski kayıt: ayarlar', [eski.ayarlar, eski.gorulenSurum, eski.surum], [{ tema: 'koyu', boyut: 'buyuk', ses: true, genel: { acik: false, saat: '08:00' } }, '1.0.3', 2]);
+esit('eski kayıt: ayarlar', [eski.ayarlar, eski.gorulenSurum, eski.surum], [{ gorunum: 'dogal', tema: 'koyu', modernTema: 'koyu', masa: 'mese', boyut: 'buyuk', ses: true, genel: { acik: false, saat: '08:00' } }, '1.0.3', 2]);
 DG.rutinleriUygula(eski, C);
 esit('eski kayıt: bugün yeniden kurulur', yaz(eski.gunler[C]), ['07:30 Nefes', '08:00 Okuma']);
 esit('yeniden okumak bir şey değiştirmez', JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(dh)))), JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(DG.durumuDuzelt(JSON.parse(JSON.stringify(dh))))))));
