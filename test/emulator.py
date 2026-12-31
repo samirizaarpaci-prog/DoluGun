@@ -109,16 +109,19 @@ class Sayfa:
             time.sleep(0.5)
         time.sleep(0.5)
 
-    def js(self, kod):
+    def komut(self, ad, **p):
         self.no += 1
-        self.ws.send(json.dumps({'id': self.no, 'method': 'Runtime.evaluate', 'params': {'expression': kod, 'awaitPromise': True, 'returnByValue': True, 'userGesture': True}}))
+        self.ws.send(json.dumps({'id': self.no, 'method': ad, 'params': p}))
         while True:
             m = json.loads(self.ws.recv())
             if m.get('id') == self.no:
-                r = m.get('result', {})
-                if 'exceptionDetails' in r:
-                    raise RuntimeError(r['exceptionDetails'])
-                return r.get('result', {}).get('value')
+                return m.get('result', {})
+
+    def js(self, kod):
+        r = self.komut('Runtime.evaluate', expression=kod, awaitPromise=True, returnByValue=True, userGesture=True)
+        if 'exceptionDetails' in r:
+            raise RuntimeError(r['exceptionDetails'])
+        return r.get('result', {}).get('value')
 
 
 def orta(s, secici, dx=0.5, dy=0.5):
@@ -245,13 +248,20 @@ def main():
     kabuk(f'am force-stop {P}')  # sayfa bu ayarı açılışta okur
     ac()
     s = Sayfa()
+    # Sayfa açılır açılmaz kareleri ve dokunuşları saymaya başlar
+    s.komut('Page.enable')
+    s.komut('Page.addScriptToEvaluateOnNewDocument', source="""(() => { window.__olay = []; window.__kareler = [];
+      for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(t, e => window.__olay.push(t.slice(7) + Math.round(e.clientX) + '@' + Math.round(performance.now())), true);
+      const kare = () => { window.__kareler.push(Math.round(performance.now())); if (window.__kareler.length < 20000) requestAnimationFrame(kare); }; kare(); })()""")
     s.js(f"localStorage.setItem('dolugun', {json.dumps(json.dumps(d))}); location.reload()")
-    time.sleep(3)
-    s = Sayfa()
+    time.sleep(9)  # açılıştan sonra kıvrılma bir kez görünmeden çizilir (HR.isit); emülatörün ekran kartı yazılımdır, uzun sürer
+
+    def aralik():
+        k = s.js('window.__kareler')
+        return sorted((b - a for a, b in zip(k, k[1:])), reverse=True)
     kontrol('animasyonlar açık', s.js('!HR.kapali()'))
-    s.js("""(() => { const t0 = performance.now(); window.__olay = []; window.__kareler = [];
-      for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) document.addEventListener(t, e => window.__olay.push(t.slice(7) + Math.round(e.clientX) + '@' + Math.round(performance.now() - t0)), true);
-      const kare = () => { window.__kareler.push(Math.round(performance.now() - t0)); if (window.__kareler.length < 2000) requestAnimationFrame(kare); }; kare(); })()""")
+    yaz('açılış ve hazırlık: kare aralıkları (ms): %s' % aralik()[:8])
+    s.js('window.__kareler.length = 0')
     e, b = map(int, re.search(r'(\d+)x(\d+)', kabuk('wm size')).groups())
     surukle = subprocess.Popen(['adb', 'shell', f'input swipe {int(e * .86)} {int(b * .66)} {int(e * .2)} {int(b * .6)} 2600'])
     time.sleep(1.9)
@@ -261,9 +271,10 @@ def main():
     yarin = (simdi + timedelta(days=1)).strftime('%Y-%m-%d')
     kontrol('sayfa parmakla çevrildi', s.js('window.__dolugun.ui.tarih') == yarin and s.js("document.querySelectorAll('.gecis').length") == 0,
             [s.js('window.__dolugun.ui.tarih'), s.js("window.__olay.length + ': ' + window.__olay.slice(0, 4).concat('…', window.__olay.slice(-4)).join(' ')")])
-    kareler = s.js("window.__kareler")
-    yaz('sayfa çevirme: %d dokunuş olayı, kare aralıkları (ms): %s' % (s.js('window.__olay.length'), sorted((b - a for a, b in zip(kareler, kareler[1:])), reverse=True)[:12]))
-    s.js('window.__kareler.length = 5000')
+    uzun = aralik()
+    yaz('sayfa çevirme: %d dokunuş olayı, kare aralıkları (ms): %s' % (s.js('window.__olay.length'), uzun[:12]))
+    kontrol('ilk çevirişte donma yok', uzun[0] < 1500, uzun[:4])
+    s.js('window.__kareler.length = 20000')
     bas(s, '[data-eylem="bugune"]', 0.35)
     resim('00e-geri-donus')
     time.sleep(1.2)

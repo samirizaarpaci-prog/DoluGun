@@ -197,6 +197,33 @@
   }
 
   /**
+   * Telefonun ekran kartı, bir çizim türünü ilk görüşünde kısa bir süre duraklar. İlk sayfa çevirirken duraklamasın diye kıvrılma, uygulama
+   * açılıp boşta kalınca bir kez, göz görmeyecek kadar saydam çizilip kaldırılır. komsu: parmak()'taki gibi.
+   */
+  let isinan = '';
+  function isit(alan, komsu) {
+    const g0 = document.documentElement.dataset.gorunum;
+    if (isinan === g0 || kapali() || suren || !alan.firstElementChild) return;
+    isinan = g0;
+    const g = yap('gecis isinma');
+    g.setAttribute('aria-hidden', 'true');
+    alan.after(g);
+    const c = hazirla(g, kopya(alan), { sayfa: komsu(1), kayma: 0 }, 1);
+    // Parçalar kare kare eklenir ki tek karede uzun durmasın.
+    const parcalar = Array.from(g.querySelectorAll('.gecis-sayfa, .arka, .kat-golge, .kat-altgolge'));
+    parcalar.forEach(p => { p.style.display = 'none'; });
+    let son = 2;
+    const kare = () => {
+      const p = parcalar.shift();
+      if (p) p.style.display = '';
+      else if (!son--) return g.remove();
+      c.ciz(0.3 + son * 0.1, 24);
+      requestAnimationFrame(kare);
+    };
+    kare();
+  }
+
+  /**
    * Parmakla sayfa çevirme başlar. komsu(yon): o yandaki sayfanın öğesi (kaydırılmamış). Döndürülen: { kay(dx, dy), birak(hiz) → yon | 0 }.
    * birak yön döndürürse çağıran sayfayı hemen değiştirir; hareket kendi başına tamamlanır.
    */
@@ -368,5 +395,5 @@
     setTimeout(() => el.classList.remove(sinif), sure || 700);
   }
 
-  window.HR = { al, gec, parmak, bitir, yerlestir, otur, cekipKapat, yay, oynat, kapali, suruyor: () => !!suren };
+  window.HR = { al, gec, parmak, isit, bitir, yerlestir, otur, cekipKapat, yay, oynat, kapali, suruyor: () => !!suren };
 })();

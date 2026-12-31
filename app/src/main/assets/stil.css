@@ -21,7 +21,6 @@
   --sure-hizli: 170ms;
   --sure: 300ms;
   --sure-yaprak: 360ms;
-  --sure-cik: 190ms;
   --egri-gel: cubic-bezier(0.05, 0.7, 0.1, 1);
   --egri-git: cubic-bezier(0.4, 0, 1, 1);
   --egri-yer: cubic-bezier(0.2, 0, 0, 1);
@@ -757,6 +756,7 @@ svg { display: block; }
 
 .gecis { z-index: 2; overflow: hidden; pointer-events: none; contain: strict; }
 #alan.gecis-altinda { opacity: 0; }
+.isinma { opacity: 0.01; }
 .gecis-sayfa, .gecis-ic { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 .gecis-sayfa { overflow: hidden; will-change: transform, opacity; }
 /* katlanan yaprak: "kat" kat çizgisinin solunda kalanı gösterir, "arka" çevrilen kısmın arkasıdır */

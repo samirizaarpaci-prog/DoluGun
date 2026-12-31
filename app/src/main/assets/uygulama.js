@@ -2295,6 +2295,15 @@
     return k.firstElementChild;
   }
 
+  /** Uygulama açılınca ve görünüm değişince, boşta kalındığında sayfa çevirme bir kez görünmeden çizilir; ilk çeviriş takılmaz (HR.isit). */
+  function cevirmeyeHazirlan() {
+    const dene = () => {
+      if (dokunus || yigin.length || HR.suruyor() || document.hidden || document.body.classList.contains('yaziyor')) setTimeout(dene, 700);
+      else HR.isit(alan(), planEkrani() ? komsuSayfa : () => alan().firstElementChild.cloneNode(true));
+    };
+    setTimeout(dene, 700);
+  }
+
   /** Tarihin bulunduğu plana git (bugün düğmesi ve takvim). Dönem adları sıralı yazıldığı için yön, yazı karşılaştırmasıyla bulunur. */
   function tarihinPlani(tur, t) {
     const hedef = DG.TURLER[tur].donem(t);
@@ -3365,6 +3374,7 @@
     titret('kisa');
     if (ne !== 'masa') {
       HR.yay(sonDokunus, uygula);
+      if (ne === 'gorunum') cevirmeyeHazirlan();
       return;
     }
     // Masanın dokusu önce hazırlansın: yayılırken boş zemin görünmesin.
@@ -4001,6 +4011,7 @@
     telefonaGonder();
     HS.kontrol().then(() => HS.uyeKaydi());
     mozaikHazirla([bugun().slice(0, 7)]);
+    cevirmeyeHazirlan();
 
     const a = alan();
     // Basılı tutma ve sürüklemenin ardından gelen tıklama yutulur; o anda parmağın altında açılan pencereye de gitmez.
